@@ -1,0 +1,3 @@
+[default]
+description = "Allows the app to read bank transaction notifications and manage expense reminders."
+permissions = ["allow-get-status", "allow-open-settings", "allow-manage-expense-notifications", "allow-get-pending", "allow-dismiss", "allow-open-screen-reader-settings", "allow-get-balance-snapshots", "allow-dismiss-balance-snapshot", "allow-get-secure-bank-vault", "allow-save-secure-bank-vault", "allow-read-clipboard-text"]

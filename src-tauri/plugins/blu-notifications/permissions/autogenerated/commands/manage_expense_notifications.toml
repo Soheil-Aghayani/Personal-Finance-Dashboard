@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-manage-expense-notifications"
+description = "Enables the manage_expense_notifications command without any pre-configured scope."
+commands.allow = ["manage_expense_notifications"]
+
+[[permission]]
+identifier = "deny-manage-expense-notifications"
+description = "Denies the manage_expense_notifications command without any pre-configured scope."
+commands.deny = ["manage_expense_notifications"]

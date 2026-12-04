@@ -1,0 +1,148 @@
+package ir.soheilaghayani.blunotifications
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import org.json.JSONObject
+import java.security.MessageDigest
+
+class BluNotificationListenerService : NotificationListenerService() {
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val source = SOURCES[sbn.packageName] ?: return
+
+        val extras = sbn.notification.extras
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+        val text = listOf(
+            extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString(),
+            extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
+            extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
+        ).filterNotNull().map(String::trim).filter(String::isNotEmpty).distinct().joinToString(" · ")
+        val content = "$title $text".trim()
+        if (content.isBlank() || containsOneTimeCode(content) || !looksFinancial(source.id, content)) return
+
+        val id = fingerprint(sbn.key + ":" + sbn.postTime)
+        val added = BluNotificationStore.add(this, JSONObject().apply {
+            put("id", id)
+            put("sourceId", source.id)
+            put("sourceName", source.name)
+            put("sourcePackage", sbn.packageName)
+            put("title", title.ifBlank { "اعلان مالی" })
+            put("text", text)
+            put("postedAt", sbn.postTime)
+        })
+        if (added && isExpenseNotification(source.id, content)) {
+            runCatching { postExpenseReminder(id) }
+        }
+    }
+
+    private fun isExpenseNotification(sourceId: String, value: String): Boolean {
+        if (sourceId in CREDIT_SOURCE_IDS || sourceId == "torobpay") return false
+        val normalized = value
+            .replace("\u200c", "")
+            .replace("\u200f", "")
+            .replace("ك", "ک")
+            .replace("ي", "ی")
+            .lowercase()
+        val reportsExpense = EXPENSE_TERMS.any(normalized::contains)
+        val reportsIncome = INCOME_TERMS.any(normalized::contains)
+        return reportsExpense && !reportsIncome
+    }
+
+    private fun postExpenseReminder(id: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val notifications = NotificationManagerCompat.from(this)
+        if (!notifications.areNotificationsEnabled()) return
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(NotificationManager::class.java)
+            if (manager.getNotificationChannel(EXPENSE_CHANNEL_ID) == null) {
+                manager.createNotificationChannel(
+                    NotificationChannel(
+                        EXPENSE_CHANNEL_ID,
+                        "یادآوری خرج",
+                        NotificationManager.IMPORTANCE_HIGH
+                    ).apply {
+                        description = "یادآوری بعد از اعلان خرید یا برداشت بانکی"
+                        enableVibration(true)
+                    }
+                )
+            }
+        }
+
+        val intent = packageManager.getLaunchIntentForPackage(packageName)
+        val pendingIntent = intent?.let {
+            PendingIntent.getActivity(
+                this,
+                id.hashCode(),
+                it,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+        val message = "برای چی داری کارت می‌کشی؟ قراره پولش رو پس بدی یا نه؟ جواب بده!"
+        val reminder = NotificationCompat.Builder(this, EXPENSE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification_wallet)
+            .setContentTitle("اوی بیشعور!")
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .apply { if (pendingIntent != null) setContentIntent(pendingIntent) }
+            .build()
+        notifications.notify(id.hashCode(), reminder)
+    }
+
+    private fun containsOneTimeCode(value: String): Boolean = OTP_TERMS.any { value.contains(it, ignoreCase = true) }
+
+    private fun looksFinancial(sourceId: String, value: String): Boolean {
+        val terms = when {
+            sourceId == "torobpay" -> TOROB_CREDIT_TERMS
+            sourceId in CREDIT_SOURCE_IDS -> CREDIT_TERMS
+            else -> TRANSACTION_TERMS
+        }
+        return terms.any { value.contains(it, ignoreCase = true) }
+    }
+
+    private fun fingerprint(value: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray(Charsets.UTF_8))
+        .take(16)
+        .joinToString("") { byte -> "%02x".format(byte) }
+
+    companion object {
+        private data class Source(val id: String, val name: String)
+        private val SOURCES = mapOf(
+            "com.samanpr.blu" to Source("blu", "بلو بانک"),
+            "com.parsmobapp" to Source("parsian", "پارسیان"),
+            "com.farazpardazan.enbank" to Source("eghtesad", "اقتصادنوین"),
+            "ir.bmi.bam.nativeweb" to Source("melli", "بانک ملی"),
+            "mob.banking.android.resalat" to Source("resalat", "بانک قرض‌الحسنه رسالت"),
+            "ir.torob" to Source("torobpay", "ترب‌پی"),
+            "com.digikala" to Source("digikala", "اعتبار دیجی‌کالا"),
+            "cab.snapp.passenger" to Source("snappay", "اسنپ‌پی (داخل اسنپ)")
+        )
+        private val CREDIT_SOURCE_IDS = setOf("digikala", "snappay")
+        private const val EXPENSE_CHANNEL_ID = "expense-reminders"
+        private val OTP_TERMS = listOf("رمز پویا", "رمز یکبار مصرف", "رمز یک‌بارمصرف", "کد تأیید", "کد تایید", "otp")
+        private val EXPENSE_TERMS = listOf("برداشت", "خرید", "پرداخت", "withdrawal", "purchase", "payment", "debit")
+        private val INCOME_TERMS = listOf("واریز", "دریافت", "برگشت وجه", "بازگشت وجه", "refund", "deposit", "credit")
+        private val TRANSACTION_TERMS = listOf(
+            "واریز", "برداشت", "خرید", "پرداخت", "انتقال", "تراکنش", "قبض", "تسویه", "بازگشت وجه", "مانده", "موجودی",
+            "deposit", "withdrawal", "purchase", "payment", "transfer", "transaction", "refund"
+        )
+        private val CREDIT_TERMS = listOf("قسط", "سررسید", "اعتبار", "بازپرداخت", "installment", "payment due")
+        private val TOROB_CREDIT_TERMS = listOf("ترب‌پی", "ترب پی", "اعتبار باقی‌مانده", "اعتبار باقیمانده", "مانده اعتبار", "موجودی اعتبار", "اعتبار قابل استفاده", "available credit", "remaining credit", "credit balance")
+    }
+}

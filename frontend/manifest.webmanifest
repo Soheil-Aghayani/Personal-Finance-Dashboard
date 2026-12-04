@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "دفتر مالی",
+  "short_name": "دفتر مالی",
+  "description": "بودجه، تراکنش‌ها و سررسیدها؛ ذخیره‌شده فقط روی دستگاه خودت",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071321",
+  "theme_color": "#071321",
+  "icons": [
+    { "src": "./assets/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

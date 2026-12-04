@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-save-secure-bank-vault"
+description = "Enables the save_secure_bank_vault command without any pre-configured scope."
+commands.allow = ["save_secure_bank_vault"]
+
+[[permission]]
+identifier = "deny-save-secure-bank-vault"
+description = "Denies the save_secure_bank_vault command without any pre-configured scope."
+commands.deny = ["save_secure_bank_vault"]
