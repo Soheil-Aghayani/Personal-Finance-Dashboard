@@ -2,7 +2,7 @@ package ir.soheilaghayani.blunotifications
 
 /** Validates explicitly labeled, visible bank details before they enter the review queue. */
 internal object BankDetailValueParser {
-    private val maskMarker = Regex("[*•●…]")
+    private val maskMarker = Regex("[*•●…xX]")
     internal val labels = listOf(
         FieldLabel("accountHolder", Regex("(?:نام\\s*(?:دارنده|صاحب)\\s*حساب|صاحب\\s*حساب|account\\s*holder)")),
         FieldLabel("accountNumber", Regex("(?:شماره\\s*(?:حساب|سپرده)|account\\s*(?:number|no))")),

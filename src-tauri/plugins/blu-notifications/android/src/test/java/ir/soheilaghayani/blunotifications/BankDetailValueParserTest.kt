@@ -17,10 +17,18 @@ class BankDetailValueParserTest {
     }
 
     @Test
+    fun rejectsMaskedAccountNumbersSoOnlyCompleteValuesAreImported() {
+        assertEquals("123456789012", BankDetailValueParser.normalize("accountNumber", "۱۲۳۴۵۶۷۸۹۰۱۲"))
+        assertNull(BankDetailValueParser.normalize("accountNumber", "****9012"))
+        assertNull(BankDetailValueParser.normalize("accountNumber", "XXXX9012"))
+    }
+
+    @Test
     fun acceptsOnlyCompleteUnmaskedLuhnCardNumbers() {
         assertEquals("4111111111111111", BankDetailValueParser.normalize("cardNumber", "۴۱۱۱ ۱۱۱۱ ۱۱۱۱ ۱۱۱۱"))
         assertNull(BankDetailValueParser.normalize("cardNumber", "4111111111111112"))
         assertNull(BankDetailValueParser.normalize("cardNumber", "411111111111111*"))
+        assertNull(BankDetailValueParser.normalize("cardNumber", "4111111111111XXXX"))
         assertNull(BankDetailValueParser.normalize("cardNumber", "411111111111"))
     }
 

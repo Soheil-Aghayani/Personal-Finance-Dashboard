@@ -1734,7 +1734,7 @@
             );
             var note = document.createElement("p");
             note.className = "bank-details-note";
-            note.textContent = "شماره شبا و حساب کامل کپی و اشتراک‌گذاری می‌شوند. شماره کارت و تاریخ انقضا در صندوق رمزگذاری‌شده‌ی همین دستگاه می‌مانند و وارد نسخه‌ی پشتیبان نمی‌شوند.";
+            note.textContent = "شماره شبا و حساب کامل کپی و اشتراک‌گذاری می‌شوند. شماره کارت و تاریخ انقضا در صندوق رمزگذاری‌شده‌ی همین دستگاه می‌مانند و وارد نسخه‌ی پشتیبان نمی‌شوند. CVV2 ذخیره نمی‌شود.";
             var feedback = document.createElement("span");
             feedback.className = "bank-details-feedback";
             feedback.setAttribute("role", "status");
@@ -1883,9 +1883,26 @@
         if (!record.accountNumber && !record.iban) return "";
         var lines = [accountNames[profileId] || "بانک"];
         if (record.holder) lines.push("صاحب حساب: " + record.holder);
-        if (record.accountNumber) lines.push("شماره حساب: " + record.accountNumber);
+        if (record.accountNumber) lines.push("شماره حساب: " + persianDigits(record.accountNumber));
         if (record.iban) lines.push("شماره شبا: " + record.iban);
         return lines.join("\n");
+      }
+
+      function isValidIranianIban(value) {
+        var iban = latinDigits(value).replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+        if (!/^IR\d{24}$/.test(iban)) return false;
+        var rearranged = iban.slice(4) + iban.slice(0, 4);
+        var remainder = 0;
+        for (var index = 0; index < rearranged.length; index += 1) {
+          var character = rearranged.charAt(index);
+          var digits = character >= "A" && character <= "Z"
+            ? String(character.charCodeAt(0) - 55)
+            : character;
+          for (var digitIndex = 0; digitIndex < digits.length; digitIndex += 1) {
+            remainder = (remainder * 10 + Number(digits.charAt(digitIndex))) % 97;
+          }
+        }
+        return remainder === 1;
       }
 
 
@@ -1953,13 +1970,19 @@
           });
           return;
         }
-        var shareText = bankDetailsShareText(button.dataset.bankProfile);
+        var shareProfileId = button.dataset.bankProfile;
+        var shareRecord = bankDetails[shareProfileId] || normalizeBankProfile(null);
+        if (shareRecord.iban && !isValidIranianIban(shareRecord.iban)) {
+          feedback.textContent = "شماره شبا کامل یا معتبر نیست؛ کپی یا اشتراک‌گذاری انجام نشد.";
+          return;
+        }
+        var shareText = bankDetailsShareText(shareProfileId);
         if (!shareText) {
           feedback.textContent = "ابتدا شماره حساب یا شبا را وارد کن.";
           return;
         }
         if (button.dataset.bankAction === "share" && typeof navigator.share === "function") {
-          navigator.share({ title: accountNames[button.dataset.bankProfile] || "اطلاعات حساب", text: shareText }).then(function () {
+          navigator.share({ title: accountNames[shareProfileId] || "اطلاعات حساب", text: shareText }).then(function () {
             feedback.textContent = "پنجره‌ی اشتراک‌گذاری باز شد.";
           }).catch(function (error) {
             if (error && error.name === "AbortError") return;
@@ -2290,6 +2313,7 @@
           var items = Array.isArray(result && result.items) ? result.items : [];
           var unresolved = [];
           var changed = false;
+          var changedProfiles = [];
           items.forEach(function (item) {
             var sourceId = item && item.sourceId;
             if (!Object.prototype.hasOwnProperty.call(balanceFields, sourceId)) return;
@@ -2316,11 +2340,16 @@
             setBankBalanceMeta(sourceId, "screen", detectedAt);
             invokeBlu("dismiss_balance_snapshot", { sourceId: sourceId }).catch(function () {});
             changed = true;
+            changedProfiles.push(sourceId);
           });
           screenBalanceCandidates = unresolved;
           if (changed) {
             update();
             persist();
+            var changedNames = Array.from(new Set(changedProfiles)).map(function (profileId) {
+              return accountNames[profileId] || "حساب بانکی";
+            });
+            document.getElementById("screenReaderStatus").textContent = "مانده‌ی " + changedNames.join("، ") + " به‌صورت خودکار به‌روز شد.";
           }
           renderScreenBalanceCandidates();
         }).catch(function () {
