@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "money-saver-shell-v6";
+const CACHE_NAME = "money-saver-shell-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const APP_SHELL = [
   "./assets/icons/calendar-date-linear.svg",
   "./assets/icons/check-linear.svg",
   "./assets/icons/close-linear.svg",
+  "./assets/icons/bank-linear.svg",
   "./assets/icons/wallet-money-linear.svg",
   "./assets/logos/bank-ayandeh.svg",
   "./assets/logos/bank-blubank.svg",

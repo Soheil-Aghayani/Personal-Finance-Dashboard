@@ -136,6 +136,8 @@
     .allocation-name { font-size: 13px; }
     .allocation-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 400; }
     .allocation-amount { display: flex; direction: ltr; align-items: center; justify-content: flex-start; min-width: 0; white-space: nowrap; text-align: left; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .allocation-amount .money-amount { display: grid; grid-template-columns: minmax(0, 1fr) .9em; align-items: center; gap: .3em; width: 100%; box-sizing: border-box; }
+    .allocation-amount .money-amount > span[dir="ltr"] { min-width: 0; text-align: right; }
     .track { height: 9px; border-radius: 99px; overflow: hidden; background: #22354c; }
     .track > span { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .22s ease; }
     .track .mom { background: #70a9ff; }
@@ -915,7 +917,7 @@
         </div>
         <div class="field-card gold-field">
           <label for="goldMilligrams">هدف خرید طلا در ماه، میلی‌گرم</label>
-          <input id="goldMilligrams" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="۱٬۰۰۰">
+          <input id="goldMilligrams" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="۰">
           <span class="field-hint">۱ گرم برابر با ۱٬۰۰۰ میلی‌گرم است؛ هزینه با نرخ مرجع محاسبه می‌شود.</span>
         </div>
         <div class="field-card">
@@ -1072,6 +1074,24 @@
           <div class="account-card-details" data-credit-profile="snappay"><p class="account-purpose">اعتبار باقی‌مانده · داخل اسنپ</p><div class="account-edit-field"><label for="snappayCredit">اعتبار قابل استفاده</label><input id="snappayCredit" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="snappayAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
       </div>
+      <section class="manual-account-section custom-bank-profile-section" aria-labelledby="customBankProfilesTitle">
+        <div class="manual-account-heading">
+          <div>
+            <h3 id="customBankProfilesTitle">بانک‌های دیگر من</h3>
+            <p>برای هر بانک یا مؤسسه‌ی مالی که در فهرست بالا نیست، پروفایل جدا بساز.</p>
+          </div>
+        </div>
+        <form class="manual-account-form custom-bank-profile-form" id="customBankProfileForm">
+          <div class="manual-account-field">
+            <label for="customBankProfileName">نام نمایشی بانک یا حساب</label>
+            <input id="customBankProfileName" type="text" maxlength="60" required autocomplete="off" placeholder="مثلاً بانک آینده · حساب پس‌انداز">
+          </div>
+          <button class="button primary manual-account-submit" type="submit"><img src="./assets/icons/check-linear.svg" alt="" aria-hidden="true"><span>افزودن بانک</span></button>
+        </form>
+        <p class="manual-account-help">مانده‌ی بانک‌های پشتیبانی‌نشده را دستی وارد کن. شماره حساب و کارت هر پروفایل جدا و فقط در برنامه‌ی نصب‌شده و صندوق رمزگذاری‌شده ذخیره می‌شود.</p>
+        <p class="manual-account-feedback" id="customBankProfileFeedback" role="status" aria-live="polite"></p>
+        <div class="account-grid custom-bank-profile-list" id="customBankProfileList"></div>
+      </section>
       <section class="manual-account-section" aria-labelledby="manualAccountsTitle">
         <div class="manual-account-heading">
           <div>
@@ -1354,7 +1374,9 @@
       var bankVaultReady = false;
       var bankVaultSaveTimer = null;
       var bankVaultWritePromise = Promise.resolve();
-      var bankProfileIds = ["parsian", "eghtesad", "blu", "melli", "melliPersonal", "resalat"];
+      var builtInBankProfileIds = ["parsian", "eghtesad", "blu", "melli", "melliPersonal", "resalat"];
+      var bankProfileIds = builtInBankProfileIds.slice();
+      var customBankProfiles = [];
       var bankBalanceFields = { parsian: "parsianBalance", eghtesad: "eghtesadBalance", blu: "bluBalance", melli: "melliBalance", melliPersonal: "melliPersonalBalance", resalat: "resalatBalance" };
       var creditBalanceFields = { torobpay: "torobPayCredit", digikala: "digikalaCredit", snappay: "snappayCredit" };
       var balanceFields = Object.assign({}, bankBalanceFields, creditBalanceFields);
@@ -1377,7 +1399,7 @@
         germanDays: null,
         immigrationSavingMonthly: 0,
         goldPrice: 0,
-        goldMilligrams: 1000,
+        goldMilligrams: 0,
         parsianBalance: null,
         eghtesadBalance: null,
         bluBalance: null,
@@ -1431,6 +1453,9 @@
       var savedState = null;
       if (!nativeInvoke) try { savedState = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (error) { savedState = null; }
       manualAccounts = normalizeManualAccounts(savedState && savedState.manualAccounts);
+      customBankProfiles = normalizeCustomBankProfiles(savedState && savedState.customBankProfiles);
+      syncBankProfileIds();
+      ensureCustomBankAccounts();
       syncManualAccountNames();
       function applySettings(state, manualPrice) {
         if (!state || typeof state !== "object") return;
@@ -1456,6 +1481,7 @@
       bankCards = [];
       bankBalanceMeta = normalizeBankBalanceMeta(savedState && savedState.bankBalanceMeta);
       hydrateBankBalanceMetaFromInputs();
+      renderCustomBankProfiles();
       renderBankDetails();
       renderBankBalanceMeta();
       moneyFieldIds.forEach(function (id) {
@@ -1481,7 +1507,7 @@
 
       function writeNativeState() {
         nativeSaveTimer = null;
-        return nativeInvoke("save_app_state", { state: { settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, manualAccounts: manualAccounts, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta } }).then(function () {
+        return nativeInvoke("save_app_state", { state: { settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, manualAccounts: manualAccounts, customBankProfiles: customBankProfiles, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta } }).then(function () {
           document.getElementById("saveNote").textContent = "تغییرها روی همین دستگاه ذخیره شدند.";
           return true;
         }).catch(function () {
@@ -1503,6 +1529,7 @@
           savedSettings.goldPriceManual = goldPriceManual;
           savedSettings.bankBalanceMeta = bankBalanceMeta;
           savedSettings.manualAccounts = manualAccounts;
+          savedSettings.customBankProfiles = customBankProfiles;
           localStorage.setItem(STORE_KEY, JSON.stringify(savedSettings));
           localStorage.setItem(PLANNED_STORE_KEY, JSON.stringify(plannedOffers));
           localStorage.setItem(INSTALLMENT_STORE_KEY, JSON.stringify(installments));
@@ -1514,6 +1541,50 @@
 
       function cleanText(value, maxLength) {
         return String(value == null ? "" : value).replace(/[<>]/g, "").trim().slice(0, maxLength);
+      }
+
+      function normalizeCustomBankProfiles(value) {
+        var seen = new Set();
+        return Array.isArray(value) ? value.map(function (item) {
+          var id = cleanText(item && item.id, 100);
+          var name = cleanText(item && item.name, 60);
+          if (!/^custom-bank-[a-zA-Z0-9-]{8,80}$/.test(id) || !name || seen.has(id)) return null;
+          seen.add(id);
+          return { id: id, name: name };
+        }).filter(Boolean) : [];
+      }
+
+      function customBankAccountId(profileId) {
+        return "manual-" + profileId;
+      }
+
+      function syncBankProfileIds() {
+        Object.keys(accountNames).forEach(function (id) {
+          if (id.indexOf("custom-bank-") === 0) delete accountNames[id];
+        });
+        customBankProfiles = normalizeCustomBankProfiles(customBankProfiles);
+        bankProfileIds = builtInBankProfileIds.concat(customBankProfiles.map(function (profile) { return profile.id; }));
+        customBankProfiles.forEach(function (profile) { accountNames[profile.id] = profile.name; });
+      }
+
+      function ensureCustomBankAccounts() {
+        customBankProfiles.forEach(function (profile) {
+          var accountId = customBankAccountId(profile.id);
+          var account = manualAccounts.find(function (item) { return item.id === accountId; });
+          if (account) {
+            account.name = profile.name;
+            account.kind = "bank";
+            account.includeInTotal = true;
+            return;
+          }
+          manualAccounts.push(normalizeManualAccount({
+            id: accountId,
+            name: profile.name,
+            kind: "bank",
+            balance: null,
+            includeInTotal: true
+          }));
+        });
       }
 
       function normalizeManualAccount(item) {
@@ -1575,21 +1646,18 @@
 
       function updateManualAccountTotal() {
         var known = [];
-        var missingCount = 0;
-        bankProfileIds.forEach(function (profileId) {
+        Object.keys(bankBalanceFields).forEach(function (profileId) {
           var input = document.getElementById(bankBalanceFields[profileId]);
-          if (!input || input.value.trim() === "") missingCount += 1;
-          else known.push(parseNumeric(input.value));
+          if (input && input.value.trim() !== "") known.push(parseNumeric(input.value));
         });
         manualAccounts.filter(function (item) { return item.includeInTotal && item.kind !== "credit" && item.kind !== "held"; }).forEach(function (item) {
-          if (item.balance == null) missingCount += 1;
-          else known.push(item.balance);
+          if (item.balance != null) known.push(item.balance);
         });
         var total = known.reduce(function (sum, value) { return sum + value; }, 0);
         var display = document.getElementById("manualAccountSpendableTotal");
         var note = document.getElementById("manualAccountTotalNote");
         if (!display) return;
-        if (note) note.textContent = known.length ? "" + format.format(known.length) + " حساب ثبت‌شده" + (missingCount ? " · " + format.format(missingCount) + " مانده ثبت نشده" : "") : "";
+        if (note) note.textContent = known.length ? format.format(known.length) + " موجودی ثبت‌شده" : "";
         if (!known.length) display.textContent = "ثبت‌نشده";
         else display.innerHTML = moneyHtml(total);
       }
@@ -1598,13 +1666,16 @@
         var list = document.getElementById("manualAccountList");
         if (!list) return;
         list.replaceChildren();
-        if (!manualAccounts.length) {
+        var visibleAccounts = manualAccounts.filter(function (item) {
+          return !customBankProfiles.some(function (profile) { return customBankAccountId(profile.id) === item.id; });
+        });
+        if (!visibleAccounts.length) {
           var empty = document.createElement("p");
           empty.className = "manual-account-empty";
-          empty.textContent = "هنوز حساب دستی اضافه نشده است.";
+          empty.textContent = customBankProfiles.length ? "حساب دستی دیگری اضافه نشده است." : "هنوز حساب دستی اضافه نشده است.";
           list.appendChild(empty);
         }
-        manualAccounts.forEach(function (item) {
+        visibleAccounts.forEach(function (item) {
           var details = document.createElement("details");
           details.className = "account-card manual-account-card";
           var summary = document.createElement("summary");
@@ -2322,6 +2393,94 @@
           if (addCardButton) addCardButton.disabled = !bankVaultReady;
           var cardList = panel.querySelector(".bank-card-list");
           if (cardList) renderBankCards(profileId, cardList);
+        });
+      }
+
+      function renderCustomBankProfiles() {
+        var list = document.getElementById("customBankProfileList");
+        if (!list) return;
+        list.replaceChildren();
+        customBankProfiles.forEach(function (profile) {
+          var account = manualAccounts.find(function (item) { return item.id === customBankAccountId(profile.id); });
+          if (!account) return;
+          var details = document.createElement("details");
+          details.className = "account-card custom-bank-card";
+          var summary = document.createElement("summary");
+          summary.className = "account-card-summary";
+          var head = document.createElement("div");
+          head.className = "account-head";
+          var logo = document.createElement("img");
+          logo.src = "./assets/icons/bank-linear.svg";
+          logo.alt = "";
+          logo.setAttribute("aria-hidden", "true");
+          logo.style.filter = "brightness(0) invert(1)";
+          var title = document.createElement("h3");
+          title.textContent = profile.name;
+          head.append(logo, title);
+          var balance = document.createElement("span");
+          balance.className = "account-summary-balance";
+          balance.textContent = "مانده";
+          var balanceValue = document.createElement("strong");
+          balanceValue.className = "account-balance";
+          balanceValue.dataset.manualAccountSummary = account.id;
+          if (account.balance == null) balanceValue.textContent = "ثبت‌نشده";
+          else balanceValue.innerHTML = moneyHtml(account.balance);
+          balance.appendChild(balanceValue);
+          var chevron = document.createElement("i");
+          chevron.className = "account-card-chevron";
+          chevron.setAttribute("aria-hidden", "true");
+          summary.append(head, balance, chevron);
+
+          var body = document.createElement("div");
+          body.className = "account-card-details";
+          body.dataset.bankProfile = profile.id;
+          var purpose = document.createElement("p");
+          purpose.className = "account-purpose";
+          purpose.textContent = "حساب بانکی · اطلاعات شخصی در صندوق رمزگذاری‌شده";
+          var nameField = document.createElement("div");
+          nameField.className = "account-edit-field";
+          var nameLabel = document.createElement("label");
+          nameLabel.htmlFor = "custom-bank-name-" + profile.id;
+          nameLabel.textContent = "نام بانک یا حساب";
+          var nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.maxLength = 60;
+          nameInput.autocomplete = "off";
+          nameInput.id = nameLabel.htmlFor;
+          nameInput.value = profile.name;
+          nameInput.dataset.customBankName = profile.id;
+          nameLabel.appendChild(nameInput);
+          var editField = document.createElement("div");
+          editField.className = "account-edit-field";
+          var label = document.createElement("label");
+          label.htmlFor = "custom-bank-balance-" + profile.id;
+          label.textContent = "مانده‌ی ثبت‌شده به تومان";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "numeric";
+          input.autocomplete = "off";
+          input.className = "money-input";
+          input.id = label.htmlFor;
+          input.placeholder = "ثبت‌نشده";
+          input.value = account.balance == null ? "" : money(account.balance);
+          input.dataset.manualAccountBalance = account.id;
+          editField.append(label, input);
+          var actions = document.createElement("div");
+          actions.className = "manual-account-actions";
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "button subtle";
+          remove.dataset.removeCustomBankProfile = profile.id;
+          remove.disabled = Boolean(nativeInvoke && !bankVaultReady);
+          var removeIcon = document.createElement("img");
+          removeIcon.src = "./assets/icons/close-linear.svg";
+          removeIcon.alt = "";
+          removeIcon.setAttribute("aria-hidden", "true");
+          remove.append(removeIcon, document.createTextNode("حذف پروفایل"));
+          actions.appendChild(remove);
+          body.append(purpose, nameField, editField, actions);
+          details.append(summary, body);
+          list.appendChild(details);
         });
       }
 
@@ -4166,6 +4325,30 @@
         feedback.textContent = "حساب اضافه شد و روی همین دستگاه ذخیره شد.";
         persist();
       });
+      document.getElementById("customBankProfileForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = cleanText(document.getElementById("customBankProfileName").value, 60);
+        var feedback = document.getElementById("customBankProfileFeedback");
+        if (!name) {
+          feedback.textContent = "برای بانک یک نام وارد کن.";
+          return;
+        }
+        var profile = { id: "custom-bank-" + newBankCardId(), name: name };
+        customBankProfiles.push(profile);
+        syncBankProfileIds();
+        ensureCustomBankAccounts();
+        syncManualAccountNames();
+        refreshAccountSelectors();
+        renderCustomBankProfiles();
+        renderBankDetails();
+        renderManualAccounts();
+        updateManualAccountTotal();
+        update();
+        persist();
+        if (bankVaultReady) scheduleBankVaultSave();
+        document.getElementById("customBankProfileForm").reset();
+        feedback.textContent = "پروفایل اضافه شد؛ مانده را وارد کن و اطلاعات حساب را در همان کارت نگه دار.";
+      });
       accountsSection.addEventListener("input", function (event) {
         var input = event.target.closest("[data-manual-account-balance]");
         if (!input) return;
@@ -4181,6 +4364,27 @@
         persist();
       });
       accountsSection.addEventListener("change", function (event) {
+        var profileNameInput = event.target.closest("[data-custom-bank-name]");
+        if (profileNameInput) {
+          var profile = customBankProfiles.find(function (item) { return item.id === profileNameInput.dataset.customBankName; });
+          if (!profile) return;
+          var nextName = cleanText(profileNameInput.value, 60);
+          if (!nextName) {
+            profileNameInput.value = profile.name;
+            return;
+          }
+          profile.name = nextName;
+          var account = manualAccounts.find(function (item) { return item.id === customBankAccountId(profile.id); });
+          if (account) account.name = nextName;
+          syncBankProfileIds();
+          syncManualAccountNames();
+          profileNameInput.value = nextName;
+          var title = profileNameInput.closest(".custom-bank-card").querySelector(".account-head h3");
+          if (title) title.textContent = nextName;
+          refreshAccountSelectors();
+          persist();
+          return;
+        }
         var toggle = event.target.closest("[data-manual-account-include]");
         if (!toggle) return;
         var account = manualAccounts.find(function (item) { return item.id === toggle.dataset.manualAccountInclude; });
@@ -4195,6 +4399,37 @@
         if (input && input.value.trim()) input.value = money(input.value);
       });
       accountsSection.addEventListener("click", function (event) {
+        var removeProfile = event.target.closest("[data-remove-custom-bank-profile]");
+        if (removeProfile) {
+          if (nativeInvoke && !bankVaultReady) return;
+          var profileId = removeProfile.dataset.removeCustomBankProfile;
+          var profile = customBankProfiles.find(function (item) { return item.id === profileId; });
+          if (!profile) return;
+          var linkedAccountId = customBankAccountId(profileId);
+          var used = transactions.some(function (item) { return item.accountId === linkedAccountId || item.fromAccountId === linkedAccountId || item.toAccountId === linkedAccountId; });
+          var profileFeedback = document.getElementById("customBankProfileFeedback");
+          if (used) {
+            profileFeedback.textContent = "این بانک در تراکنش‌ها استفاده شده و برای حفظ سابقه حذف نمی‌شود.";
+            return;
+          }
+          if (!window.confirm("پروفایل «" + profile.name + "» و اطلاعات حساب و کارت رمزگذاری‌شده‌ی آن حذف شود؟")) return;
+          customBankProfiles = customBankProfiles.filter(function (item) { return item.id !== profileId; });
+          manualAccounts = manualAccounts.filter(function (item) { return item.id !== linkedAccountId; });
+          bankCards = bankCards.filter(function (item) { return item.profileId !== profileId; });
+          delete bankDetails[profileId];
+          syncBankProfileIds();
+          syncManualAccountNames();
+          renderCustomBankProfiles();
+          renderBankDetails();
+          renderManualAccounts();
+          refreshAccountSelectors();
+          updateManualAccountTotal();
+          update();
+          persist();
+          if (bankVaultReady) scheduleBankVaultSave();
+          profileFeedback.textContent = "پروفایل و اطلاعات رمزگذاری‌شده حذف شد.";
+          return;
+        }
         var remove = event.target.closest("[data-remove-manual-account]");
         if (!remove) return;
         var accountId = remove.dataset.removeManualAccount;
@@ -4309,7 +4544,7 @@
         refreshGoldPrice(true);
       });
       document.getElementById("exportButton").addEventListener("click", function () {
-        var backup = { version: 7, exportedAt: new Date().toISOString(), settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, manualAccounts: manualAccounts, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta };
+        var backup = { version: 8, exportedAt: new Date().toISOString(), settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, manualAccounts: manualAccounts, customBankProfiles: customBankProfiles, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta };
         var blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
         var url = URL.createObjectURL(blob);
         var link = document.createElement("a");
@@ -4756,6 +4991,9 @@
             var manualPrice = backup && typeof backup.goldPriceManual === "boolean" ? backup.goldPriceManual : false;
             applySettings(settings, manualPrice);
             manualAccounts = normalizeManualAccounts(backup && backup.manualAccounts || settings.manualAccounts);
+            customBankProfiles = normalizeCustomBankProfiles(backup && backup.customBankProfiles || settings.customBankProfiles);
+            syncBankProfileIds();
+            ensureCustomBankAccounts();
             syncManualAccountNames();
             bankBalanceMeta = normalizeBankBalanceMeta(backup && backup.bankBalanceMeta || settings.bankBalanceMeta);
             hydrateBankBalanceMetaFromInputs();
@@ -4764,6 +5002,8 @@
             installments = backup && Array.isArray(backup.installments)
               ? backup.installments.map(normalizeInstallment).filter(Boolean)
               : migrateLegacyInstallments(settings);
+            renderCustomBankProfiles();
+            renderBankDetails();
             renderManualAccounts();
             refreshBalanceReconciliations();
             persist();
@@ -4905,6 +5145,9 @@
           if (!pendingNativeSave && saved && typeof saved === "object") {
             applySettings(saved.settings || saved, saved.goldPriceManual);
             manualAccounts = normalizeManualAccounts(saved.manualAccounts);
+            customBankProfiles = normalizeCustomBankProfiles(saved.customBankProfiles);
+            syncBankProfileIds();
+            ensureCustomBankAccounts();
             syncManualAccountNames();
             if (Array.isArray(saved.transactions)) transactions = saved.transactions.map(normalizeTransaction).filter(Boolean);
             if (Array.isArray(saved.plannedOffers)) plannedOffers = saved.plannedOffers.map(normalizePlannedOffer).filter(Boolean);
@@ -4916,9 +5159,12 @@
             refreshBalanceReconciliations();
             renderBankBalanceMeta();
           }
+          renderCustomBankProfiles();
+          renderBankDetails();
           renderManualAccounts();
           return loadSecureBankVault(saved && saved.bankDetails, saved);
         }).then(function () {
+          renderCustomBankProfiles();
           nativeReady = true;
           if (pendingNativeSave) { pendingNativeSave = false; persist(); }
           update();
