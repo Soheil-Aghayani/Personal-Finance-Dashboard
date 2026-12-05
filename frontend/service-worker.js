@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "money-saver-shell-v1";
+const CACHE_NAME = "money-saver-shell-v6";
 const APP_SHELL = [
   "./",
   "./index.html",

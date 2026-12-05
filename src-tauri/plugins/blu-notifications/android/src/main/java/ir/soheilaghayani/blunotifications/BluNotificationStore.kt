@@ -39,6 +39,22 @@ internal object BluNotificationStore {
         writeUnlocked(context, updated)
     }
 
+    fun setExpenseFollowUpChoice(context: Context, id: String, choice: String): Boolean = synchronized(lock) {
+        if (id.isBlank() || ExpenseFollowUpActions.choiceFor(choice) == null) return@synchronized false
+        val current = readUnlocked(context)
+        var found = false
+        for (index in 0 until current.length()) {
+            val item = current.optJSONObject(index) ?: continue
+            if (item.optString("id") == id) {
+                item.put("followUpChoice", choice)
+                found = true
+                break
+            }
+        }
+        if (found) writeUnlocked(context, current)
+        found
+    }
+
     private fun readUnlocked(context: Context): JSONArray {
         val file = File(context.noBackupFilesDir, FILE_NAME)
         if (!file.isFile) return JSONArray()

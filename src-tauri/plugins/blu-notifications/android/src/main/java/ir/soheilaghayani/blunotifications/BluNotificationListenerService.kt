@@ -89,6 +89,23 @@ class BluNotificationListenerService : NotificationListenerService() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         }
+        val followUpActions = ExpenseFollowUpActions.choices.mapNotNull { choice ->
+            val actionIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return@mapNotNull null
+            actionIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            actionIntent.putExtra(ExpenseFollowUpActions.EXTRA_NOTIFICATION_ID, id)
+            actionIntent.putExtra(ExpenseFollowUpActions.EXTRA_CHOICE, choice.value)
+            val actionPendingIntent = PendingIntent.getActivity(
+                this,
+                id.hashCode() xor choice.value.hashCode(),
+                actionIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            NotificationCompat.Action.Builder(
+                R.drawable.ic_notification_wallet,
+                choice.label,
+                actionPendingIntent
+            ).build()
+        }
         val message = "برای چی داری کارت می‌کشی؟ قراره پولش رو پس بدی یا نه؟ جواب بده!"
         val reminder = NotificationCompat.Builder(this, EXPENSE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_wallet)
@@ -101,6 +118,7 @@ class BluNotificationListenerService : NotificationListenerService() {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .apply { if (pendingIntent != null) setContentIntent(pendingIntent) }
+            .also { builder -> followUpActions.forEach(builder::addAction) }
             .build()
         notifications.notify(id.hashCode(), reminder)
     }

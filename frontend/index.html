@@ -132,20 +132,47 @@
     .currency-icon { display: inline-block; width: .9em; height: 1.04em; flex: 0 0 auto; object-fit: contain; vertical-align: middle; }
 
     .allocation-list { display: grid; gap: 15px; }
-    .allocation-row { display: grid; grid-template-columns: minmax(115px, 1fr) minmax(130px, 2fr) auto; gap: 12px; align-items: center; }
+    .allocation-row { display: grid; grid-template-columns: minmax(115px, 1fr) minmax(130px, 2fr) 110px; gap: 12px; align-items: center; }
     .allocation-name { font-size: 13px; }
     .allocation-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 400; }
-    .allocation-amount { white-space: nowrap; text-align: left; font-size: 13px; font-weight: 700; }
+    .allocation-amount { display: flex; direction: ltr; align-items: center; justify-content: flex-start; min-width: 0; white-space: nowrap; text-align: left; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .track { height: 9px; border-radius: 99px; overflow: hidden; background: #22354c; }
     .track > span { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .22s ease; }
     .track .mom { background: #70a9ff; }
     .track .sport { background: #63d6ae; }
     .track .german { background: #b095ff; }
     .track .gold { background: var(--gold); }
+    .track .immigration { background: #f39b67; }
     .track .leftover { background: #91a5bd; }
     .allocation-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 19px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
     .legend-item { display: inline-flex; align-items: center; gap: 7px; }
     .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+    .actual-spending { margin-top: 16px; padding: 12px; border: 1px solid rgba(190, 211, 235, .12); border-radius: 14px; background: rgba(19, 37, 59, .38); }
+    .actual-spending-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .actual-spending-heading h3 { margin: 0; font-size: 13px; }
+    .actual-spending-month { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .actual-spending-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .actual-spending-metric { display: grid; gap: 4px; min-width: 0; padding: 9px; border: 1px solid rgba(190, 211, 235, .1); border-radius: 11px; }
+    .actual-spending-metric span { color: var(--muted); font-size: 10px; }
+    .actual-spending-metric strong { min-width: 0; font-size: 12px; }
+    .actual-spending-meter { height: 7px; margin-top: 10px; overflow: hidden; border-radius: 99px; background: #22354c; }
+    .actual-spending-meter span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .2s ease; }
+    .actual-spending-meter.is-over span { background: #ff9a9d; }
+    .actual-spending-state { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .actual-spending-details { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(190, 211, 235, .1); }
+    .actual-spending-details summary { color: #dce8f5; cursor: pointer; font-size: 11px; font-weight: 700; }
+    .actual-spending-rows { display: grid; gap: 8px; margin-top: 9px; }
+    .actual-spending-row { display: grid; gap: 5px; padding-top: 8px; border-top: 1px solid rgba(190, 211, 235, .08); }
+    .actual-spending-row:first-child { padding-top: 0; border-top: 0; }
+    .actual-spending-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .actual-spending-row-head strong { font-size: 11px; }
+    .actual-spending-row-head > span { white-space: nowrap; font-size: 11px; font-weight: 750; }
+    .actual-spending-row-meta { color: var(--muted); font-size: 10px; }
+    .actual-spending-row-track { height: 5px; overflow: hidden; border-radius: 99px; background: #22354c; }
+    .actual-spending-row-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--blue); }
+    .actual-spending-row.is-over .actual-spending-row-head > span { color: #ff9a9d; }
+    .actual-spending-row.is-over .actual-spending-row-track span { background: #ff9a9d; }
+    .actual-spending-note { margin: 9px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
 
     .chart-panel { display: flex; flex-direction: column; }
     .chart-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; min-height: 210px; }
@@ -203,6 +230,8 @@
     .installment-row-actions { display: flex; gap: 6px; }
     .installment-row-actions button { min-height: 36px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 10px; background: #13253b; color: var(--text); font-size: 10px; }
     .installment-row-actions button:hover { border-color: rgba(112, 169, 255, .48); background: #1a304a; }
+    .installment-row-actions button img { width: 14px; height: 14px; margin-inline-end: 4px; filter: brightness(0) invert(1); vertical-align: middle; }
+    .installment-row.is-paid { border-color: rgba(99, 214, 174, .3); background: rgba(99, 214, 174, .04); }
     .installment-empty { margin: 0; padding: 14px; border: 1px dashed rgba(190, 211, 235, .18); border-radius: 13px; color: var(--muted); font-size: 11px; text-align: center; }
     .installment-item {
       display: grid; grid-template-columns: minmax(85px, .6fr) minmax(110px, 1fr) minmax(130px, .9fr);
@@ -301,7 +330,7 @@
     .pwa-note .status-dot { background: var(--blue); box-shadow: 0 0 0 4px rgba(112, 169, 255, .12); }
     .account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .account-card { min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: rgba(19, 37, 59, .68); }
-    .account-card-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 10px 12px; cursor: pointer; list-style: none; }
+    .account-card-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(88px, 27%) 12px; align-items: center; gap: 8px; min-height: 60px; padding: 10px 12px; cursor: pointer; list-style: none; }
     .account-card-summary::-webkit-details-marker { display: none; }
     .account-summary-balance { display: grid; justify-items: start; gap: 3px; min-width: 0; color: var(--muted); font-size: 10px; }
     .account-summary-balance strong { color: var(--text); font-size: 12px; font-weight: 750; }
@@ -351,9 +380,41 @@
     .bank-details-feedback { min-height: 14px; color: var(--green); font-size: 10px; }
     .account-balance-meta { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
     .account-balance-meta[hidden] { display: none; }
+    .account-balance-reconciliation { margin: -4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .account-balance-reconciliation.is-matched { color: var(--green); }
+    .account-balance-reconciliation.is-difference { color: #f0c66f; }
+    .account-balance-reconciliation.is-incomplete { color: #f0c66f; }
+    .account-balance-reconciliation[hidden] { display: none; }
     .account-state { display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; color: #edcc8c; font-size: 10px; }
     .account-state .status-dot { width: 7px; height: 7px; box-shadow: none; background: currentColor; }
     .account-card.card-only-account { border-color: rgba(99, 214, 174, .3); }
+    .manual-account-section { display: grid; gap: 12px; margin-top: 12px; padding: 14px; border: 1px solid rgba(112, 169, 255, .18); border-radius: 16px; background: rgba(12, 29, 48, .5); }
+    .manual-account-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .manual-account-heading h3 { margin: 0; font-size: 13px; }
+    .manual-account-heading p, .manual-account-help { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .manual-account-form { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(120px, .8fr) minmax(120px, .8fr) auto; align-items: end; gap: 9px; }
+    .manual-account-field { display: grid; gap: 5px; min-width: 0; }
+    .manual-account-field label { color: var(--muted); font-size: 10px; }
+    .manual-account-field input, .manual-account-field select { width: 100%; min-height: 40px; padding: 7px 10px; border: 1px solid rgba(190, 211, 235, .2); border-radius: 10px; outline: none; background-color: #091829; color: var(--text); font: inherit; font-size: 12px; }
+    .manual-account-field input.money-input { padding-left: 30px; background-image: url("./currency-symbol.svg"); background-repeat: no-repeat; background-position: left 10px center; background-size: 13px 15px; direction: ltr; text-align: right; }
+    .manual-account-field input:focus, .manual-account-field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(112, 169, 255, .14); }
+    .manual-account-spendable { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; color: var(--muted); font-size: 10px; }
+    .manual-account-spendable input { width: 17px; height: 17px; accent-color: var(--green); }
+    .manual-account-submit { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; white-space: nowrap; }
+    .manual-account-submit img, .manual-account-remove img { width: 15px; height: 15px; filter: brightness(0) invert(1); }
+    .manual-account-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid rgba(99, 214, 174, .2); border-radius: 12px; background: rgba(99, 214, 174, .06); color: var(--muted); font-size: 10px; }
+    .manual-account-total small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .manual-account-total strong { color: var(--text); font-size: 12px; }
+    .manual-account-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .manual-account-empty { margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 10px; text-align: center; }
+    .manual-account-card { min-width: 0; }
+    .manual-account-kind { color: var(--muted); font-size: 9px; }
+    .manual-account-card .account-card-details { gap: 9px; }
+    .manual-account-toggle { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
+    .manual-account-toggle input { width: 16px; height: 16px; accent-color: var(--green); }
+    .manual-account-actions { display: flex; justify-content: flex-end; }
+    .manual-account-remove { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 8px; font-size: 9px; }
+    .manual-account-feedback { min-height: 16px; margin: 0; color: var(--muted); font-size: 10px; }
     .blu-sync-panel { margin-top: 14px; padding: 16px; border: 1px solid rgba(112, 169, 255, .2); border-radius: 16px; background: rgba(12, 29, 48, .72); }
     .blu-sync-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .blu-sync-heading strong { font-size: 13px; }
@@ -392,8 +453,10 @@
     .blu-notification-title { font-size: 12px; font-weight: 750; }
     .blu-notification-time { color: var(--muted); font-size: 10px; white-space: nowrap; }
     .blu-notification-text { margin-top: 5px; color: #d7e2ee; font-size: 11px; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .blu-notification-suggestion { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
     .blu-notification-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .blu-notification-actions .button { min-height: 40px; padding: 7px 11px; font-size: 11px; }
+    .blu-notification-actions select { min-height: 40px; max-width: 100%; padding: 7px 10px; border: 1px solid rgba(190, 211, 235, .2); border-radius: 10px; background: #091829; color: var(--text); font: inherit; font-size: 11px; }
     .blu-pending-empty { margin: 0; color: var(--muted); font-size: 11px; }
     .connection-pill { display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px; border: 1px solid rgba(240, 198, 111, .28); border-radius: 99px; color: #f0d398; background: rgba(240, 198, 111, .08); font-size: 11px; font-weight: 700; }
     .connection-pill.is-active { border-color: rgba(99, 214, 174, .3); color: var(--green); background: rgba(99, 214, 174, .08); }
@@ -403,6 +466,34 @@
     .transaction-total { padding: 12px; border: 1px solid rgba(190, 211, 235, .12); border-radius: 14px; background: rgba(19, 37, 59, .58); }
     .transaction-total span { display: block; color: var(--muted); font-size: 11px; }
     .transaction-total strong { display: block; margin-top: 5px; font-size: 15px; }
+    .home-forecast { margin: 14px 0; }
+    .forecast-disclaimer { max-width: 260px; color: var(--muted); font-size: 10px; text-align: left; }
+    .forecast-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 12px; }
+    .forecast-block { min-width: 0; padding: 12px; border: 1px solid rgba(190, 211, 235, .12); border-radius: 14px; background: rgba(19, 37, 59, .42); }
+    .forecast-block-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 750; }
+    .forecast-subheading { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(190, 211, 235, .1); }
+    .forecast-block-title small { color: var(--muted); font-size: 10px; font-weight: 500; }
+    .forecast-events, .forecast-reserves { display: grid; gap: 7px; }
+    .forecast-event, .forecast-reserve { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 8px 0; border-top: 1px solid rgba(190, 211, 235, .08); }
+    .forecast-event:first-child, .forecast-reserve:first-child { border-top: 0; }
+    .forecast-event-main, .forecast-reserve-main { display: grid; min-width: 0; gap: 2px; }
+    .forecast-event-main strong, .forecast-reserve-main strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .forecast-event-main small, .forecast-reserve-main small { color: var(--muted); font-size: 10px; }
+    .forecast-date { flex: 0 0 auto; color: var(--muted); font-size: 10px; }
+    .forecast-amount { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; font-size: 11px; font-weight: 750; }
+    .forecast-amount.income { color: var(--green); }
+    .forecast-amount.expense { color: #ff9a9d; }
+    .forecast-amount.constrained { color: #f0d398; }
+    .forecast-empty { margin: 0; padding: 8px 0; color: var(--muted); font-size: 11px; }
+    .forecast-goal { margin-top: 9px; padding: 9px 10px; border-radius: 11px; color: #f0d398; background: rgba(240, 198, 111, .08); font-size: 10px; line-height: 1.6; }
+    .transaction-inbox { margin: 0 0 16px; padding: 14px; border: 1px solid rgba(99, 214, 174, .18); border-radius: 16px; background: rgba(10, 36, 36, .34); }
+    .transaction-inbox-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .transaction-inbox-heading strong { font-size: 13px; }
+    .transaction-inbox-heading span { color: var(--muted); font-size: 10px; }
+    .transaction-source-context { grid-column: 1 / -1; padding: 10px 12px; border: 1px solid rgba(240, 198, 111, .2); border-radius: 11px; color: #f0d398; background: rgba(240, 198, 111, .06); font-size: 11px; }
+    .transaction-required-field { grid-column: 1 / -1; }
+    .transaction-repayment-hint { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .transaction-reason { display: block; margin-top: 4px; color: #d6c6a4; font-size: 10px; line-height: 1.5; }
     .transaction-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .transaction-field { min-width: 0; }
     .transaction-field label { display: block; margin-bottom: 6px; color: #d9e3ef; font-size: 12px; font-weight: 700; }
@@ -515,7 +606,7 @@
       .panel-heading { align-items: center; gap: 10px; margin-bottom: 14px; }
       .panel-heading h2 { font-size: 15px; }
       .panel-heading p { font-size: 11px; }
-      .allocation-row { grid-template-columns: minmax(92px, .9fr) minmax(70px, 1fr) auto; gap: 8px; }
+      .allocation-row { grid-template-columns: minmax(92px, .9fr) minmax(70px, 1fr) 104px; gap: 8px; }
       .allocation-name, .allocation-amount { font-size: 12px; }
       .chart-wrap { gap: 15px; min-height: 180px; }
       .donut { width: 142px; height: 142px; flex-basis: 142px; }
@@ -540,7 +631,11 @@
       .income-card { min-height: 0; padding: 12px; }
       .income-card strong { font-size: 15px; }
       .income-card p { font-size: 12px; }
-      .account-grid, .transaction-form { grid-template-columns: 1fr; }
+      .account-grid, .transaction-form, .manual-account-list { grid-template-columns: 1fr; }
+      .manual-account-section { padding: 12px; }
+      .manual-account-form { grid-template-columns: 1fr 1fr; }
+      .manual-account-form .manual-account-field:first-child { grid-column: 1 / -1; }
+      .manual-account-submit { align-self: end; }
       .account-card { display: block; padding: 0; }
       .bank-card-grid { grid-template-columns: minmax(0, 1fr); }
       .bank-card-field[data-field="label"], .bank-card-field[data-field="holder"], .bank-card-field[data-field="cardNumber"] { grid-column: auto; }
@@ -559,6 +654,11 @@
       .transaction-summary { gap: 7px; }
       .transaction-total { padding: 10px 8px; }
       .transaction-total strong { font-size: 12px; }
+      .forecast-layout { grid-template-columns: 1fr; gap: 8px; }
+      .forecast-disclaimer { max-width: 150px; font-size: 9px; }
+      .home-forecast { margin: 10px 0; }
+      .forecast-block { padding: 10px; }
+      .transaction-inbox { padding: 11px; }
       .transaction-item { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; }
       .transaction-amount { grid-column: 1; grid-row: 2; justify-self: start; }
       .transaction-delete { grid-column: 2; grid-row: 1 / span 2; }
@@ -618,7 +718,7 @@
       <div class="balance-box" aria-live="polite">
         <span class="balance-label">مانده‌ی برنامه‌ریزی‌شده</span>
         <strong class="balance-value" id="remainingValue">—</strong>
-        <span class="balance-note">پس از هزینه‌های ثابت؛ پیش از قسط‌ها و خرج روزمره</span>
+        <span class="balance-note" id="remainingNote">پس از هزینه‌های ثابت؛ پیش از قسط‌ها و خرج روزمره</span>
         <span class="status-line" id="balanceStatus"><i class="status-dot" aria-hidden="true"></i><span>در حال محاسبه</span></span>
       </div>
     </section>
@@ -651,8 +751,31 @@
       </article>
     </section>
 
+    <section class="panel home-forecast app-page" data-app-page="home" aria-labelledby="forecast-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="forecast-title">برنامه‌ی ۳۰ روز آینده</h2>
+          <p>واریزی‌ها و قسط‌های تاریخ‌دار، کنار رزروهای بدون تاریخ</p>
+        </div>
+        <span class="forecast-disclaimer">برآورد برنامه‌ای؛ موجودی زنده نیست</span>
+      </div>
+      <div class="forecast-layout">
+        <div class="forecast-block">
+          <div class="forecast-block-title"><span>رویدادهای تاریخ‌دار</span><small>تقویم شمسی</small></div>
+          <div class="forecast-events" id="forecastEventList" aria-live="polite"></div>
+        </div>
+        <div class="forecast-block">
+          <div class="forecast-block-title"><span>رزروهای ماهانه</span><small>روز پرداخت مشخص نیست</small></div>
+          <div class="forecast-reserves" id="forecastReserveList"></div>
+          <div class="forecast-block-title forecast-subheading"><span>واریزی‌های جدا</span><small>خارج از مانده‌ی نقدی</small></div>
+          <div class="forecast-reserves" id="forecastOtherIncomeList"></div>
+          <div class="forecast-goal" id="dentalGoalSummary" hidden></div>
+        </div>
+      </div>
+    </section>
+
     <div class="home-actions app-page" data-app-page="home" aria-label="دسترسی سریع">
-      <button class="home-action" type="button" data-open-page="transactions" data-open-target="transactionForm">ثبت تراکنش</button>
+      <button class="home-action" type="button" data-open-page="transactions" data-open-target="bluPendingList">تراکنش‌ها</button>
       <button class="home-action" type="button" data-open-page="accounts">حساب‌ها</button>
       <button class="home-action" type="button" data-open-page="installments">قسط‌های نزدیک</button>
     </div>
@@ -668,7 +791,7 @@
         </div>
         <div class="allocation-list" id="allocationList">
           <div class="allocation-row">
-            <span class="allocation-name" id="familyBudgetLabel">هزینه خانواده</span><div class="track"><span class="mom" id="barMom"></span></div><strong class="allocation-amount" id="amountMom">—</strong>
+            <span class="allocation-name" id="familyBudgetLabel">درمان دندان مادر</span><div class="track"><span class="mom" id="barMom"></span></div><strong class="allocation-amount" id="amountMom">—</strong>
           </div>
           <div class="allocation-row">
             <span class="allocation-name" id="healthBudgetLabel">ورزش و سلامت</span><div class="track"><span class="sport" id="barSport"></span></div><strong class="allocation-amount" id="amountSport">—</strong>
@@ -680,15 +803,36 @@
             <span class="allocation-name">خرید طلا<small id="goldQuantityLabel">— میلی‌گرم در ماه</small></span><div class="track"><span class="gold" id="barGold"></span></div><strong class="allocation-amount" id="amountGold">—</strong>
           </div>
           <div class="allocation-row">
+            <span class="allocation-name">پس‌انداز مهاجرت</span><div class="track"><span class="immigration" id="barImmigration"></span></div><strong class="allocation-amount" id="amountImmigration">—</strong>
+          </div>
+          <div class="allocation-row">
             <span class="allocation-name">مانده</span><div class="track"><span class="leftover" id="barLeftover"></span></div><strong class="allocation-amount" id="amountLeftover">—</strong>
           </div>
         </div>
         <div class="allocation-legend" aria-label="راهنمای رنگ">
-          <span class="legend-item"><i class="legend-dot" style="--dot:#70a9ff"></i>خانواده</span>
+          <span class="legend-item"><i class="legend-dot" style="--dot:#70a9ff"></i>درمان مادر</span>
           <span class="legend-item"><i class="legend-dot" style="--dot:#63d6ae"></i>ورزش</span>
           <span class="legend-item"><i class="legend-dot" style="--dot:#b095ff"></i>آموزش</span>
           <span class="legend-item"><i class="legend-dot" style="--dot:#f0c66f"></i>طلا</span>
+          <span class="legend-item"><i class="legend-dot" style="--dot:#f39b67"></i>مهاجرت</span>
         </div>
+        <section class="actual-spending" aria-labelledby="actualSpendingTitle">
+          <div class="actual-spending-heading">
+            <h3 id="actualSpendingTitle">برنامه در برابر خرج ثبت‌شده</h3>
+            <span class="actual-spending-month" id="actualSpendingMonth">این ماه</span>
+          </div>
+          <div class="actual-spending-metrics">
+            <div class="actual-spending-metric"><span>برنامه‌ی هزینه‌های مشخص</span><strong id="actualSpendingPlan">—</strong></div>
+            <div class="actual-spending-metric"><span>خرج ثبت‌شده‌ی همان دسته‌ها</span><strong id="actualSpendingTotal">—</strong></div>
+          </div>
+          <div class="actual-spending-meter" id="actualSpendingMeter" role="progressbar" aria-label="خرج از برنامه‌ی دسته‌های مشخص" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="actualSpendingMeterFill"></span></div>
+          <p class="actual-spending-state" id="actualSpendingState" aria-live="polite"></p>
+          <details class="actual-spending-details">
+            <summary>مقایسه‌ی دسته‌ها و خرج‌های دیگر</summary>
+            <div class="actual-spending-rows" id="actualSpendingRows"></div>
+            <p class="actual-spending-note">خرج‌های روزمره و قبض‌ها سقف جدا ندارند؛ پس‌انداز مهاجرت هم چون هزینه نیست در این مقایسه نمی‌آید.</p>
+          </details>
+        </section>
       </article>
 
       <article class="panel chart-panel">
@@ -728,9 +872,19 @@
           <span class="field-hint">مبلغ دریافت دوم در هر ماه</span>
         </div>
         <div class="field-card">
-          <label for="mother">هزینه ماهانه خانواده</label>
+          <label for="mother">کمک ماهانه به درمان مادر</label>
           <input id="mother" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="۰">
-          <span class="field-hint">برای هزینه‌های خانوادگی</span>
+          <span class="field-hint">مبلغی که هر ماه برای درمان دندان می‌پردازی</span>
+        </div>
+        <div class="field-card">
+          <label for="motherDentalTotal">کل هزینه‌ی دندان مادر</label>
+          <input id="motherDentalTotal" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="">
+          <span class="field-hint">اختیاری؛ مبلغ کل هدف درمان</span>
+        </div>
+        <div class="field-card">
+          <label for="motherDentalPaid">پرداخت‌شده تا امروز</label>
+          <input id="motherDentalPaid" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="">
+          <span class="field-hint">اگر هنوز پرداختی نداشته‌ای، صفر وارد کن.</span>
         </div>
         <div class="field-card">
           <label for="basketball">ورزش و سلامت</label>
@@ -743,9 +897,14 @@
           <span class="field-hint">هزینه یک دوره یا ثبت‌نام</span>
         </div>
         <div class="field-card">
-          <label for="germanDays">فاصله نوبت‌های آموزش، روز</label>
-          <input id="germanDays" type="text" inputmode="numeric" autocomplete="off" value="۳۰">
-          <span class="field-hint">برای برآورد میانگین ماهانه</span>
+          <label for="germanDays">فاصله‌ی ثبت‌نام آلمانی، روز</label>
+          <input id="germanDays" type="text" inputmode="numeric" autocomplete="off" value="">
+          <span class="field-hint">اختیاری؛ اگر فاصله را نمی‌دانی، هزینه فقط به‌صورت هر ثبت‌نام نمایش داده می‌شود.</span>
+        </div>
+        <div class="field-card">
+          <label for="immigrationSavingMonthly">پس‌انداز ماهانه برای مهاجرت</label>
+          <input id="immigrationSavingMonthly" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="۰">
+          <span class="field-hint">مبلغ ثابتی که هر ماه برای هزینه‌های مهاجرت کنار می‌گذاری.</span>
         </div>
         <div class="field-card gold-field">
           <label for="goldPrice">قیمت مرجع هر گرم طلای ۱۸ عیار</label>
@@ -755,9 +914,9 @@
           <span class="field-hint">منبع رایگان: <a href="https://arznab.com/gold/ir-gold-18k" target="_blank" rel="noopener noreferrer">ارزناب</a> · بررسی خودکار هر دقیقه</span>
         </div>
         <div class="field-card gold-field">
-          <label for="goldMilligrams">هدف خرید طلا، میلی‌گرم در ماه</label>
-          <input id="goldMilligrams" type="text" inputmode="numeric" autocomplete="off" value="۰">
-          <span class="field-hint">هزینه‌ی تقریبی بر اساس قیمت مرجع هر گرم حساب می‌شود.</span>
+          <label for="goldMilligrams">هدف خرید طلا در ماه، میلی‌گرم</label>
+          <input id="goldMilligrams" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="۱٬۰۰۰">
+          <span class="field-hint">۱ گرم برابر با ۱٬۰۰۰ میلی‌گرم است؛ هزینه با نرخ مرجع محاسبه می‌شود.</span>
         </div>
         <div class="field-card">
           <label for="irregularIncome">درآمد نامنظم یا موردی</label>
@@ -871,7 +1030,7 @@
       <div class="panel-heading">
         <div>
           <h2 id="accounts-title">حساب‌ها و اعتبارها</h2>
-          <p>موجودی ثبت‌شده · مبالغ به تومان</p>
+          <p>مانده‌ی آخرین ثبت و تطبیق با تراکنش‌ها · مبالغ به تومان</p>
         </div>
         <span class="connection-pill" id="connectionState">اتصال بانکی: در انتظار</span>
       </div>
@@ -913,6 +1072,40 @@
           <div class="account-card-details" data-credit-profile="snappay"><p class="account-purpose">اعتبار باقی‌مانده · داخل اسنپ</p><div class="account-edit-field"><label for="snappayCredit">اعتبار قابل استفاده</label><input id="snappayCredit" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="snappayAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
       </div>
+      <section class="manual-account-section" aria-labelledby="manualAccountsTitle">
+        <div class="manual-account-heading">
+          <div>
+            <h3 id="manualAccountsTitle">حساب‌ها و صندوق‌های دستی</h3>
+            <p>هر بانک، کیف‌پول، صندوق، اعتبار یا حساب دیگری را خودت اضافه کن.</p>
+          </div>
+        </div>
+        <form class="manual-account-form" id="manualAccountForm">
+          <div class="manual-account-field">
+            <label for="manualAccountName">نام حساب</label>
+            <input id="manualAccountName" type="text" maxlength="60" required autocomplete="off" placeholder="مثلاً بانک آینده یا صندوق اضطراری">
+          </div>
+          <div class="manual-account-field">
+            <label for="manualAccountKind">نوع</label>
+            <select id="manualAccountKind">
+              <option value="bank">حساب بانکی</option>
+              <option value="wallet">کیف‌پول یا صندوق</option>
+              <option value="credit">اعتبار قابل‌استفاده</option>
+              <option value="held">پول امانی یا قرض</option>
+              <option value="other">سایر</option>
+            </select>
+          </div>
+          <div class="manual-account-field">
+            <label for="manualAccountBalance">مانده به تومان</label>
+            <input id="manualAccountBalance" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده">
+          </div>
+          <button class="button primary manual-account-submit" type="submit"><img src="./assets/icons/check-linear.svg" alt="" aria-hidden="true"><span>افزودن حساب</span></button>
+          <label class="manual-account-spendable"><input id="manualAccountIncludeInTotal" type="checkbox" checked><span>مانده در مجموع پول قابل‌خرج حساب شود.</span></label>
+        </form>
+        <p class="manual-account-help">این فهرست دستی است؛ برنامه برای افزودن حساب وارد هیچ بانک یا سرویس مالی نمی‌شود. اطلاعات هر حساب روی همین دستگاه ذخیره می‌شود.</p>
+        <div class="manual-account-total"><span><span>جمع مانده‌های ثبت‌شده و قابل‌خرج</span><small id="manualAccountTotalNote"></small></span><strong id="manualAccountSpendableTotal">—</strong></div>
+        <p class="manual-account-feedback" id="manualAccountFeedback" role="status" aria-live="polite"></p>
+        <div class="manual-account-list" id="manualAccountList" aria-live="polite"></div>
+      </section>
       <div class="blu-sync-panel" aria-labelledby="bluSyncTitle">
         <div class="blu-sync-heading">
           <strong id="bluSyncTitle">اعلان‌های مالی</strong>
@@ -927,7 +1120,7 @@
           <div class="expense-alert-copy"><strong>یادآوری بعد از خرج</strong><span class="expense-alert-status" id="expenseAlertStatus" role="status">برای نمایش یادآوری، اعلان برنامه را فعال کن.</span></div>
           <button class="button secondary" id="expenseAlertButton" type="button">فعال‌کردن یادآوری</button>
         </div>
-        <div class="blu-pending-list" id="bluPendingList" aria-live="polite"></div>
+        <button class="button subtle" type="button" data-open-page="transactions" data-open-target="bluPendingList">رفتن به صندوق بررسی تراکنش‌ها</button>
       </div>
       <div class="screen-reader-panel" aria-labelledby="screenReaderTitle">
         <div class="screen-reader-heading">
@@ -972,6 +1165,13 @@
           <p>خرج و دریافتی را دستی ثبت کن؛ اطلاعات به‌صورت محلی روی همین دستگاه ذخیره می‌شود.</p>
         </div>
       </div>
+      <div class="transaction-inbox" aria-labelledby="transactionInboxTitle">
+        <div class="transaction-inbox-heading">
+          <strong id="transactionInboxTitle">اعلان‌های مالی برای بررسی</strong>
+          <span id="transactionInboxStatus">اعلان‌ها قبل از ثبت، دستی تأیید می‌شوند.</span>
+        </div>
+        <div class="blu-pending-list" id="bluPendingList" aria-live="polite"></div>
+      </div>
       <div class="transaction-summary" aria-live="polite">
         <div class="transaction-total"><span>دریافتی‌های ثبت‌شده این ماه</span><strong id="transactionIncomeTotal">—</strong></div>
         <div class="transaction-total"><span>خرج‌های ثبت‌شده این ماه</span><strong id="transactionExpenseTotal">—</strong></div>
@@ -1004,6 +1204,7 @@
             <option value="digikala">اعتبار دیجی‌کالا</option>
             <option value="snappay">اسنپ‌پی داخل اسنپ</option>
             <option value="cash">نقدی / حساب دیگر</option>
+            <option value="unassigned">حساب مشخص نشده</option>
           </select>
         </div>
         <div class="transaction-field" id="transactionTransferFromField" hidden>
@@ -1045,12 +1246,28 @@
             <option>طلا</option>
             <option>حقوق</option>
             <option>انجمن</option>
+            <option>بازگشت وجه</option>
             <option>سایر</option>
           </select>
         </div>
         <div class="transaction-field">
           <label for="transactionNote">شرح</label>
           <input id="transactionNote" type="text" maxlength="100" autocomplete="off" placeholder="مثلاً خرید سوپرمارکت">
+        </div>
+        <div class="transaction-source-context" id="transactionSourceContext" hidden></div>
+        <div class="transaction-field transaction-required-field" id="transactionReasonField" hidden>
+          <label for="transactionReason">برای چه چیزی خرج کردی؟</label>
+          <input id="transactionReason" type="text" maxlength="120" autocomplete="off" placeholder="مثلاً خرید دارو یا پرداخت قبض">
+        </div>
+        <div class="transaction-field transaction-required-field" id="transactionRepaymentField" hidden>
+          <label for="transactionRepayment">این مبلغ برمی‌گردد؟</label>
+          <select id="transactionRepayment">
+            <option value="">یک گزینه را انتخاب کن</option>
+            <option value="no">نه، خرج قطعی است</option>
+            <option value="refund">بله، منتظر برگشت پول هستم</option>
+            <option value="debt">این پرداخت برای تسویه‌ی بدهی است</option>
+          </select>
+          <small class="transaction-repayment-hint">متن کامل اعلان در تراکنش ذخیره نمی‌شود.</small>
         </div>
         <div class="transaction-field">
           <label for="transactionDateButton">تاریخ</label>
@@ -1125,6 +1342,7 @@
       var screenDetailCaptureSupported = false;
       var captureVisibleBankDetails = false;
       var bluPendingNotifications = [];
+      var openedExpenseFollowUps = Object.create(null);
       var screenBalanceCandidates = [];
       var pendingBankDetailsImports = [];
       var activeBluNotificationId = null;
@@ -1146,16 +1364,20 @@
       }
       var bankBalanceMeta = Object.create(null);
       var nativeLoadPromise = nativeInvoke ? nativeInvoke("load_app_state").catch(function () { return null; }) : Promise.resolve(null);
-      var accountNames = { parsian: "پارسیان", eghtesad: "اقتصادنوین", blu: "بلو بانک", melli: "بانک ملی · حساب ۱", melliPersonal: "بانک ملی · حساب ۲", resalat: "بانک رسالت", torobpay: "ترب‌پی", digikala: "اعتبار دیجی‌کالا", snappay: "اسنپ‌پی داخل اسنپ", cash: "نقدی / حساب دیگر" };
+      var accountNames = { parsian: "پارسیان", eghtesad: "اقتصادنوین", blu: "بلو بانک", melli: "بانک ملی · حساب ۱", melliPersonal: "بانک ملی · حساب ۲", resalat: "بانک رسالت", torobpay: "ترب‌پی", digikala: "اعتبار دیجی‌کالا", snappay: "اسنپ‌پی داخل اسنپ", cash: "نقدی / حساب دیگر", unassigned: "منبع نامشخص" };
+      var manualAccounts = [];
       var defaults = {
         incomeFirst: 0,
         incomeTenth: 0,
         mother: 0,
+        motherDentalTotal: null,
+        motherDentalPaid: null,
         basketball: 0,
         germanFee: 0,
-        germanDays: 30,
+        germanDays: null,
+        immigrationSavingMonthly: 0,
         goldPrice: 0,
-        goldMilligrams: 0,
+        goldMilligrams: 1000,
         parsianBalance: null,
         eghtesadBalance: null,
         bluBalance: null,
@@ -1171,9 +1393,10 @@
         associationReceived: false
       };
       var fieldIds = Object.keys(defaults);
-      var moneyFieldIds = ["incomeFirst", "incomeTenth", "mother", "basketball", "germanFee", "goldPrice", "parsianBalance", "eghtesadBalance", "bluBalance", "melliBalance", "melliPersonalBalance", "resalatBalance", "torobPayCredit", "digikalaCredit", "snappayCredit", "irregularIncome", "cardOnlyIncome", "benefitIncome"];
-      var optionalMoneyFieldIds = ["parsianBalance", "eghtesadBalance", "bluBalance", "melliBalance", "melliPersonalBalance", "resalatBalance", "torobPayCredit", "digikalaCredit", "snappayCredit"];
+      var moneyFieldIds = ["incomeFirst", "incomeTenth", "mother", "motherDentalTotal", "motherDentalPaid", "basketball", "germanFee", "immigrationSavingMonthly", "goldPrice", "parsianBalance", "eghtesadBalance", "bluBalance", "melliBalance", "melliPersonalBalance", "resalatBalance", "torobPayCredit", "digikalaCredit", "snappayCredit", "irregularIncome", "cardOnlyIncome", "benefitIncome"];
+      var optionalMoneyFieldIds = ["motherDentalTotal", "motherDentalPaid", "parsianBalance", "eghtesadBalance", "bluBalance", "melliBalance", "melliPersonalBalance", "resalatBalance", "torobPayCredit", "digikalaCredit", "snappayCredit"];
       var numberFieldIds = ["germanDays", "goldMilligrams"];
+      var optionalNumberFieldIds = ["germanDays"];
       var format = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 });
       function latinDigits(value) {
         return String(value == null ? "" : value)
@@ -1200,21 +1423,31 @@
         var field = document.getElementById(id);
         if (field.type === "checkbox") field.checked = Boolean(value);
         else if (optionalMoneyFieldIds.indexOf(id) !== -1 && (value == null || String(value).trim() === "")) field.value = "";
+        else if (optionalNumberFieldIds.indexOf(id) !== -1 && (value == null || String(value).trim() === "")) field.value = "";
         else if (moneyFieldIds.indexOf(id) !== -1) field.value = money(value);
         else if (numberFieldIds.indexOf(id) !== -1) field.value = format.format(parseNumeric(value));
         else field.value = value;
       };
       var savedState = null;
       if (!nativeInvoke) try { savedState = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (error) { savedState = null; }
+      manualAccounts = normalizeManualAccounts(savedState && savedState.manualAccounts);
+      syncManualAccountNames();
       function applySettings(state, manualPrice) {
         if (!state || typeof state !== "object") return;
+        var compatibleState = Object.assign({}, state);
+        if (!Object.prototype.hasOwnProperty.call(compatibleState, "immigrationSavingMonthly") && Object.prototype.hasOwnProperty.call(compatibleState, "goldMonthlyBudget")) {
+          compatibleState.immigrationSavingMonthly = compatibleState.goldMonthlyBudget;
+        }
+        if (Object.prototype.hasOwnProperty.call(compatibleState, "goldMonthlyBudget") && parseNumeric(compatibleState.goldMilligrams) <= 0) {
+          compatibleState.goldMilligrams = defaults.goldMilligrams;
+        }
         if (typeof manualPrice === "boolean") goldPriceManual = manualPrice;
-        else if (typeof state.goldPriceManual === "boolean") goldPriceManual = state.goldPriceManual;
+        else if (typeof compatibleState.goldPriceManual === "boolean") goldPriceManual = compatibleState.goldPriceManual;
         fieldIds.forEach(function (id) {
-          if (Object.prototype.hasOwnProperty.call(state, id)) setValue(id, state[id]);
+          if (Object.prototype.hasOwnProperty.call(compatibleState, id)) setValue(id, compatibleState[id]);
         });
-        if (!Object.prototype.hasOwnProperty.call(state, "goldMilligrams") && Object.prototype.hasOwnProperty.call(state, "goldGrams")) {
-          setValue("goldMilligrams", parseNumeric(state.goldGrams) * 1000);
+        if (!Object.prototype.hasOwnProperty.call(compatibleState, "goldMilligrams") && Object.prototype.hasOwnProperty.call(compatibleState, "goldGrams")) {
+          setValue("goldMilligrams", parseNumeric(compatibleState.goldGrams) * 1000);
         }
         if (goldPriceManual) document.getElementById("goldPriceStatus").textContent = "نرخ دستیِ ذخیره‌شده؛ دریافت خودکار متوقف است.";
       }
@@ -1222,6 +1455,7 @@
       bankDetails = Object.create(null);
       bankCards = [];
       bankBalanceMeta = normalizeBankBalanceMeta(savedState && savedState.bankBalanceMeta);
+      hydrateBankBalanceMetaFromInputs();
       renderBankDetails();
       renderBankBalanceMeta();
       moneyFieldIds.forEach(function (id) {
@@ -1230,7 +1464,7 @@
       });
       numberFieldIds.forEach(function (id) {
         var field = document.getElementById(id);
-        field.value = format.format(parseNumeric(field.value));
+        if (!(optionalNumberFieldIds.indexOf(id) !== -1 && field.value.trim() === "")) field.value = format.format(parseNumeric(field.value));
       });
 
       function currentState() {
@@ -1239,6 +1473,7 @@
           var field = document.getElementById(id);
           state[id] = id === "associationReceived" ? field.checked
             : optionalMoneyFieldIds.indexOf(id) !== -1 && field.value.trim() === "" ? null
+            : optionalNumberFieldIds.indexOf(id) !== -1 && field.value.trim() === "" ? null
             : val(id);
         });
         return state;
@@ -1246,7 +1481,7 @@
 
       function writeNativeState() {
         nativeSaveTimer = null;
-        return nativeInvoke("save_app_state", { state: { settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta } }).then(function () {
+        return nativeInvoke("save_app_state", { state: { settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, manualAccounts: manualAccounts, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta } }).then(function () {
           document.getElementById("saveNote").textContent = "تغییرها روی همین دستگاه ذخیره شدند.";
           return true;
         }).catch(function () {
@@ -1267,6 +1502,7 @@
           var savedSettings = currentState();
           savedSettings.goldPriceManual = goldPriceManual;
           savedSettings.bankBalanceMeta = bankBalanceMeta;
+          savedSettings.manualAccounts = manualAccounts;
           localStorage.setItem(STORE_KEY, JSON.stringify(savedSettings));
           localStorage.setItem(PLANNED_STORE_KEY, JSON.stringify(plannedOffers));
           localStorage.setItem(INSTALLMENT_STORE_KEY, JSON.stringify(installments));
@@ -1278,6 +1514,167 @@
 
       function cleanText(value, maxLength) {
         return String(value == null ? "" : value).replace(/[<>]/g, "").trim().slice(0, maxLength);
+      }
+
+      function normalizeManualAccount(item) {
+        if (!item || typeof item !== "object") return null;
+        var id = cleanText(item.id, 80);
+        var name = cleanText(item.name, 60);
+        var kind = ["bank", "wallet", "credit", "held", "other"].indexOf(item.kind) !== -1 ? item.kind : "other";
+        if (!id || id.indexOf("manual-") !== 0 || !name) return null;
+        var hasBalance = item.balance != null && String(item.balance).trim() !== "";
+        var balance = hasBalance ? Math.round(parseNumeric(item.balance)) : null;
+        return {
+          id: id,
+          name: name,
+          kind: kind,
+          balance: Number.isFinite(balance) ? balance : null,
+          includeInTotal: kind === "credit" || kind === "held" ? false : item.includeInTotal !== false
+        };
+      }
+
+      function normalizeManualAccounts(value) {
+        return Array.isArray(value) ? value.map(normalizeManualAccount).filter(Boolean) : [];
+      }
+
+      function syncManualAccountNames() {
+        Object.keys(accountNames).forEach(function (id) {
+          if (id.indexOf("manual-") === 0) delete accountNames[id];
+        });
+        manualAccounts.forEach(function (item) { accountNames[item.id] = item.name; });
+      }
+
+      function isTransferableAccount(id) {
+        if (transferableAccountIds.indexOf(id) !== -1) return true;
+        var account = manualAccounts.find(function (item) { return item.id === id; });
+        return Boolean(account && account.includeInTotal && account.kind !== "credit" && account.kind !== "held");
+      }
+
+      function refreshAccountSelectors() {
+        ["transactionAccount", "transactionFromAccount", "transactionToAccount"].forEach(function (selectId) {
+          var select = document.getElementById(selectId);
+          if (!select) return;
+          var selected = select.value;
+          Array.from(select.querySelectorAll("option[data-manual-account]")).forEach(function (option) { option.remove(); });
+          var includeHeld = selectId === "transactionAccount";
+          manualAccounts.forEach(function (item) {
+            if (!includeHeld && !isTransferableAccount(item.id)) return;
+            var option = document.createElement("option");
+            option.value = item.id;
+            option.textContent = item.name;
+            option.dataset.manualAccount = "true";
+            select.appendChild(option);
+          });
+          select.value = selected;
+        });
+      }
+
+      function manualAccountKindLabel(kind) {
+        return ({ bank: "حساب بانکی", wallet: "کیف‌پول یا صندوق", credit: "اعتبار قابل‌استفاده", held: "پول امانی یا قرض", other: "سایر" })[kind] || "سایر";
+      }
+
+      function updateManualAccountTotal() {
+        var known = [];
+        var missingCount = 0;
+        bankProfileIds.forEach(function (profileId) {
+          var input = document.getElementById(bankBalanceFields[profileId]);
+          if (!input || input.value.trim() === "") missingCount += 1;
+          else known.push(parseNumeric(input.value));
+        });
+        manualAccounts.filter(function (item) { return item.includeInTotal && item.kind !== "credit" && item.kind !== "held"; }).forEach(function (item) {
+          if (item.balance == null) missingCount += 1;
+          else known.push(item.balance);
+        });
+        var total = known.reduce(function (sum, value) { return sum + value; }, 0);
+        var display = document.getElementById("manualAccountSpendableTotal");
+        var note = document.getElementById("manualAccountTotalNote");
+        if (!display) return;
+        if (note) note.textContent = known.length ? "" + format.format(known.length) + " حساب ثبت‌شده" + (missingCount ? " · " + format.format(missingCount) + " مانده ثبت نشده" : "") : "";
+        if (!known.length) display.textContent = "ثبت‌نشده";
+        else display.innerHTML = moneyHtml(total);
+      }
+
+      function renderManualAccounts() {
+        var list = document.getElementById("manualAccountList");
+        if (!list) return;
+        list.replaceChildren();
+        if (!manualAccounts.length) {
+          var empty = document.createElement("p");
+          empty.className = "manual-account-empty";
+          empty.textContent = "هنوز حساب دستی اضافه نشده است.";
+          list.appendChild(empty);
+        }
+        manualAccounts.forEach(function (item) {
+          var details = document.createElement("details");
+          details.className = "account-card manual-account-card";
+          var summary = document.createElement("summary");
+          summary.className = "account-card-summary";
+          var head = document.createElement("div");
+          head.className = "account-head";
+          var title = document.createElement("h3");
+          title.textContent = item.name;
+          head.appendChild(title);
+          var balance = document.createElement("span");
+          balance.className = "account-summary-balance";
+          balance.textContent = item.kind === "credit" ? "اعتبار" : "مانده";
+          var balanceValue = document.createElement("strong");
+          balanceValue.className = "account-balance";
+          balanceValue.dataset.manualAccountSummary = item.id;
+          if (item.balance == null) balanceValue.textContent = "ثبت‌نشده";
+          else balanceValue.innerHTML = moneyHtml(item.balance);
+          balance.appendChild(balanceValue);
+          var chevron = document.createElement("i");
+          chevron.className = "account-card-chevron";
+          chevron.setAttribute("aria-hidden", "true");
+          summary.append(head, balance, chevron);
+          var body = document.createElement("div");
+          body.className = "account-card-details";
+          var kind = document.createElement("p");
+          kind.className = "manual-account-kind";
+          kind.textContent = manualAccountKindLabel(item.kind);
+          var editField = document.createElement("div");
+          editField.className = "account-edit-field";
+          var label = document.createElement("label");
+          label.textContent = item.kind === "credit" ? "اعتبار باقی‌مانده" : "مانده‌ی ثبت‌شده به تومان";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "numeric";
+          input.autocomplete = "off";
+          input.className = "money-input";
+          input.placeholder = "ثبت‌نشده";
+          input.value = item.balance == null ? "" : money(item.balance);
+          input.dataset.manualAccountBalance = item.id;
+          label.htmlFor = "manual-balance-" + item.id;
+          input.id = label.htmlFor;
+          editField.append(label, input);
+          var toggleLabel = document.createElement("label");
+          toggleLabel.className = "manual-account-toggle";
+          var toggle = document.createElement("input");
+          toggle.type = "checkbox";
+          toggle.checked = item.includeInTotal;
+          toggle.disabled = item.kind === "credit" || item.kind === "held";
+          toggle.dataset.manualAccountInclude = item.id;
+          var toggleText = document.createElement("span");
+          toggleText.textContent = item.kind === "held" ? "از پول قابل‌خرج کنار گذاشته شده" : item.kind === "credit" ? "اعتبار در موجودی نقدی حساب نمی‌شود" : "در مجموع پول قابل‌خرج حساب شود";
+          toggleLabel.append(toggle, toggleText);
+          var actions = document.createElement("div");
+          actions.className = "manual-account-actions";
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "button subtle manual-account-remove";
+          remove.dataset.removeManualAccount = item.id;
+          var removeIcon = document.createElement("img");
+          removeIcon.src = "./assets/icons/close-linear.svg";
+          removeIcon.alt = "";
+          removeIcon.setAttribute("aria-hidden", "true");
+          remove.append(removeIcon, document.createTextNode("حذف حساب"));
+          actions.appendChild(remove);
+          body.append(kind, editField, toggleLabel, actions);
+          details.append(summary, body);
+          list.appendChild(details);
+        });
+        updateManualAccountTotal();
+        refreshAccountSelectors();
       }
 
       function normalizeBankProfile(value) {
@@ -1495,6 +1892,35 @@
         }).catch(function () {});
       }
 
+      function normalizeBalanceSnapshot(value) {
+        if (!value || typeof value !== "object") return null;
+        var source = value.source;
+        var updatedAt = Number(value.updatedAt);
+        var balanceToman = Number(value.balanceToman);
+        if (["notification", "manual", "screen"].indexOf(source) < 0 || !Number.isFinite(updatedAt) || updatedAt <= 0 || !Number.isFinite(balanceToman) || balanceToman < 0) return null;
+        return {
+          source: source,
+          updatedAt: Math.round(updatedAt),
+          balanceToman: Math.round(balanceToman),
+          notificationId: cleanText(value.notificationId || "", 160)
+        };
+      }
+
+      function normalizeBalanceReconciliation(value) {
+        if (!value || typeof value !== "object") return null;
+        var numericFields = ["fromAt", "toAt", "fromBalanceToman", "toBalanceToman", "bankDeltaToman", "ledgerDeltaToman", "unexplainedToman", "transactionCount", "uncertainCount"];
+        var normalized = {};
+        for (var index = 0; index < numericFields.length; index += 1) {
+          var key = numericFields[index];
+          var numericValue = Number(value[key]);
+          if (!Number.isFinite(numericValue)) return null;
+          normalized[key] = Math.round(numericValue);
+        }
+        if (["matched", "difference", "incomplete"].indexOf(value.status) < 0) return null;
+        normalized.status = value.status;
+        return normalized;
+      }
+
       function normalizeBankBalanceMeta(value) {
         var result = Object.create(null);
         if (!value || typeof value !== "object") return result;
@@ -1503,16 +1929,126 @@
           var updatedAt = Number(record && record.updatedAt);
           if (!record || !Number.isFinite(updatedAt) || updatedAt <= 0) return;
           if (record.source !== "notification" && record.source !== "manual" && record.source !== "screen") return;
-          result[profileId] = { source: record.source, updatedAt: Math.round(updatedAt) };
+          var normalized = {
+            source: record.source,
+            updatedAt: Math.round(updatedAt),
+            notificationId: cleanText(record.notificationId || "", 160)
+          };
+          var balanceToman = Number(record.balanceToman);
+          if (record.balanceToman != null && record.balanceToman !== "" && Number.isFinite(balanceToman) && balanceToman >= 0) normalized.balanceToman = Math.round(balanceToman);
+          normalized.previousSnapshot = normalizeBalanceSnapshot(record.previousSnapshot);
+          normalized.reconciliation = normalizeBalanceReconciliation(record.reconciliation);
+          result[profileId] = normalized;
         });
         return result;
       }
 
-      function setBankBalanceMeta(profileId, source, updatedAt) {
+      function hydrateBankBalanceMetaFromInputs() {
+        Object.keys(balanceFields).forEach(function (profileId) {
+          var meta = bankBalanceMeta[profileId];
+          var input = document.getElementById(balanceFields[profileId]);
+          if (!meta || !input || Object.prototype.hasOwnProperty.call(meta, "balanceToman") || !input.value.trim()) return;
+          meta.balanceToman = Math.max(0, Math.round(parseNumeric(input.value)));
+        });
+      }
+
+      function transactionDeltaForBalance(transaction, profileId) {
+        if (!transaction) return 0;
+        if (transaction.type === "transfer") {
+          return (transaction.toAccountId === profileId ? transaction.amount : 0)
+            - (transaction.fromAccountId === profileId ? transaction.amount : 0);
+        }
+        if (transaction.accountId !== profileId) return 0;
+        return transaction.type === "income" ? transaction.amount : transaction.type === "expense" ? -transaction.amount : 0;
+      }
+
+      function reconcileBalanceSnapshots(profileId, previous, current) {
+        if (!previous || !current || current.updatedAt <= previous.updatedAt) return null;
+        var startDay = localDateValue(new Date(previous.updatedAt));
+        var endDay = localDateValue(new Date(current.updatedAt));
+        var ledgerDeltaToman = 0;
+        var transactionCount = 0;
+        var uncertainCount = 0;
+        transactions.forEach(function (transaction) {
+          var delta = transactionDeltaForBalance(transaction, profileId);
+          if (!delta) return;
+          if (previous.notificationId && transaction.sourceNotificationId === previous.notificationId) return;
+          if (current.notificationId && transaction.sourceNotificationId === current.notificationId) {
+            ledgerDeltaToman += delta;
+            transactionCount += 1;
+            return;
+          }
+          var occurredAt = Number(transaction.occurredAt);
+          if (transaction.occurredAtSource === "notification" && Number.isFinite(occurredAt) && occurredAt > 0) {
+            if (occurredAt > previous.updatedAt && occurredAt <= current.updatedAt) {
+              ledgerDeltaToman += delta;
+              transactionCount += 1;
+            }
+            return;
+          }
+          if (transaction.date > startDay && transaction.date < endDay) {
+            ledgerDeltaToman += delta;
+            transactionCount += 1;
+          } else if (transaction.date === startDay || transaction.date === endDay) {
+            uncertainCount += 1;
+          }
+        });
+        var bankDeltaToman = current.balanceToman - previous.balanceToman;
+        var unexplainedToman = bankDeltaToman - ledgerDeltaToman;
+        return {
+          fromAt: previous.updatedAt,
+          toAt: current.updatedAt,
+          fromBalanceToman: previous.balanceToman,
+          toBalanceToman: current.balanceToman,
+          bankDeltaToman: bankDeltaToman,
+          ledgerDeltaToman: ledgerDeltaToman,
+          unexplainedToman: unexplainedToman,
+          transactionCount: transactionCount,
+          uncertainCount: uncertainCount,
+          status: uncertainCount ? "incomplete" : unexplainedToman === 0 ? "matched" : "difference"
+        };
+      }
+
+      function refreshBalanceReconciliations() {
+        Object.keys(balanceFields).forEach(function (profileId) {
+          var meta = bankBalanceMeta[profileId];
+          if (!meta || !meta.previousSnapshot || !Number.isFinite(meta.balanceToman)) return;
+          var current = {
+            source: meta.source,
+            updatedAt: meta.updatedAt,
+            balanceToman: meta.balanceToman,
+            notificationId: meta.notificationId || ""
+          };
+          meta.reconciliation = reconcileBalanceSnapshots(profileId, meta.previousSnapshot, current);
+        });
+        renderBankBalanceMeta();
+      }
+
+      function setBankBalanceMeta(profileId, source, updatedAt, notificationId) {
         if (!Object.prototype.hasOwnProperty.call(balanceFields, profileId)) return;
         var timestamp = Number(updatedAt);
         if (!Number.isFinite(timestamp) || timestamp <= 0) return;
-        bankBalanceMeta[profileId] = { source: source, updatedAt: Math.round(timestamp) };
+        var input = document.getElementById(balanceFields[profileId]);
+        if (!input || !input.value.trim()) return;
+        var previousMeta = bankBalanceMeta[profileId];
+        if (previousMeta && timestamp <= Number(previousMeta.updatedAt)) timestamp = Number(previousMeta.updatedAt) + 1;
+        var previousSnapshot = previousMeta && Number.isFinite(previousMeta.balanceToman)
+          ? normalizeBalanceSnapshot(previousMeta)
+          : null;
+        var snapshot = {
+          source: source,
+          updatedAt: Math.round(timestamp),
+          balanceToman: Math.max(0, Math.round(parseNumeric(input.value))),
+          notificationId: cleanText(notificationId || "", 160)
+        };
+        bankBalanceMeta[profileId] = {
+          source: snapshot.source,
+          updatedAt: snapshot.updatedAt,
+          balanceToman: snapshot.balanceToman,
+          notificationId: snapshot.notificationId,
+          previousSnapshot: previousSnapshot,
+          reconciliation: previousSnapshot ? reconcileBalanceSnapshots(profileId, previousSnapshot, snapshot) : null
+        };
         renderBankBalanceMeta();
       }
 
@@ -1530,10 +2066,18 @@
             if (editField) editField.insertAdjacentElement("afterend", note);
             else container.appendChild(note);
           }
+          var reconciliationNote = container.querySelector(".account-balance-reconciliation");
+          if (!reconciliationNote) {
+            reconciliationNote = document.createElement("p");
+            reconciliationNote.className = "account-balance-reconciliation";
+            note.insertAdjacentElement("afterend", reconciliationNote);
+          }
           var meta = bankBalanceMeta[profileId];
           if (!meta) {
             note.hidden = true;
             note.textContent = "";
+            reconciliationNote.hidden = true;
+            reconciliationNote.textContent = "";
             return;
           }
           var updatedAt = new Date(meta.updatedAt);
@@ -1547,6 +2091,33 @@
           note.hidden = false;
           var sourceLabel = meta.source === "notification" ? "از اعلان" : meta.source === "screen" ? "از صفحه‌ی برنامه" : "به‌صورت دستی";
           note.textContent = "آخرین ثبت " + sourceLabel + " · " + persianDigits(time);
+          reconciliationNote.hidden = false;
+          reconciliationNote.classList.remove("is-matched", "is-difference", "is-incomplete");
+          if (!meta.reconciliation) {
+            reconciliationNote.textContent = "ثبت مبنا · برای تطبیق، مانده‌ی بعدی را ثبت کن.";
+            return;
+          }
+          var result = meta.reconciliation;
+          var range = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", month: "short" });
+          var fromDate = range.format(new Date(result.fromAt));
+          var toDate = range.format(new Date(result.toAt));
+          var signed = function (amount) {
+            var value = Number(amount) || 0;
+            return value > 0 ? "+" + format.format(value) : value < 0 ? "−" + format.format(Math.abs(value)) : format.format(0);
+          };
+          var detail = "تطبیق " + persianDigits(fromDate) + " تا " + persianDigits(toDate)
+            + " · حساب " + signed(result.bankDeltaToman)
+            + " · ثبت‌شده " + signed(result.ledgerDeltaToman);
+          if (result.status === "matched") {
+            reconciliationNote.classList.add("is-matched");
+            reconciliationNote.textContent = detail + " · هماهنگ";
+          } else if (result.status === "incomplete") {
+            reconciliationNote.classList.add("is-incomplete");
+            reconciliationNote.textContent = detail + " · اختلاف فعلی " + signed(result.unexplainedToman) + " · " + format.format(result.uncertainCount) + " تراکنش روز مرزی؛ نتیجه قطعی نیست";
+          } else {
+            reconciliationNote.classList.add("is-difference");
+            reconciliationNote.textContent = detail + " · اختلاف " + signed(result.unexplainedToman) + " · بررسی کن";
+          }
         });
       }
 
@@ -2048,8 +2619,9 @@
         var accountId = Object.prototype.hasOwnProperty.call(accountNames, storedAccountId) ? storedAccountId : "";
         var fromAccountId = item.fromAccountId === "ayandeh" ? "melli" : String(item.fromAccountId || "");
         var toAccountId = item.toAccountId === "ayandeh" ? "melli" : String(item.toAccountId || "");
+        var repaymentStatus = ["no", "refund", "debt"].indexOf(item.repaymentStatus) !== -1 ? item.repaymentStatus : "";
         if (type === "transfer") {
-          if (transferableAccountIds.indexOf(fromAccountId) < 0 || transferableAccountIds.indexOf(toAccountId) < 0 || fromAccountId === toAccountId) return null;
+          if (!isTransferableAccount(fromAccountId) || !isTransferableAccount(toAccountId) || fromAccountId === toAccountId) return null;
           accountId = fromAccountId;
         } else if (!accountId) return null;
         if (!type || !Number.isFinite(amount) || amount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
@@ -2062,14 +2634,20 @@
           toAccountId: type === "transfer" ? toAccountId : "",
           category: type === "transfer" ? "انتقال داخلی" : cleanText(item.category || "سایر", 40) || "سایر",
           note: cleanText(item.note || (type === "transfer" ? "از " + accountNames[fromAccountId] + " به " + accountNames[toAccountId] : ""), 100),
+          reason: cleanText(item.reason || "", 120),
+          repaymentStatus: repaymentStatus,
+          sourceNotificationId: cleanText(item.sourceNotificationId || "", 160),
           offerId: cleanText(item.offerId || "", 80),
           date: date,
+          occurredAt: Number.isFinite(Number(item.occurredAt)) && Number(item.occurredAt) > 0 ? Math.round(Number(item.occurredAt)) : null,
+          occurredAtSource: item.occurredAtSource === "notification" ? "notification" : "date",
           createdAt: Number(item.createdAt) || Date.now()
         };
       }
 
       function syncTransactionTypeFields() {
         var isTransfer = document.getElementById("transactionType").value === "transfer";
+        var isLinkedExpense = Boolean(activeBluNotificationId) && !isTransfer && document.getElementById("transactionType").value === "expense";
         var accountField = document.getElementById("transactionAccountField");
         var fromField = document.getElementById("transactionTransferFromField");
         var toField = document.getElementById("transactionTransferToField");
@@ -2077,6 +2655,10 @@
         var account = document.getElementById("transactionAccount");
         var fromAccount = document.getElementById("transactionFromAccount");
         var toAccount = document.getElementById("transactionToAccount");
+        var reasonField = document.getElementById("transactionReasonField");
+        var repaymentField = document.getElementById("transactionRepaymentField");
+        var reasonInput = document.getElementById("transactionReason");
+        var repaymentInput = document.getElementById("transactionRepayment");
         accountField.hidden = isTransfer;
         fromField.hidden = !isTransfer;
         toField.hidden = !isTransfer;
@@ -2086,6 +2668,11 @@
         toAccount.required = isTransfer;
         fromAccount.disabled = !isTransfer;
         toAccount.disabled = !isTransfer;
+        reasonField.hidden = !isLinkedExpense;
+        repaymentField.hidden = !isLinkedExpense;
+        reasonInput.required = isLinkedExpense;
+        repaymentInput.required = isLinkedExpense;
+        document.getElementById("transactionSourceContext").hidden = !activeBluNotificationId;
         document.querySelector("label[for='transactionAmount']").textContent = isTransfer ? "مبلغ انتقال" : "مبلغ";
         document.querySelector(".transaction-submit").lastChild.textContent = isTransfer ? "ثبت انتقال" : "ثبت تراکنش";
       }
@@ -2160,6 +2747,8 @@
           name: name,
           amount: amount,
           dueDate: dueDate,
+          paid: item.paid === true,
+          paidDate: String(item.paidDate || "").match(/^\d{4}-\d{2}-\d{2}$/) ? String(item.paidDate) : "",
           createdAt: Number(item.createdAt) || Date.now()
         };
       }
@@ -2200,6 +2789,7 @@
       installments = loadInstallments(savedState);
 
       function saveTransactions() {
+        refreshBalanceReconciliations();
         if (nativeInvoke) {
           persist();
           document.getElementById("transactionFeedback").textContent = "تراکنش‌ها روی همین دستگاه ذخیره شدند.";
@@ -2207,6 +2797,7 @@
         }
         try {
           localStorage.setItem(TRANSACTION_STORE_KEY, JSON.stringify(transactions));
+          persist();
           document.getElementById("transactionFeedback").textContent = "تراکنش‌ها روی همین دستگاه ذخیره شدند.";
         } catch (error) {
           document.getElementById("transactionFeedback").textContent = "ذخیره‌سازی در دسترس نیست؛ نسخه‌ی پشتیبان بگیر.";
@@ -2312,45 +2903,24 @@
         invokeBlu("get_balance_snapshots").then(function (result) {
           var items = Array.isArray(result && result.items) ? result.items : [];
           var unresolved = [];
-          var changed = false;
-          var changedProfiles = [];
           items.forEach(function (item) {
             var sourceId = item && item.sourceId;
             if (!Object.prototype.hasOwnProperty.call(balanceFields, sourceId)) return;
             var detectedAt = Number(item.detectedAt) || 0;
             if (!detectedAt) return;
-            if (sourceId === "melli" || (item.unit !== "rial" && item.unit !== "toman")) {
-              var existingTimes = sourceId === "melli"
-                ? [bankBalanceMeta.melli, bankBalanceMeta.melliPersonal].map(function (meta) { return Number(meta && meta.updatedAt) || 0; })
-                : [Number(bankBalanceMeta[sourceId] && bankBalanceMeta[sourceId].updatedAt) || 0];
-              var latestExistingTime = Math.max.apply(Math, existingTimes);
-              if (!latestExistingTime || detectedAt > latestExistingTime) unresolved.push(item);
-              else invokeBlu("dismiss_balance_snapshot", { sourceId: sourceId }).catch(function () {});
-              return;
-            }
-            var existingMeta = bankBalanceMeta[sourceId];
-            if (existingMeta && detectedAt <= Number(existingMeta.updatedAt)) {
+            var profileIds = sourceId === "melli" ? ["melli", "melliPersonal"] : [sourceId];
+            var staleForEveryTarget = profileIds.every(function (profileId) {
+              var existingMeta = bankBalanceMeta[profileId];
+              return existingMeta && detectedAt <= Number(existingMeta.updatedAt);
+            });
+            if (staleForEveryTarget) {
               invokeBlu("dismiss_balance_snapshot", { sourceId: sourceId }).catch(function () {});
               return;
             }
-            var balance = screenBalanceAmountToman(item);
-            var input = document.getElementById(balanceFields[sourceId]);
-            if (balance == null || !input) return;
-            input.value = money(balance);
-            setBankBalanceMeta(sourceId, "screen", detectedAt);
-            invokeBlu("dismiss_balance_snapshot", { sourceId: sourceId }).catch(function () {});
-            changed = true;
-            changedProfiles.push(sourceId);
+            unresolved.push(item);
           });
           screenBalanceCandidates = unresolved;
-          if (changed) {
-            update();
-            persist();
-            var changedNames = Array.from(new Set(changedProfiles)).map(function (profileId) {
-              return accountNames[profileId] || "حساب بانکی";
-            });
-            document.getElementById("screenReaderStatus").textContent = "مانده‌ی " + changedNames.join("، ") + " به‌صورت خودکار به‌روز شد.";
-          }
+          if (unresolved.length) document.getElementById("screenReaderStatus").textContent = "مانده‌ی خوانده‌شده برای تأیید در انتظار است.";
           renderScreenBalanceCandidates();
         }).catch(function () {
           document.getElementById("screenReaderStatus").textContent = "خواندن مانده در دسترس نیست.";
@@ -2423,9 +2993,13 @@
         summary.classList.toggle("is-active", message.indexOf("فعال") >= 0);
       }
 
+      function normalizedNotificationSourceId(item) {
+        return item && item.sourceId === "ayandeh" ? "melli" : String(item && item.sourceId || "");
+      }
+
       function bankAmountInToman(match, content, sourceId) {
         if (!match) return null;
-        var unitText = content.slice(match.index, match.index + match[0].length + 36);
+        var unitText = content.slice(match.index, match.index + match[0].length + 20);
         var amount = parseNumeric(match[1]);
         if (/تومان|تومن|toman/i.test(unitText)) return Math.round(amount);
         if (/ریال|rial/i.test(unitText) || sourceId === "melli") return Math.round(amount / 10);
@@ -2433,7 +3007,7 @@
       }
 
       function notificationFinancialSuggestion(item) {
-        var sourceId = item && item.sourceId === "ayandeh" ? "melli" : item && item.sourceId;
+        var sourceId = normalizedNotificationSourceId(item);
         var content = String(item && item.title || "") + " " + String(item && item.text || "");
         content = content.replace(/[\u200c\u200f]/g, " ").replace(/ك/g, "ک").replace(/[يى]/g, "ی");
         var amountPattern = "([0-9۰-۹٠-٩][0-9۰-۹٠-٩٬,،.]*)";
@@ -2442,15 +3016,18 @@
           var accountBalanceMatch = content.match(new RegExp("(?:مانده|موجودی)(?:\\s*ی)?\\s*حساب\\s*[:：]?\\s*" + amountPattern, "i"));
           var balanceMatch = accountBalanceMatch || content.match(new RegExp("(?:مانده|موجودی)\\s*[:：]?\\s*" + amountPattern, "i"));
           if (sourceId === "blu" && /باکس\s*پول\s*خرد/i.test(content) && !accountBalanceMatch) balanceMatch = null;
+          var refundMatch = content.match(new RegExp("(?:برگشت(?:\\s*وجه)?|بازگشت(?:\\s*وجه)?|عودت|استرداد|refund|reversal)\\s*[:：]?\\s*" + amountPattern, "i"));
           var debitMatch = content.match(new RegExp("(?:برداشت|خرید|پرداخت)\\s*[:：]?\\s*" + amountPattern, "i"));
           var creditMatch = content.match(new RegExp("(?:واریز|دریافت)\\s*[:：]?\\s*" + amountPattern, "i"));
-          var transactionMatch = debitMatch || creditMatch;
+          var transactionMatch = refundMatch || debitMatch || creditMatch;
           var balanceAmount = bankAmountInToman(balanceMatch, content, sourceId);
           return {
+            sourceId: sourceId,
             balanceFieldId: sourceId !== "melli" && balanceAmount != null ? bankBalanceFields[sourceId] : "",
             balanceAmount: balanceAmount,
             transactionAmount: bankAmountInToman(transactionMatch, content, sourceId),
-            transactionType: debitMatch ? "expense" : creditMatch ? "income" : "",
+            transactionType: refundMatch || creditMatch ? "income" : debitMatch ? "expense" : "",
+            transactionCategory: refundMatch ? "بازگشت وجه" : "",
             requiresAccountChoice: sourceId === "melli"
           };
         }
@@ -2461,67 +3038,47 @@
         var unitText = content.slice(availableCredit.index, availableCredit.index + availableCredit[0].length + 20);
         var creditAmount = parseNumeric(availableCredit[1]);
         if (/ریال|rial/i.test(unitText)) creditAmount = creditAmount / 10;
-        return { balanceFieldId: creditBalanceFields[sourceId], balanceAmount: Math.round(creditAmount), transactionAmount: null, transactionType: "" };
+        return { sourceId: sourceId, balanceFieldId: creditBalanceFields[sourceId], balanceAmount: Math.round(creditAmount), transactionAmount: null, transactionType: "", transactionCategory: "" };
       }
 
       function applyNotificationFinancialSuggestion(item) {
         var suggestion = notificationFinancialSuggestion(item);
         if (!suggestion) return null;
-        var updatedBalance = false;
-        if (suggestion.balanceFieldId && suggestion.balanceAmount != null) {
-          var profileId = balanceProfileForField(suggestion.balanceFieldId);
-          var postedAt = Number(item && item.postedAt) || 0;
-          var existingMeta = profileId && bankBalanceMeta[profileId];
-          var isNewer = !existingMeta || postedAt > Number(existingMeta.updatedAt);
-          var balanceField = document.getElementById(suggestion.balanceFieldId);
-          if (balanceField && isNewer) {
-            balanceField.value = money(suggestion.balanceAmount);
-            updatedBalance = true;
-            setBankBalanceMeta(profileId, "notification", postedAt || Date.now());
-            update();
-            persist();
-          }
-        }
         if (suggestion.transactionAmount != null && suggestion.transactionAmount > 0) {
           document.getElementById("transactionAmount").value = money(suggestion.transactionAmount);
-          document.getElementById("transactionType").value = suggestion.transactionType;
+          if (suggestion.transactionType) document.getElementById("transactionType").value = suggestion.transactionType;
+          if (suggestion.transactionCategory) document.getElementById("transactionCategory").value = suggestion.transactionCategory;
         }
-        suggestion.updatedBalance = updatedBalance;
         return suggestion;
       }
 
-      var bankBalanceNotificationTimes = Object.create(null);
-      function syncNotificationBalanceSnapshots(items) {
-        var changed = false;
-        items.slice().sort(function (left, right) { return Number(left.postedAt) - Number(right.postedAt); }).forEach(function (item) {
-          var sourceId = item.sourceId === "ayandeh" ? "melli" : item.sourceId;
-          if (!Object.prototype.hasOwnProperty.call(balanceFields, sourceId)) return;
-          var postedAt = Number(item.postedAt) || 0;
-          var existingMeta = bankBalanceMeta[sourceId];
-          var lastUpdatedAt = Math.max(bankBalanceNotificationTimes[sourceId] || 0, Number(existingMeta && existingMeta.updatedAt) || 0);
-          if (postedAt <= lastUpdatedAt) return;
-          var suggestion = notificationFinancialSuggestion(item);
-          if (!suggestion || !suggestion.balanceFieldId || suggestion.balanceAmount == null) return;
-          bankBalanceNotificationTimes[sourceId] = postedAt;
-          var input = document.getElementById(suggestion.balanceFieldId);
-          if (!input) return;
-          setBankBalanceMeta(sourceId, "notification", postedAt);
-          var nextValue = money(suggestion.balanceAmount);
-          if (input.value.trim() !== nextValue) {
-            input.value = nextValue;
-            changed = true;
-          }
-        });
-        if (changed) {
-          update();
-          persist();
-        }
+      function applyConfirmedNotificationBalance(item, profileId) {
+        var suggestion = notificationFinancialSuggestion(item);
+        if (!suggestion || suggestion.balanceAmount == null) return { updated: false, reason: "missing" };
+        var sourceId = suggestion.sourceId;
+        var validProfile = sourceId === "melli"
+          ? profileId === "melli" || profileId === "melliPersonal"
+          : profileId === sourceId && Object.prototype.hasOwnProperty.call(balanceFields, sourceId);
+        if (!validProfile) return { updated: false, reason: "account" };
+        var postedAt = Number(item && item.postedAt) || Date.now();
+        var existingMeta = bankBalanceMeta[profileId];
+        if (existingMeta && postedAt <= Number(existingMeta.updatedAt)) return { updated: false, reason: "stale" };
+        var input = document.getElementById(balanceFields[profileId]);
+        if (!input) return { updated: false, reason: "missing" };
+        input.value = money(suggestion.balanceAmount);
+        setBankBalanceMeta(profileId, "notification", postedAt, item.id);
+        update();
+        persist();
+        return { updated: true, profileId: profileId };
       }
 
       function renderBluNotifications() {
         var list = document.getElementById("bluPendingList");
         var count = bluPendingNotifications.length;
         var status = document.getElementById("bluSyncStatus");
+        document.getElementById("transactionInboxStatus").textContent = count
+          ? format.format(count) + " اعلان در انتظار بررسی"
+          : "اعلان‌ها قبل از ثبت، دستی تأیید می‌شوند.";
         status.textContent = count > 0
           ? "در انتظار بررسی: " + format.format(count)
           : bluNotificationAccessEnabled ? "اعلان‌های مالی فعال‌اند." : "برای دریافت اعلان، دسترسی را فعال کن.";
@@ -2564,30 +3121,139 @@
           body.textContent = persianDigits(item.text || "");
           card.appendChild(body);
 
+          var suggestion = notificationFinancialSuggestion(item);
+          var sourceIdForSuggestion = normalizedNotificationSourceId(item);
+          var parsed = document.createElement("p");
+          parsed.className = "blu-notification-suggestion";
+          var parsedParts = [];
+          if (suggestion && suggestion.transactionAmount != null) {
+            var transactionLabel = suggestion.transactionCategory === "بازگشت وجه"
+              ? "بازگشت وجه"
+              : suggestion.transactionType === "expense" ? "برداشت" : suggestion.transactionType === "income" ? "واریز" : "تراکنش";
+            parsedParts.push(transactionLabel + " · " + format.format(suggestion.transactionAmount) + " تومان");
+          }
+          if (suggestion && suggestion.balanceAmount != null) {
+            parsedParts.push((Object.prototype.hasOwnProperty.call(creditBalanceFields, sourceIdForSuggestion) ? "اعتبار باقی‌مانده" : "مانده‌ی اعلام‌شده") + " · " + format.format(suggestion.balanceAmount) + " تومان");
+          }
+          parsed.textContent = parsedParts.length
+            ? parsedParts.join(" · ") + (suggestion.transactionAmount == null ? " · فقط پس از تأیید ثبت می‌شود" : suggestion.balanceAmount != null ? " · مانده پس از ثبت تراکنش به‌روز می‌شود" : " · مبلغ را پیش از ثبت بررسی کن")
+            : "مبلغ قابل‌اعتماد پیدا نشد؛ مبلغ و نوع را دستی بررسی کن.";
+          card.appendChild(parsed);
+          var followUpLabels = { no: "خرج قطعی", refund: "منتظر برگشت", debt: "تسویه بدهی" };
+          if (followUpLabels[item.followUpChoice]) {
+            var decision = document.createElement("p");
+            decision.className = "blu-notification-suggestion";
+            decision.textContent = "انتخاب اعلان: " + followUpLabels[item.followUpChoice] + " · برای ثبت، دلیل خرج را بنویس.";
+            card.appendChild(decision);
+          }
+
           var actions = document.createElement("div");
           actions.className = "blu-notification-actions";
-          var review = document.createElement("button");
-          review.type = "button";
-          review.className = "button primary";
-          review.dataset.bluAction = "review";
-          review.dataset.notificationId = item.id;
-          review.textContent = "بازبینی برای ثبت";
+          var balanceOnly = suggestion && suggestion.transactionAmount == null && suggestion.balanceAmount != null;
+          if (balanceOnly) {
+            if (suggestion.requiresAccountChoice) {
+              var accountSelect = document.createElement("select");
+              accountSelect.dataset.notificationAccount = item.id;
+              accountSelect.setAttribute("aria-label", "حساب بانک ملی برای این مانده");
+              accountSelect.innerHTML = "<option value=\"\">حساب بانک ملی را انتخاب کن</option><option value=\"melli\">بانک ملی · حساب ۱</option><option value=\"melliPersonal\">بانک ملی · حساب ۲</option>";
+              actions.appendChild(accountSelect);
+            }
+            var confirmBalance = document.createElement("button");
+            confirmBalance.type = "button";
+            confirmBalance.className = "button primary";
+            confirmBalance.dataset.bluAction = "balance";
+            confirmBalance.dataset.notificationId = item.id;
+            confirmBalance.textContent = "تأیید و ثبت مانده";
+            actions.appendChild(confirmBalance);
+          } else {
+            var review = document.createElement("button");
+            review.type = "button";
+            review.className = "button primary";
+            review.dataset.bluAction = "review";
+            review.dataset.notificationId = item.id;
+            review.textContent = "بازبینی برای ثبت";
+            actions.appendChild(review);
+          }
           var dismiss = document.createElement("button");
           dismiss.type = "button";
           dismiss.className = "button subtle";
           dismiss.dataset.bluAction = "dismiss";
           dismiss.dataset.notificationId = item.id;
           dismiss.textContent = "نادیده گرفتن";
-          actions.append(review, dismiss);
+          actions.appendChild(dismiss);
           card.appendChild(actions);
           list.appendChild(card);
         });
       }
 
+      function openNotificationForReview(item) {
+        if (!item || !item.id) return;
+        activeBluNotificationId = item.id;
+        document.getElementById("clearBluSource").hidden = false;
+        document.getElementById("transactionReason").value = "";
+        document.getElementById("transactionRepayment").value = "";
+        var notificationSource = normalizedNotificationSourceId(item);
+        var requiresMelliAccountChoice = notificationSource === "melli";
+        var sourceAccount = Object.prototype.hasOwnProperty.call(accountNames, notificationSource) ? notificationSource : "";
+        document.getElementById("transactionAccount").value = requiresMelliAccountChoice ? "" : sourceAccount;
+        var financialSuggestion = applyNotificationFinancialSuggestion(item);
+        var content = (String(item.title || "") + " " + String(item.text || "")).trim();
+        var normalizedContent = content.replace(/[\u200c\s]/g, "");
+        var isCreditInstallment = /قسط|سررسید|بازپرداخت|installment|paymentdue/i.test(normalizedContent);
+        var isRefundNotice = /برگشتوجه|بازگشتوجه|عودت|استرداد|refund|reversal/i.test(normalizedContent);
+        var followUpStatus = { no: "no", refund: "refund", debt: "debt" }[item.followUpChoice] || "";
+        if (followUpStatus) {
+          document.getElementById("transactionType").value = "expense";
+        } else if (financialSuggestion && financialSuggestion.transactionType) {
+          document.getElementById("transactionType").value = financialSuggestion.transactionType;
+        } else if (isRefundNotice || /واریز|دریافت|تسویه|deposit|credit/i.test(normalizedContent)) {
+          document.getElementById("transactionType").value = "income";
+        } else if (/برداشت|خرید|پرداخت|withdrawal|purchase|payment|debit/i.test(normalizedContent)) {
+          document.getElementById("transactionType").value = "expense";
+        } else if (isCreditInstallment && /(?:پرداخت\s*(?:شد|موفق)|تراکنش\s*موفق|paid|payment\s*complete)/i.test(normalizedContent)) {
+          document.getElementById("transactionType").value = "expense";
+        }
+        document.getElementById("transactionSourceContext").textContent = "اعلانِ " + (accountNames[sourceAccount] || "منبع ناشناس") + " به این فرم پیوند دارد؛ متن کامل اعلان در تراکنش ذخیره نمی‌شود.";
+        syncTransactionTypeFields();
+        if (financialSuggestion && financialSuggestion.transactionCategory) document.getElementById("transactionCategory").value = financialSuggestion.transactionCategory;
+        else if (isRefundNotice) document.getElementById("transactionCategory").value = "بازگشت وجه";
+        else if (/قبض|bill/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "قبض";
+        else if (/یارانه|subsidy/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "یارانه";
+        else if (/حقوق|salary|payroll/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "حقوق";
+        else if (/انجمن|association/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "انجمن";
+        else if (isCreditInstallment) document.getElementById("transactionCategory").value = "قسط";
+        else if (/خرید|purchase/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "خرید روزانه";
+        else document.getElementById("transactionCategory").value = "سایر";
+        if (followUpStatus) document.getElementById("transactionRepayment").value = followUpStatus;
+        document.getElementById("transactionNote").value = "";
+        setTransactionDate(localDateValue(new Date(Number(item.postedAt))));
+        document.getElementById("transactionFeedback").textContent = followUpStatus
+          ? "انتخابت ثبت شد؛ دلیل خرج را بنویس تا تراکنش ذخیره شود."
+          : document.getElementById("transactionType").value === "expense"
+          ? "علت خرج را بنویس و مشخص کن پول برمی‌گردد یا برای تسویه‌ی بدهی است. متن کامل اعلان ذخیره نمی‌شود."
+          : requiresMelliAccountChoice
+          ? financialSuggestion && financialSuggestion.transactionAmount != null
+            ? "مبلغ ریالی به تومان تبدیل شد؛ یکی از دو حساب بانک ملی را برای ثبت انتخاب کن."
+            : "بانک ملی دو حساب دارد؛ حساب درست را انتخاب کن و مبلغ تراکنش را بررسی کن."
+          : financialSuggestion && financialSuggestion.transactionAmount != null
+          ? financialSuggestion.balanceAmount != null
+            ? "مبلغ پیش‌پر شد؛ مانده فقط بعد از ثبت تراکنش تأییدشده به‌روز می‌شود."
+            : "مبلغ اعلان به تومان پیش‌پر شد؛ نوع و مبلغ را پیش از ثبت بررسی کن."
+          : "مبلغ و نوع تراکنش را دستی بررسی کن؛ مانده تا تأیید شما تغییر نمی‌کند.";
+        showPage("transactions", true);
+        window.setTimeout(function () {
+          document.getElementById("transactionForm").scrollIntoView({ behavior: "smooth", block: "start" });
+          var focusId = followUpStatus ? "transactionReason" : "transactionAmount";
+          document.getElementById(focusId).focus({ preventScroll: true });
+        }, 80);
+      }
+
       function refreshBluNotifications() {
         if (!nativeInvoke || bluNotificationsUnsupported) {
+          bluPendingNotifications = [];
           screenDetailCaptureSupported = false;
           renderBankDetailCaptureOption();
+          renderBluNotifications();
           document.getElementById("bluConnectButton").hidden = true;
           document.getElementById("screenReaderConnectButton").hidden = true;
           renderExpenseAlertStatus(false, false, false);
@@ -2600,8 +3266,10 @@
         invokeBlu("get_status").then(function (connection) {
           if (!connection || !connection.supported) {
             bluNotificationsUnsupported = true;
+            bluPendingNotifications = [];
             screenDetailCaptureSupported = false;
             renderBankDetailCaptureOption();
+            renderBluNotifications();
             document.getElementById("bluConnectButton").hidden = true;
             document.getElementById("screenReaderConnectButton").hidden = true;
             renderExpenseAlertStatus(false, false, false);
@@ -2630,9 +3298,18 @@
             bluPendingNotifications = Array.isArray(result && result.items) ? result.items.filter(function (item) {
               return item && typeof item.id === "string" && Number.isFinite(Number(item.postedAt));
             }) : [];
-            syncNotificationBalanceSnapshots(bluPendingNotifications);
             renderBluNotifications();
             syncScreenBalanceSnapshots();
+            if (nativeReady && !activeBluNotificationId) {
+              var quickFollowUp = bluPendingNotifications.find(function (item) {
+                if (!item.followUpChoice) return false;
+                var key = item.id + ":" + item.followUpChoice;
+                if (openedExpenseFollowUps[key]) return false;
+                openedExpenseFollowUps[key] = true;
+                return true;
+              });
+              if (quickFollowUp) openNotificationForReview(quickFollowUp);
+            }
           });
         }).catch(function () {
           document.getElementById("bluSyncStatus").textContent = "بررسی دسترسی اندروید انجام نشد.";
@@ -2647,7 +3324,7 @@
         control.hidden = !supported;
         if (!supported) return;
         status.textContent = enabled && financialAccessEnabled
-          ? "بعد از اعلان خرید یا برداشت، یادآوری می‌آید."
+          ? "بعد از خرید یا برداشت، خرج قطعی، برگشت وجه یا تسویه‌ی بدهی را سریع انتخاب کن."
           : !financialAccessEnabled && !enabled
             ? "برای یادآوری، هر دو دسترسی اعلان را فعال کن."
             : !financialAccessEnabled
@@ -2876,6 +3553,7 @@
         document.getElementById("transactionIncomeTotal").innerHTML = moneyHtml(incomeTotal);
         document.getElementById("transactionExpenseTotal").innerHTML = moneyHtml(expenseTotal);
         document.getElementById("transactionNetTotal").innerHTML = moneyHtml(incomeTotal - expenseTotal);
+        renderMonthlyActualVsPlan();
 
         var list = document.getElementById("transactionList");
         list.replaceChildren();
@@ -2897,11 +3575,20 @@
           title.textContent = item.note || item.category;
           var meta = document.createElement("span");
           meta.className = "transaction-meta";
-          meta.textContent = item.type === "transfer"
+          var repaymentLabel = item.repaymentStatus === "refund" ? " · منتظر برگشت پول"
+            : item.repaymentStatus === "debt" ? " · تسویه‌ی بدهی"
+              : item.repaymentStatus === "no" ? " · خرج قطعی" : "";
+          meta.textContent = (item.type === "transfer"
             ? transactionDateLabel(item.date) + " · انتقال از " + accountNames[item.fromAccountId] + " به " + accountNames[item.toAccountId]
-            : transactionDateLabel(item.date) + " · " + item.category + " · " + accountNames[item.accountId];
+            : transactionDateLabel(item.date) + " · " + item.category + " · " + accountNames[item.accountId]) + repaymentLabel;
           main.appendChild(title);
           main.appendChild(meta);
+          if (item.reason) {
+            var reason = document.createElement("small");
+            reason.className = "transaction-reason";
+            reason.textContent = "دلیل: " + item.reason;
+            main.appendChild(reason);
+          }
           var amount = document.createElement("strong");
           amount.className = "transaction-amount";
           amount.innerHTML = (item.type === "income" ? "+ " : item.type === "expense" ? "− " : "انتقال ") + moneyHtml(item.amount);
@@ -2916,6 +3603,132 @@
           row.appendChild(remove);
           list.appendChild(row);
         });
+      }
+
+      function renderMonthlyActualVsPlan() {
+        var rowsTarget = document.getElementById("actualSpendingRows");
+        if (!rowsTarget) return;
+        var today = dateFromIso(localDateValue());
+        var parts = today && persianPartsFromDate(today);
+        var monthKey = persianMonthKey(localDateValue());
+        document.getElementById("actualSpendingMonth").textContent = parts
+          ? persianMonthNames[parts.month - 1] + " " + new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(parts.year)
+          : "این ماه";
+
+        var daysPerGermanCycle = val("germanDays");
+        var germanPlan = daysPerGermanCycle > 0 ? val("germanFee") * 30 / daysPerGermanCycle : 0;
+        var goldPrice = val("goldPrice");
+        var goldPlan = goldPrice > 0 ? goldPrice * val("goldMilligrams") / 1000 : 0;
+        var categoryPlans = [
+          { name: "درمان مادر", amount: val("mother"), categories: ["خانواده", "درمان مادر", "درمان دندان مادر"] },
+          { name: "بسکتبال", amount: val("basketball"), categories: ["بسکتبال", "ورزش و سلامت"] },
+          { name: "زبان آلمانی", amount: germanPlan, categories: ["آلمانی", "زبان آلمانی", "آموزش"] },
+          { name: "خرید طلا", amount: goldPlan, categories: ["طلا", "خرید طلا"] },
+          {
+            name: "قسط‌های سررسیدشده",
+            amount: installments.filter(function (item) { return item.dueDate && persianMonthKey(item.dueDate) === monthKey; })
+              .reduce(function (sum, item) { return sum + item.amount; }, 0),
+            categories: ["قسط", "قسط‌ها"]
+          }
+        ];
+        var monthExpenses = transactions.filter(function (item) {
+          return item.type === "expense" && persianMonthKey(item.date) === monthKey;
+        });
+        function normalizedCategory(value) {
+          return String(value || "").replace(/[\u200c\u200f\s]/g, "").toLocaleLowerCase();
+        }
+        var trackedCategories = new Set();
+        categoryPlans.forEach(function (item) {
+          item.normalizedCategories = item.categories.map(normalizedCategory);
+          item.normalizedCategories.forEach(function (category) { trackedCategories.add(category); });
+          item.actual = monthExpenses.filter(function (transaction) {
+            return item.normalizedCategories.indexOf(normalizedCategory(transaction.category)) !== -1;
+          }).reduce(function (sum, transaction) { return sum + transaction.amount; }, 0);
+          if (item.name === "قسط‌های سررسیدشده") {
+            var paidInstallmentTotal = installments.filter(function (installment) {
+              return installment.paid && installment.dueDate && persianMonthKey(installment.dueDate) === monthKey;
+            }).reduce(function (sum, installment) { return sum + installment.amount; }, 0);
+            item.actual = Math.max(item.actual, paidInstallmentTotal);
+          }
+          item.amount = Math.max(0, Number(item.amount) || 0);
+        });
+        var plannedTotal = categoryPlans.reduce(function (sum, item) { return sum + item.amount; }, 0);
+        var actualTotal = categoryPlans.reduce(function (sum, item) { return sum + item.actual; }, 0);
+        var otherTotal = monthExpenses.filter(function (transaction) {
+          return !trackedCategories.has(normalizedCategory(transaction.category));
+        }).reduce(function (sum, transaction) { return sum + transaction.amount; }, 0);
+
+        document.getElementById("actualSpendingPlan").innerHTML = moneyHtml(plannedTotal);
+        document.getElementById("actualSpendingTotal").innerHTML = moneyHtml(actualTotal);
+        var meter = document.getElementById("actualSpendingMeter");
+        var fill = document.getElementById("actualSpendingMeterFill");
+        var percentage = plannedTotal > 0 ? actualTotal / plannedTotal * 100 : 0;
+        var boundedPercentage = Math.min(100, Math.max(0, percentage));
+        fill.style.width = boundedPercentage + "%";
+        meter.classList.toggle("is-over", percentage > 100);
+        meter.setAttribute("aria-valuenow", String(Math.round(boundedPercentage)));
+        meter.setAttribute("aria-label", "خرج ثبت‌شده " + money(actualTotal) + " تومان از برنامه‌ی " + money(plannedTotal) + " تومان");
+        var state = document.getElementById("actualSpendingState");
+        if (plannedTotal <= 0) {
+          state.textContent = actualTotal > 0
+            ? "برای این دسته‌ها برنامه‌ی ماهانه ثبت نشده؛ جزئیات را باز کن."
+            : "هنوز برنامه‌ی هزینه‌ی قابل مقایسه‌ای ثبت نشده است.";
+        } else if (actualTotal > plannedTotal) {
+          state.innerHTML = "از برنامه‌ی دسته‌های مشخص " + moneyHtml(actualTotal - plannedTotal) + " بیشتر خرج شده است.";
+        } else if (actualTotal <= 0) {
+          state.innerHTML = "هنوز خرجی در این دسته‌ها ثبت نشده؛ مانده‌ی برنامه " + moneyHtml(plannedTotal) + " است.";
+        } else {
+          state.innerHTML = "مانده‌ی برنامه‌ی این دسته‌ها " + moneyHtml(plannedTotal - actualTotal) + " است.";
+        }
+
+        rowsTarget.replaceChildren();
+        categoryPlans.forEach(function (item) {
+          if (item.amount <= 0 && item.actual <= 0) return;
+          var row = document.createElement("div");
+          row.className = "actual-spending-row" + (item.amount > 0 && item.actual > item.amount ? " is-over" : "");
+          var head = document.createElement("div");
+          head.className = "actual-spending-row-head";
+          var name = document.createElement("strong");
+          name.textContent = item.name;
+          var actual = document.createElement("span");
+          actual.innerHTML = moneyHtml(item.actual);
+          head.append(name, actual);
+          var meta = document.createElement("span");
+          meta.className = "actual-spending-row-meta";
+          meta.innerHTML = item.amount > 0 ? "از برنامه‌ی " + moneyHtml(item.amount) : "برنامه‌ای برای این دسته وارد نشده";
+          row.append(head, meta);
+          if (item.amount > 0) {
+            var track = document.createElement("div");
+            track.className = "actual-spending-row-track";
+            var trackFill = document.createElement("span");
+            trackFill.style.width = Math.min(100, item.actual / item.amount * 100) + "%";
+            track.appendChild(trackFill);
+            row.appendChild(track);
+          }
+          rowsTarget.appendChild(row);
+        });
+        if (otherTotal > 0) {
+          var otherRow = document.createElement("div");
+          otherRow.className = "actual-spending-row";
+          var otherHead = document.createElement("div");
+          otherHead.className = "actual-spending-row-head";
+          var otherName = document.createElement("strong");
+          otherName.textContent = "خرج‌های دیگر";
+          var otherAmount = document.createElement("span");
+          otherAmount.innerHTML = moneyHtml(otherTotal);
+          otherHead.append(otherName, otherAmount);
+          var otherMeta = document.createElement("span");
+          otherMeta.className = "actual-spending-row-meta";
+          otherMeta.textContent = "این دسته‌ها سقف ماهانه‌ی جدا ندارند.";
+          otherRow.append(otherHead, otherMeta);
+          rowsTarget.appendChild(otherRow);
+        }
+        if (!rowsTarget.childElementCount) {
+          var empty = document.createElement("p");
+          empty.className = "actual-spending-note";
+          empty.textContent = "برای این ماه هنوز خرجی در این دسته‌ها ثبت نشده است.";
+          rowsTarget.appendChild(empty);
+        }
       }
 
       function renderInstallments() {
@@ -2937,6 +3750,7 @@
         ordered.forEach(function (item) {
           var row = document.createElement("div");
           row.className = "installment-row";
+          if (item.paid) row.classList.add("is-paid");
           var main = document.createElement("div");
           main.className = "installment-row-main";
           var title = document.createElement("strong");
@@ -2944,7 +3758,7 @@
           title.textContent = item.name;
           var meta = document.createElement("span");
           meta.className = "installment-row-meta";
-          meta.textContent = item.dueDate ? "سررسید " + transactionDateLabel(item.dueDate) : "سررسید ثبت نشده";
+          meta.textContent = (item.dueDate ? "سررسید " + transactionDateLabel(item.dueDate) : "سررسید ثبت نشده") + (item.paid ? " · پرداخت شد" : "");
           main.append(title, meta);
 
           var side = document.createElement("div");
@@ -2956,13 +3770,21 @@
           actions.className = "installment-row-actions";
           [
             { action: "edit", label: "ویرایش" },
+            { action: "paid", label: item.paid ? "لغو پرداخت" : "ثبت پرداخت", icon: item.paid ? "./assets/icons/close-linear.svg" : "./assets/icons/check-linear.svg" },
             { action: "delete", label: "حذف" }
           ].forEach(function (option) {
             var button = document.createElement("button");
             button.type = "button";
             button.dataset.installmentAction = option.action;
             button.dataset.installmentId = item.id;
-            button.textContent = option.label;
+            if (option.icon) {
+              var icon = document.createElement("img");
+              icon.src = option.icon;
+              icon.alt = "";
+              icon.setAttribute("aria-hidden", "true");
+              button.appendChild(icon);
+            }
+            button.appendChild(document.createTextNode(option.label));
             actions.appendChild(button);
           });
           side.append(amount, actions);
@@ -3008,6 +3830,17 @@
           editInstallment(button.dataset.installmentId);
           return;
         }
+        if (button.dataset.installmentAction === "paid") {
+          installments = installments.map(function (item) {
+            if (item.id !== button.dataset.installmentId) return item;
+            var paid = !item.paid;
+            return Object.assign({}, item, { paid: paid, paidDate: paid ? localDateValue() : "" });
+          });
+          persist();
+          renderInstallments();
+          update();
+          return;
+        }
         if (!window.confirm("این قسط از برنامه حذف شود؟")) return;
         installments = installments.filter(function (item) { return item.id !== button.dataset.installmentId; });
         persist();
@@ -3016,6 +3849,124 @@
       }
 
       function pct(amount, base) { return base > 0 ? Math.max(0, Math.min(100, amount / base * 100)) : 0; }
+      function renderCashFlowForecast(currentJalali, germanFee, germanDays, goldMilligrams, goldPrice, mom, sport, german, gold, immigration) {
+        var todayIso = localDateValue();
+        var today = dateFromIso(todayIso);
+        var endIso = today ? isoDateFromUtc(new Date(today.getTime() + 30 * 86400000)) : todayIso;
+        var events = [];
+        if (today && currentJalali) {
+          for (var monthOffset = 0; monthOffset < 3; monthOffset += 1) {
+            var month = currentJalali.month + monthOffset;
+            var year = currentJalali.year + Math.floor((month - 1) / 12);
+            month = ((month - 1) % 12) + 1;
+            [
+              { day: 1, amount: val("incomeFirst") },
+              { day: 10, amount: val("incomeTenth") }
+            ].forEach(function (payment) {
+              if (payment.amount <= 0) return;
+              var date = gregorianDateForPersian(year, month, payment.day);
+              var iso = date ? isoDateFromUtc(date) : "";
+              if (iso >= todayIso && iso <= endIso) events.push({ date: iso, type: "income", label: "واریزی حقوق", detail: "پارسیان" , amount: payment.amount });
+            });
+          }
+          installments.forEach(function (item) {
+            if (item.dueDate >= todayIso && item.dueDate <= endIso) events.push({ date: item.dueDate, type: "expense", label: item.name, detail: "قسط", amount: item.amount });
+          });
+        }
+        events.sort(function (left, right) { return left.date.localeCompare(right.date) || (left.type === right.type ? left.label.localeCompare(right.label) : left.type === "income" ? -1 : 1); });
+        var eventList = document.getElementById("forecastEventList");
+        eventList.replaceChildren();
+        if (!events.length) {
+          var emptyEvents = document.createElement("p");
+          emptyEvents.className = "forecast-empty";
+          emptyEvents.textContent = "در ۳۰ روز آینده واریزی یا قسط تاریخ‌داری ثبت نشده.";
+          eventList.appendChild(emptyEvents);
+        } else {
+          events.slice(0, 8).forEach(function (item) {
+            var row = document.createElement("div");
+            row.className = "forecast-event";
+            var main = document.createElement("span");
+            main.className = "forecast-event-main";
+            var title = document.createElement("strong");
+            title.textContent = item.label;
+            var detail = document.createElement("small");
+            detail.textContent = item.detail;
+            main.append(title, detail);
+            var date = document.createElement("span");
+            date.className = "forecast-date";
+            date.textContent = transactionDateLabel(item.date);
+            var amount = document.createElement("strong");
+            amount.className = "forecast-amount " + item.type;
+            amount.innerHTML = (item.type === "income" ? "+ " : "− ") + moneyHtml(item.amount);
+            row.append(main, date, amount);
+            eventList.appendChild(row);
+          });
+        }
+
+        var reserves = [];
+        if (mom > 0) reserves.push({ label: "درمان دندان مادر", amount: mom, detail: "ماهانه · تاریخ پرداخت مشخص نیست" });
+        if (sport > 0) reserves.push({ label: "بسکتبال", amount: sport, detail: "ماهانه · تاریخ پرداخت مشخص نیست" });
+        if (goldMilligrams > 0) reserves.push({ label: "خرید طلا", amount: gold, detail: goldPrice > 0 ? format.format(goldMilligrams) + " میلی‌گرم · هزینه با نرخ فعلی" : format.format(goldMilligrams) + " میلی‌گرم · هزینه پس از ثبت نرخ محاسبه می‌شود" });
+        if (immigration > 0) reserves.push({ label: "پس‌انداز مهاجرت", amount: immigration, detail: "ماهانه · هدف مهاجرت" });
+        if (germanFee > 0) reserves.push({
+          label: germanDays > 0 ? "کلاس آلمانی" : "ثبت‌نام آلمانی",
+          amount: germanDays > 0 ? german : germanFee,
+          detail: germanDays > 0 ? "میانگین ماهانه · تاریخ بعدی نامشخص" : "هر ثبت‌نام · خارج از جمع ماهانه تا تعیین فاصله"
+        });
+        function renderForecastSummaryRows(target, items, emptyText, defaultTone) {
+          target.replaceChildren();
+          if (!items.length) {
+            var empty = document.createElement("p");
+            empty.className = "forecast-empty";
+            empty.textContent = emptyText;
+            target.appendChild(empty);
+            return;
+          }
+          items.forEach(function (item) {
+            var row = document.createElement("div");
+            row.className = "forecast-reserve";
+            var main = document.createElement("span");
+            main.className = "forecast-reserve-main";
+            var title = document.createElement("strong");
+            title.textContent = item.label;
+            var detail = document.createElement("small");
+            detail.textContent = item.detail;
+            main.append(title, detail);
+            var amount = document.createElement("strong");
+            amount.className = "forecast-amount " + (item.tone || defaultTone);
+            amount.innerHTML = moneyHtml(item.amount);
+            row.append(main, amount);
+            target.appendChild(row);
+          });
+        }
+        renderForecastSummaryRows(document.getElementById("forecastReserveList"), reserves, "رزروهای ماهانه را در تنظیمات وارد کن.", "expense");
+
+        var separateIncomes = [];
+        if (val("cardOnlyIncome") > 0) separateIncomes.push({ label: "درآمد کارت‌محور", amount: val("cardOnlyIncome"), detail: "فقط با کارت قابل خرج · خارج از مانده‌ی نقدی", tone: "constrained" });
+        if (val("benefitIncome") > 0) separateIncomes.push({ label: "یارانه", amount: val("benefitIncome"), detail: "کنارگذاشته‌شده · خارج از مانده‌ی برنامه", tone: "constrained" });
+        if (val("irregularIncome") > 0) separateIncomes.push({
+          label: "واریزی انجمن",
+          amount: val("irregularIncome"),
+          detail: document.getElementById("associationReceived").checked ? "دریافت‌شده · در برآورد این ماه لحاظ شده" : "نامنظم · پس از دریافت لحاظ می‌شود",
+          tone: document.getElementById("associationReceived").checked ? "income" : "constrained"
+        });
+        renderForecastSummaryRows(document.getElementById("forecastOtherIncomeList"), separateIncomes, "واریزی جداگانه‌ای ثبت نشده.", "constrained");
+
+        var dentalTotal = parseNumeric(document.getElementById("motherDentalTotal").value);
+        var dentalPaidField = document.getElementById("motherDentalPaid").value.trim();
+        var dentalPaidKnown = dentalPaidField !== "";
+        var dentalPaid = parseNumeric(dentalPaidField);
+        var dentalRemaining = Math.max(0, dentalTotal - dentalPaid);
+        var dentalGoal = document.getElementById("dentalGoalSummary");
+        dentalGoal.hidden = dentalTotal <= 0;
+        if (dentalTotal > 0 && !dentalPaidKnown) {
+          dentalGoal.innerHTML = "هزینه‌ی کل درمان مادر: " + moneyHtml(dentalTotal) + " · مبلغ پرداخت‌شده را وارد کن تا مانده محاسبه شود.";
+        } else if (dentalTotal > 0) {
+          var paymentCount = mom > 0 ? Math.ceil(dentalRemaining / mom) : 0;
+          dentalGoal.innerHTML = "مانده‌ی درمان مادر: " + moneyHtml(dentalRemaining) + (paymentCount ? " · حدود " + format.format(paymentCount) + " پرداخت ماهانه با مبلغ فعلی" : " · مبلغ پرداخت ماهانه را در تنظیمات وارد کن.");
+        }
+      }
+
       var accountSnapshotFields = [
         { fieldId: "parsianBalance", displayId: "parsianBalanceSummary", homeDisplayId: "parsianBalanceHome" },
         { fieldId: "eghtesadBalance", displayId: "eghtesadBalanceSummary", homeDisplayId: "eghtesadBalanceHome" },
@@ -3040,6 +3991,7 @@
             else target.innerHTML = moneyHtml(parseNumeric(input.value));
           });
         });
+        updateManualAccountTotal();
       }
       function update() {
         updateAccountSnapshots();
@@ -3050,11 +4002,14 @@
         var income = fixedIncome + includedIrregularIncome;
         var mom = val("mother");
         var sport = val("basketball");
-        var days = Math.max(1, val("germanDays"));
-        var german = val("germanFee") * 30 / days;
+        var days = val("germanDays");
+        var germanPerRegistration = val("germanFee");
+        var german = days > 0 ? germanPerRegistration * 30 / days : 0;
+        var goldPrice = val("goldPrice");
         var goldMilligrams = val("goldMilligrams");
-        var gold = val("goldPrice") * goldMilligrams / 1000;
-        var planned = mom + sport + german + gold;
+        var gold = goldPrice > 0 ? goldPrice * goldMilligrams / 1000 : 0;
+        var immigration = val("immigrationSavingMonthly");
+        var planned = mom + sport + german + gold + immigration;
         var free = income - planned;
         var currentJalali = persianPartsFromDate(dateFromIso(localDateValue()));
         var groups = [];
@@ -3063,7 +4018,7 @@
           var estimateYear = currentJalali.year + Math.floor((estimateMonth - 1) / 12);
           estimateMonth = ((estimateMonth - 1) % 12) + 1;
           var monthKey = estimateYear + "-" + String(estimateMonth).padStart(2, "0");
-          var dueItems = installments.filter(function (item) { return item.dueDate && persianMonthKey(item.dueDate) === monthKey; });
+          var dueItems = installments.filter(function (item) { return !item.paid && item.dueDate && persianMonthKey(item.dueDate) === monthKey; });
           groups.push({
             date: persianMonthNames[estimateMonth - 1] + " " + format.format(estimateYear),
             detail: dueItems.length ? format.format(dueItems.length) + " قسط" : "بدون سررسید ثبت‌شده",
@@ -3073,6 +4028,7 @@
         }
         var remaining = document.getElementById("remainingValue");
         var status = document.getElementById("balanceStatus");
+        document.getElementById("remainingNote").textContent = "پس از رزروهای ماهانه؛ پیش از قسط‌ها و خرج روزمره" + (germanPerRegistration > 0 && days <= 0 ? " · ثبت‌نام آلمانی جداگانه محاسبه می‌شود" : "") + (goldMilligrams > 0 && goldPrice <= 0 ? " · هزینه‌ی طلا تا ثبت نرخ حساب نشده" : "");
         remaining.innerHTML = moneyHtml(free);
         remaining.classList.toggle("negative", free < 0);
         status.classList.toggle("negative", free < 0);
@@ -3090,10 +4046,11 @@
         document.getElementById("footTotal").innerHTML = "درآمد این ماه " + moneyHtml(income);
 
         var rows = [
-          { id: "Mom", name: "خانواده", value: mom, cls: "mom" },
+          { id: "Mom", name: "درمان مادر", value: mom, cls: "mom" },
           { id: "Sport", name: "ورزش و سلامت", value: sport, cls: "sport" },
           { id: "German", name: "آموزش", value: german, cls: "german" },
           { id: "Gold", name: "خرید طلا", value: gold, cls: "gold" },
+          { id: "Immigration", name: "پس‌انداز مهاجرت", value: immigration, cls: "immigration" },
           { id: "Leftover", name: "مانده", value: Math.max(0, free), cls: "leftover" }
         ];
         rows.forEach(function (row) {
@@ -3102,11 +4059,12 @@
         });
 
         var series = [
-          { name: "خانواده", value: mom, color: "#70a9ff" },
-          { name: "ورزش و سلامت", value: sport, color: "#63d6ae" },
-          { name: "آموزش", value: german, color: "#b095ff" },
-          { name: "طلا", value: gold, color: "#f0c66f" }
+          { name: "درمان مادر", value: mom, color: "#70a9ff" },
+          { name: "بسکتبال", value: sport, color: "#63d6ae" },
+          { name: "طلا", value: gold, color: "#f0c66f" },
+          { name: "مهاجرت", value: immigration, color: "#f39b67" }
         ];
+        if (german > 0) series.splice(2, 0, { name: "آموزش", value: german, color: "#b095ff" });
         var totalSeries = series.reduce(function (sum, item) { return sum + item.value; }, 0);
         var denominator = Math.max(income, totalSeries, 1);
         var angle = 0;
@@ -3124,6 +4082,9 @@
         document.getElementById("chartLegend").innerHTML = series.map(function (item) {
           return '<div class="chart-key"><span class="chart-key-label"><i class="legend-dot" style="--dot:' + item.color + '"></i>' + item.name + '</span><strong>' + moneyHtml(item.value) + '</strong></div>';
         }).join("") + '<div class="chart-key"><span class="chart-key-label"><i class="legend-dot" style="--dot:#29425c"></i>مانده</span><strong>' + moneyHtml(Math.max(0, free)) + '</strong></div>';
+
+        renderCashFlowForecast(currentJalali, germanPerRegistration, days, goldMilligrams, goldPrice, mom, sport, german, gold, immigration);
+        renderMonthlyActualVsPlan();
 
         var estimateTarget = document.getElementById("cycleEstimates");
         estimateTarget.innerHTML = groups.map(function (group) {
@@ -3166,6 +4127,91 @@
       }
 
       var accountsSection = document.getElementById("accounts");
+      var manualAccountKindInput = document.getElementById("manualAccountKind");
+      var manualAccountSpendableInput = document.getElementById("manualAccountIncludeInTotal");
+      manualAccountKindInput.addEventListener("change", function () {
+        var excluded = manualAccountKindInput.value === "credit" || manualAccountKindInput.value === "held";
+        manualAccountSpendableInput.checked = !excluded;
+        manualAccountSpendableInput.disabled = excluded;
+      });
+      document.getElementById("manualAccountForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = cleanText(document.getElementById("manualAccountName").value, 60);
+        var feedback = document.getElementById("manualAccountFeedback");
+        if (!name) {
+          feedback.textContent = "برای حساب یک نام وارد کن.";
+          return;
+        }
+        if (manualAccounts.some(function (item) { return item.name.toLocaleLowerCase() === name.toLocaleLowerCase(); })) {
+          feedback.textContent = "حسابی با این نام از قبل وجود دارد.";
+          return;
+        }
+        var rawBalance = document.getElementById("manualAccountBalance").value;
+        var account = normalizeManualAccount({
+          id: "manual-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          name: name,
+          kind: manualAccountKindInput.value,
+          balance: rawBalance.trim() ? parseNumeric(rawBalance) : null,
+          includeInTotal: manualAccountSpendableInput.checked
+        });
+        if (!account) {
+          feedback.textContent = "حساب اضافه نشد؛ اطلاعات را بررسی کن.";
+          return;
+        }
+        manualAccounts.push(account);
+        syncManualAccountNames();
+        renderManualAccounts();
+        document.getElementById("manualAccountForm").reset();
+        manualAccountKindInput.dispatchEvent(new Event("change"));
+        feedback.textContent = "حساب اضافه شد و روی همین دستگاه ذخیره شد.";
+        persist();
+      });
+      accountsSection.addEventListener("input", function (event) {
+        var input = event.target.closest("[data-manual-account-balance]");
+        if (!input) return;
+        var account = manualAccounts.find(function (item) { return item.id === input.dataset.manualAccountBalance; });
+        if (!account) return;
+        account.balance = input.value.trim() ? Math.round(parseNumeric(input.value)) : null;
+        var summary = accountsSection.querySelector('[data-manual-account-summary="' + account.id + '"]');
+        if (summary) {
+          if (account.balance == null) summary.textContent = "ثبت‌نشده";
+          else summary.innerHTML = moneyHtml(account.balance);
+        }
+        updateManualAccountTotal();
+        persist();
+      });
+      accountsSection.addEventListener("change", function (event) {
+        var toggle = event.target.closest("[data-manual-account-include]");
+        if (!toggle) return;
+        var account = manualAccounts.find(function (item) { return item.id === toggle.dataset.manualAccountInclude; });
+        if (!account) return;
+        account.includeInTotal = account.kind === "credit" || account.kind === "held" ? false : toggle.checked;
+        updateManualAccountTotal();
+        refreshAccountSelectors();
+        persist();
+      });
+      accountsSection.addEventListener("focusout", function (event) {
+        var input = event.target.closest("[data-manual-account-balance]");
+        if (input && input.value.trim()) input.value = money(input.value);
+      });
+      accountsSection.addEventListener("click", function (event) {
+        var remove = event.target.closest("[data-remove-manual-account]");
+        if (!remove) return;
+        var accountId = remove.dataset.removeManualAccount;
+        var used = transactions.some(function (item) { return item.accountId === accountId || item.fromAccountId === accountId || item.toAccountId === accountId; });
+        var feedback = document.getElementById("manualAccountFeedback");
+        if (used) {
+          feedback.textContent = "این حساب در تراکنش‌ها استفاده شده و برای حفظ سابقه حذف نمی‌شود.";
+          return;
+        }
+        var account = manualAccounts.find(function (item) { return item.id === accountId; });
+        if (!account || !window.confirm("حساب «" + account.name + "» حذف شود؟")) return;
+        manualAccounts = manualAccounts.filter(function (item) { return item.id !== accountId; });
+        syncManualAccountNames();
+        renderManualAccounts();
+        feedback.textContent = "حساب حذف شد.";
+        persist();
+      });
       accountsSection.addEventListener("input", function (event) {
         var input = event.target.closest("[data-bank-field]");
         if (input) {
@@ -3214,8 +4260,8 @@
           if (input.dataset.bankField || input.dataset.cardField) return;
           var balanceProfileId = balanceProfileForField(input.id);
           if (balanceProfileId) {
-            if (input.value.trim()) setBankBalanceMeta(balanceProfileId, "manual", Date.now());
-            else { delete bankBalanceMeta[balanceProfileId]; renderBankBalanceMeta(); }
+            update();
+            return;
           }
           if (input.id === "goldPrice") {
             goldPriceManual = true;
@@ -3226,6 +4272,11 @@
         });
         input.addEventListener("change", function () {
           if (input.dataset.bankField || input.dataset.cardField) return;
+          var balanceProfileId = balanceProfileForField(input.id);
+          if (balanceProfileId) {
+            if (input.value.trim()) setBankBalanceMeta(balanceProfileId, "manual", Date.now());
+            else { delete bankBalanceMeta[balanceProfileId]; renderBankBalanceMeta(); }
+          }
           update();
           persist();
         });
@@ -3238,7 +4289,7 @@
         }
         if (numberFieldIds.indexOf(input.id) !== -1) {
           input.addEventListener("blur", function () {
-            input.value = format.format(parseNumeric(input.value));
+            if (!(optionalNumberFieldIds.indexOf(input.id) !== -1 && input.value.trim() === "")) input.value = format.format(parseNumeric(input.value));
             update();
             persist();
           });
@@ -3258,7 +4309,7 @@
         refreshGoldPrice(true);
       });
       document.getElementById("exportButton").addEventListener("click", function () {
-        var backup = { version: 5, exportedAt: new Date().toISOString(), settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, goldPriceManual: goldPriceManual };
+        var backup = { version: 7, exportedAt: new Date().toISOString(), settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, manualAccounts: manualAccounts, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta };
         var blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
         var url = URL.createObjectURL(blob);
         var link = document.createElement("a");
@@ -3268,7 +4319,7 @@
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        document.getElementById("saveNote").textContent = "نسخه‌ی پشتیبان تنظیمات، تراکنش‌ها، قسط‌ها و پیشنهادها دریافت شد.";
+        document.getElementById("saveNote").textContent = "نسخه‌ی پشتیبان تنظیمات، مانده‌ها، تطبیق‌ها، تراکنش‌ها و قسط‌ها دریافت شد.";
       });
 
       setTransactionDate(localDateValue());
@@ -3283,11 +4334,15 @@
           document.getElementById("installmentDateButton").focus();
           return;
         }
+        var existingId = document.getElementById("installmentId").value;
+        var existingInstallment = installments.find(function (item) { return item.id === existingId; });
         var record = normalizeInstallment({
-          id: document.getElementById("installmentId").value || "",
+          id: existingId || "",
           name: document.getElementById("installmentName").value,
           amount: document.getElementById("installmentAmount").value,
-          dueDate: dateValue
+          dueDate: dateValue,
+          paid: existingInstallment && existingInstallment.paid,
+          paidDate: existingInstallment && existingInstallment.paidDate
         });
         if (!record) {
           document.getElementById("installmentFeedback").textContent = "نام، مبلغ و سررسید معتبر را وارد کن.";
@@ -3418,6 +4473,9 @@
           return;
         }
         if (button.dataset.plannedAction !== "purchase" || offer.status === "purchased") return;
+        activeBluNotificationId = null;
+        document.getElementById("clearBluSource").hidden = true;
+        document.getElementById("transactionSourceContext").hidden = true;
         pendingOfferPurchaseId = offer.id;
         document.getElementById("clearPlannedOfferSource").hidden = false;
         document.getElementById("transactionType").value = "expense";
@@ -3445,9 +4503,34 @@
         event.preventDefault();
         var type = document.getElementById("transactionType").value;
         var amount = parseNumeric(document.getElementById("transactionAmount").value);
+        var sourceNotificationId = activeBluNotificationId || "";
+        var sourceNotification = sourceNotificationId
+          ? bluPendingNotifications.find(function (item) { return item.id === sourceNotificationId; }) || null
+          : null;
+        var isLinkedExpense = Boolean(sourceNotificationId) && type === "expense";
         if (!Number.isFinite(amount) || amount <= 0) {
           document.getElementById("transactionFeedback").textContent = "مبلغ باید بیشتر از صفر باشد.";
           document.getElementById("transactionAmount").focus();
+          return;
+        }
+        if (sourceNotificationId && transactions.some(function (item) { return item.sourceNotificationId === sourceNotificationId; })) {
+          document.getElementById("transactionFeedback").textContent = "این اعلان قبلاً به‌عنوان تراکنش ثبت شده است.";
+          return;
+        }
+        if (sourceNotificationId && type === "transfer") {
+          document.getElementById("transactionFeedback").textContent = "اعلان بانکی را به‌عنوان خرج یا دریافتی ثبت کن؛ برای انتقال داخلی، پیوند اعلان را پاک کن.";
+          return;
+        }
+        var reason = document.getElementById("transactionReason").value.trim();
+        var repaymentStatus = document.getElementById("transactionRepayment").value;
+        if (isLinkedExpense && !reason) {
+          document.getElementById("transactionFeedback").textContent = "برای ادامه، علت این خرج را بنویس.";
+          document.getElementById("transactionReason").focus();
+          return;
+        }
+        if (isLinkedExpense && ["no", "refund", "debt"].indexOf(repaymentStatus) < 0) {
+          document.getElementById("transactionFeedback").textContent = "مشخص کن این مبلغ خرج قطعی است، برمی‌گردد یا برای تسویه‌ی بدهی بوده است.";
+          document.getElementById("transactionRepayment").focus();
           return;
         }
         if (!document.getElementById("transactionDate").value) {
@@ -3457,6 +4540,17 @@
         }
         var fromAccountId = document.getElementById("transactionFromAccount").value;
         var toAccountId = document.getElementById("transactionToAccount").value;
+        var selectedAccountId = document.getElementById("transactionAccount").value;
+        var noticeSourceId = sourceNotification ? normalizedNotificationSourceId(sourceNotification) : "";
+        var isKnownNoticeAccount = Object.prototype.hasOwnProperty.call(bankBalanceFields, noticeSourceId) || Object.prototype.hasOwnProperty.call(creditBalanceFields, noticeSourceId);
+        var accountMatchesNotice = noticeSourceId === "melli"
+          ? selectedAccountId === "melli" || selectedAccountId === "melliPersonal"
+          : !isKnownNoticeAccount || selectedAccountId === noticeSourceId;
+        if (sourceNotification && isKnownNoticeAccount && !accountMatchesNotice) {
+          document.getElementById("transactionFeedback").textContent = "حساب انتخاب‌شده با فرستنده‌ی اعلان هم‌خوان نیست؛ حساب درست را انتخاب کن.";
+          document.getElementById("transactionAccount").focus();
+          return;
+        }
         if (type === "transfer" && (!fromAccountId || !toAccountId || fromAccountId === toAccountId)) {
           document.getElementById("transactionFeedback").textContent = "برای انتقال، دو حساب متفاوت را انتخاب کن.";
           return;
@@ -3470,8 +4564,13 @@
           toAccountId: toAccountId,
           category: document.getElementById("transactionCategory").value,
           note: document.getElementById("transactionNote").value,
+          reason: reason,
+          repaymentStatus: isLinkedExpense ? repaymentStatus : "",
+          sourceNotificationId: sourceNotificationId,
           offerId: pendingOfferPurchaseId,
           date: document.getElementById("transactionDate").value,
+          occurredAt: sourceNotification ? Number(sourceNotification.postedAt) || Date.now() : null,
+          occurredAtSource: sourceNotification ? "notification" : "date",
           createdAt: Date.now()
         });
         if (!transaction) {
@@ -3479,6 +4578,9 @@
           return;
         }
         transactions.unshift(transaction);
+        var notificationBalanceResult = sourceNotification
+          ? applyConfirmedNotificationBalance(sourceNotification, transaction.accountId)
+          : null;
         var purchasedOffer = plannedOffers.find(function (offer) { return offer.id === pendingOfferPurchaseId && offer.status === "planned"; });
         if (purchasedOffer) {
           purchasedOffer.status = "purchased";
@@ -3489,15 +4591,29 @@
         }
         pendingOfferPurchaseId = null;
         document.getElementById("clearPlannedOfferSource").hidden = true;
-        var sourceNotificationId = activeBluNotificationId;
         activeBluNotificationId = null;
         document.getElementById("clearBluSource").hidden = true;
+        document.getElementById("transactionSourceContext").hidden = true;
+        document.getElementById("transactionReason").value = "";
+        document.getElementById("transactionRepayment").value = "";
         saveTransactions();
         renderTransactions();
         document.getElementById("transactionForm").reset();
         syncTransactionTypeFields();
         setTransactionDate(localDateValue());
-        document.getElementById("transactionFeedback").textContent = purchasedOffer ? "خرید پیشنهادی به‌عنوان خرج ثبت شد." : type === "transfer" ? "انتقال داخلی ثبت شد؛ در جمع درآمد و خرج محاسبه نمی‌شود." : "تراکنش ذخیره شد.";
+        var feedback = purchasedOffer ? "خرید پیشنهادی به‌عنوان خرج ثبت شد." : type === "transfer" ? "انتقال داخلی ثبت شد؛ در جمع درآمد و خرج محاسبه نمی‌شود." : "تراکنش ذخیره شد.";
+        if (sourceNotification) {
+          if (notificationBalanceResult && notificationBalanceResult.updated) {
+            feedback += " مانده‌ی " + (accountNames[notificationBalanceResult.profileId] || "حساب") + " هم با تأیید این تراکنش به‌روز شد.";
+          } else if (notificationBalanceResult && notificationBalanceResult.reason === "stale") {
+            feedback += " مانده تغییر نکرد چون اعلان قدیمی‌تر از ثبت فعلی است.";
+          } else if (notificationBalanceResult && notificationBalanceResult.reason === "missing") {
+            feedback += " این اعلان مانده‌ی حساب را مشخص نکرد؛ موجودی قبلی حفظ شد.";
+          } else {
+            feedback += " موجودی قبلی حفظ شد؛ اعلان در صندوق بررسی در دسترس نبود.";
+          }
+        }
+        document.getElementById("transactionFeedback").textContent = feedback;
         if (sourceNotificationId) saveAndDismissBluNotification(sourceNotificationId);
       });
       document.getElementById("transactionList").addEventListener("click", function (event) {
@@ -3591,51 +4707,38 @@
           return;
         }
 
-        activeBluNotificationId = item.id;
-        document.getElementById("clearBluSource").hidden = false;
-        var notificationSource = item.sourceId === "ayandeh" ? "melli" : item.sourceId;
-        var requiresMelliAccountChoice = notificationSource === "melli";
-        var sourceAccount = Object.prototype.hasOwnProperty.call(accountNames, notificationSource) ? notificationSource : "blu";
-        document.getElementById("transactionAccount").value = requiresMelliAccountChoice ? "" : sourceAccount;
-        var financialSuggestion = applyNotificationFinancialSuggestion(item);
-        var content = (String(item.title || "") + " " + String(item.text || "")).trim();
-        var normalizedContent = content.replace(/[\u200c\s]/g, "");
-        var isCreditInstallment = sourceAccount === "digikala" || sourceAccount === "snappay" || sourceAccount === "torobpay" || /قسط|سررسید|بازپرداخت|installment|paymentdue/i.test(normalizedContent);
-        if (isCreditInstallment) {
-          document.getElementById("transactionType").value = "expense";
-        } else if (/واریز|دریافت|برگشتوجه|تسویه|deposit|credit|refund/i.test(normalizedContent)) {
-          document.getElementById("transactionType").value = "income";
-        } else if (/برداشت|خرید|پرداخت|withdrawal|purchase|payment|debit/i.test(normalizedContent)) {
-          document.getElementById("transactionType").value = "expense";
+        if (button.dataset.bluAction === "balance") {
+          var balanceSourceId = normalizedNotificationSourceId(item);
+          var balanceCard = button.closest(".blu-notification");
+          var selectedProfileId = balanceSourceId === "melli"
+            ? ((balanceCard.querySelector("[data-notification-account]") || {}).value || "")
+            : balanceSourceId;
+          if (!selectedProfileId) {
+            document.getElementById("transactionInboxStatus").textContent = "برای بانک ملی، حساب مقصد را پیش از ثبت مانده انتخاب کن.";
+            return;
+          }
+          var balanceResult = applyConfirmedNotificationBalance(item, selectedProfileId);
+          if (!balanceResult.updated) {
+            document.getElementById("transactionInboxStatus").textContent = balanceResult.reason === "stale"
+              ? "این مانده از مقدار ثبت‌شده‌ی فعلی قدیمی‌تر است."
+              : balanceResult.reason === "account" ? "حساب انتخاب‌شده با فرستنده‌ی اعلان هم‌خوان نیست." : "مانده‌ی قابل‌اعتمادی برای ثبت پیدا نشد.";
+            return;
+          }
+          document.getElementById("transactionInboxStatus").textContent = "مانده‌ی " + (accountNames[balanceResult.profileId] || "حساب") + " با تأیید شما ثبت شد.";
+          button.disabled = true;
+          saveAndDismissBluNotification(item.id);
+          return;
         }
-        syncTransactionTypeFields();
-        if (/قبض|bill/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "قبض";
-        else if (/یارانه|subsidy/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "یارانه";
-        else if (/حقوق|salary|payroll/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "حقوق";
-        else if (/انجمن|association/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "انجمن";
-        else if (isCreditInstallment) document.getElementById("transactionCategory").value = "قسط";
-        else if (/خرید|purchase/i.test(normalizedContent)) document.getElementById("transactionCategory").value = "خرید روزانه";
-        else document.getElementById("transactionCategory").value = "سایر";
-        document.getElementById("transactionNote").value = cleanText(content, 100);
-        setTransactionDate(localDateValue(new Date(Number(item.postedAt))));
-        document.getElementById("transactionFeedback").textContent = requiresMelliAccountChoice
-          ? financialSuggestion && financialSuggestion.transactionAmount != null
-            ? "مبلغ ریالی به تومان تبدیل شد؛ یکی از دو حساب بانک ملی را برای ثبت انتخاب کن."
-            : "بانک ملی دو حساب دارد؛ حساب درست را انتخاب کن و مبلغ تراکنش را بررسی کن."
-          : financialSuggestion && financialSuggestion.transactionAmount != null
-          ? "مبلغ اعلان به تومان پیش‌پر شد؛ نوع، مبلغ و مانده‌ی حساب را پیش از ثبت بررسی کن."
-          : financialSuggestion && financialSuggestion.updatedBalance
-            ? "مانده از اعلان به تومان تبدیل و ذخیره شد؛ جزئیات تراکنش را بررسی کن."
-            : "مبلغ تومانی را بررسی و وارد کن؛ اگر اعلان ریال دارد، مبلغ را بر ۱۰ تقسیم کن.";
-        showPage("transactions", true);
-        window.setTimeout(function () {
-          document.getElementById("transactionForm").scrollIntoView({ behavior: "smooth", block: "start" });
-          document.getElementById("transactionAmount").focus({ preventScroll: true });
-        }, 80);
+
+        openNotificationForReview(item);
       });
       document.getElementById("clearBluSource").addEventListener("click", function () {
         activeBluNotificationId = null;
         this.hidden = true;
+        document.getElementById("transactionSourceContext").hidden = true;
+        document.getElementById("transactionReason").value = "";
+        document.getElementById("transactionRepayment").value = "";
+        syncTransactionTypeFields();
         document.getElementById("transactionFeedback").textContent = "پیوند اعلان حذف شد؛ تراکنش مستقل ثبت می‌شود.";
       });
       document.getElementById("transactionAmount").addEventListener("blur", function (event) {
@@ -3652,11 +4755,17 @@
             var settings = backup && backup.settings && typeof backup.settings === "object" ? backup.settings : backup;
             var manualPrice = backup && typeof backup.goldPriceManual === "boolean" ? backup.goldPriceManual : false;
             applySettings(settings, manualPrice);
+            manualAccounts = normalizeManualAccounts(backup && backup.manualAccounts || settings.manualAccounts);
+            syncManualAccountNames();
+            bankBalanceMeta = normalizeBankBalanceMeta(backup && backup.bankBalanceMeta || settings.bankBalanceMeta);
+            hydrateBankBalanceMetaFromInputs();
             if (backup && Array.isArray(backup.transactions)) transactions = backup.transactions.map(normalizeTransaction).filter(Boolean);
             if (backup && Array.isArray(backup.plannedOffers)) plannedOffers = backup.plannedOffers.map(normalizePlannedOffer).filter(Boolean);
             installments = backup && Array.isArray(backup.installments)
               ? backup.installments.map(normalizeInstallment).filter(Boolean)
               : migrateLegacyInstallments(settings);
+            renderManualAccounts();
+            refreshBalanceReconciliations();
             persist();
             saveTransactions();
             savePlannedOffers();
@@ -3783,6 +4892,8 @@
         refreshBluNotifications();
       });
       showPage(pageFromHash(), false);
+      renderManualAccounts();
+      refreshAccountSelectors();
       renderClock();
       window.setInterval(renderClock, 60000);
       update();
@@ -3793,14 +4904,19 @@
         nativeLoadPromise.then(function (saved) {
           if (!pendingNativeSave && saved && typeof saved === "object") {
             applySettings(saved.settings || saved, saved.goldPriceManual);
+            manualAccounts = normalizeManualAccounts(saved.manualAccounts);
+            syncManualAccountNames();
             if (Array.isArray(saved.transactions)) transactions = saved.transactions.map(normalizeTransaction).filter(Boolean);
             if (Array.isArray(saved.plannedOffers)) plannedOffers = saved.plannedOffers.map(normalizePlannedOffer).filter(Boolean);
             installments = Array.isArray(saved.installments)
               ? saved.installments.map(normalizeInstallment).filter(Boolean)
               : migrateLegacyInstallments(savedSettingsFrom(saved));
             bankBalanceMeta = normalizeBankBalanceMeta(saved.bankBalanceMeta);
+            hydrateBankBalanceMetaFromInputs();
+            refreshBalanceReconciliations();
             renderBankBalanceMeta();
           }
+          renderManualAccounts();
           return loadSecureBankVault(saved && saved.bankDetails, saved);
         }).then(function () {
           nativeReady = true;
@@ -3809,6 +4925,7 @@
           renderTransactions();
           renderInstallments();
           renderPlannedOffers();
+          refreshAccountSelectors();
           refreshGoldPrice(false);
         }).catch(function () {
           nativeReady = true;

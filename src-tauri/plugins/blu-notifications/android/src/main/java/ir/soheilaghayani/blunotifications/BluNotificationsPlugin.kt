@@ -106,6 +106,14 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
 
     @Command
     fun getPending(invoke: Invoke) {
+        val intent = activity.intent
+        val notificationId = intent.getStringExtra(ExpenseFollowUpActions.EXTRA_NOTIFICATION_ID).orEmpty()
+        val choice = intent.getStringExtra(ExpenseFollowUpActions.EXTRA_CHOICE).orEmpty()
+        if (notificationId.isNotBlank() && choice.isNotBlank()) {
+            BluNotificationStore.setExpenseFollowUpChoice(activity, notificationId, choice)
+            intent.removeExtra(ExpenseFollowUpActions.EXTRA_NOTIFICATION_ID)
+            intent.removeExtra(ExpenseFollowUpActions.EXTRA_CHOICE)
+        }
         invoke.resolve(JSObject().put("items", BluNotificationStore.read(activity)))
     }
 

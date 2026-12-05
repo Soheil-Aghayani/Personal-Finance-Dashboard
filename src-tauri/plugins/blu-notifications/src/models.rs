@@ -24,6 +24,8 @@ pub struct BankNotification {
     pub source_name: String,
     #[serde(default)]
     pub source_package: String,
+    #[serde(default)]
+    pub follow_up_choice: String,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]

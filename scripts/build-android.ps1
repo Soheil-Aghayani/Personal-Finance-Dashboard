@@ -3,6 +3,30 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $projectRoot
 
+$androidJavaRoot = Join-Path $projectRoot 'src-tauri\gen\android\app\src\main\java'
+$mainActivity = Get-ChildItem -LiteralPath $androidJavaRoot -Filter 'MainActivity.kt' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $mainActivity) {
+    throw "Generated Android MainActivity was not found under $androidJavaRoot. Run npm.cmd run android:setup first."
+}
+$activitySource = [System.IO.File]::ReadAllText($mainActivity.FullName)
+if ($activitySource -notmatch 'override\s+fun\s+onNewIntent\s*\(') {
+    if ($activitySource -notmatch 'class\s+MainActivity\s*:\s*TauriActivity\s*\(\)\s*\{') {
+        throw "Unexpected generated MainActivity shape: $($mainActivity.FullName)"
+    }
+    if ($activitySource -notmatch '(?m)^import android\.content\.Intent\s*$') {
+        $packageLine = [regex]::Match($activitySource, '(?m)^package [^\r\n]+').Value
+        if (-not $packageLine) { throw "MainActivity package declaration not found: $($mainActivity.FullName)" }
+        $activitySource = $activitySource.Replace($packageLine, "$packageLine`r`nimport android.content.Intent")
+    }
+    $intentHandler = "`r`n  override fun onNewIntent(intent: Intent) {`r`n    super.onNewIntent(intent)`r`n    setIntent(intent)`r`n  }`r`n"
+    $activitySource = [regex]::Replace(
+        $activitySource,
+        '(class\s+MainActivity\s*:\s*TauriActivity\s*\(\)\s*\{)',
+        ('$1' + $intentHandler)
+    )
+    [System.IO.File]::WriteAllText($mainActivity.FullName, $activitySource, [System.Text.UTF8Encoding]::new($false))
+}
+
 if (-not $env:JAVA_HOME) {
     $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot'
 }
