@@ -37,6 +37,7 @@ internal object ScreenBalanceStore {
         if (previous != null &&
             previous.optString("amount") == snapshot.optString("amount") &&
             previous.optString("unit") == snapshot.optString("unit") &&
+            previous.opt("targetProfiles")?.toString() == snapshot.opt("targetProfiles")?.toString() &&
             now - previous.optLong("detectedAt") < MIN_REFRESH_MS
         ) return@synchronized
 
