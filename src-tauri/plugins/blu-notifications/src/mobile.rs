@@ -80,6 +80,8 @@ impl<R: Runtime> BluNotifications<R> {
         &self,
         profile_id: String,
         profile_name: String,
+        is_credit: bool,
+        supports_bank_details: bool,
     ) -> crate::Result<BankAppMappingOperationResponse> {
         self.0
             .run_mobile_plugin(
@@ -87,6 +89,8 @@ impl<R: Runtime> BluNotifications<R> {
                 BeginBankAppMappingRequest {
                     profile_id,
                     profile_name,
+                    is_credit,
+                    supports_bank_details,
                 },
             )
             .map_err(Into::into)
@@ -130,6 +134,8 @@ impl<R: Runtime> BluNotifications<R> {
                 BeginBankAppMappingRequest {
                     profile_id,
                     profile_name,
+                    is_credit: false,
+                    supports_bank_details: false,
                 },
             )
             .map_err(Into::into)

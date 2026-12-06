@@ -56,6 +56,8 @@ impl<R: Runtime> BluNotifications<R> {
         &self,
         _profile_id: String,
         _profile_name: String,
+        _is_credit: bool,
+        _supports_bank_details: bool,
     ) -> crate::Result<BankAppMappingOperationResponse> {
         Ok(BankAppMappingOperationResponse { ok: false, permission_required: false })
     }

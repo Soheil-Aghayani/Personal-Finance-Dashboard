@@ -37,6 +37,8 @@ class SaveSecureBankVaultArgs {
 class BankAppMappingArgs {
     var profileId: String? = null
     var profileName: String? = null
+    var isCredit: Boolean = false
+    var supportsBankDetails: Boolean = false
 }
 
 @InvokeArg
@@ -164,7 +166,13 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
             return
         }
         val ok = runCatching {
-            BankAppMappingStore.begin(activity, args.profileId.orEmpty(), args.profileName.orEmpty())
+            BankAppMappingStore.begin(
+                activity,
+                args.profileId.orEmpty(),
+                args.profileName.orEmpty(),
+                args.isCredit,
+                args.supportsBankDetails
+            )
         }.getOrDefault(false)
         invoke.resolve(JSObject().put("ok", ok).put("permissionRequired", false))
     }

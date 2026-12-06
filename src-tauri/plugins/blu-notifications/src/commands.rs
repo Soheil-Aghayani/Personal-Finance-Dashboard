@@ -62,9 +62,15 @@ pub(crate) async fn begin_bank_app_mapping<R: Runtime>(
     app: AppHandle<R>,
     profile_id: String,
     profile_name: String,
+    is_credit: bool,
+    supports_bank_details: bool,
 ) -> Result<BankAppMappingOperationResponse> {
-    app.blu_notifications()
-        .begin_bank_app_mapping(profile_id, profile_name)
+    app.blu_notifications().begin_bank_app_mapping(
+        profile_id,
+        profile_name,
+        is_credit,
+        supports_bank_details,
+    )
 }
 
 #[command]

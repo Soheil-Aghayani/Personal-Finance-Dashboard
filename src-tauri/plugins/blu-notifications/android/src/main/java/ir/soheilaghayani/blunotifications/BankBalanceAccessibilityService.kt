@@ -30,7 +30,9 @@ class BankBalanceAccessibilityService : AccessibilityService() {
             return
         }
         val source = SOURCES[packageName]
-            ?: BankAppMappingStore.forPackage(this, packageName)?.let { Source(it.profileId, it.profileName) }
+            ?: BankAppMappingStore.forPackage(this, packageName)?.let {
+                Source(it.profileId, it.profileName, isCredit = it.isCredit, supportsBankDetails = it.supportsBankDetails)
+            }
             ?: return
         val root = rootInActiveWindow ?: return
         try {

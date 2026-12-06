@@ -10,7 +10,9 @@ internal data class BankAppMapping(
     val profileId: String,
     val profileName: String,
     val packageName: String,
-    val appName: String
+    val appName: String,
+    val isCredit: Boolean = false,
+    val supportsBankDetails: Boolean = true
 )
 
 /** Stores explicit, on-device associations between a user's profile and an app they chose. */
@@ -23,12 +25,14 @@ internal object BankAppMappingStore {
     private val profileIdPattern = Regex("^custom-bank-[a-zA-Z0-9-]{8,80}$")
     private val packageNamePattern = Regex("^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$")
 
-    fun begin(context: Context, profileId: String, profileName: String): Boolean {
+    fun begin(context: Context, profileId: String, profileName: String, isCredit: Boolean, supportsBankDetails: Boolean): Boolean {
         val safeName = profileName.trim().take(80)
         if (!profileIdPattern.matches(profileId) || safeName.isEmpty()) return false
         val request = JSONObject()
             .put("profileId", profileId)
             .put("profileName", safeName)
+            .put("isCredit", isCredit)
+            .put("supportsBankDetails", supportsBankDetails && !isCredit)
             .put("expiresAt", System.currentTimeMillis() + MAPPING_WINDOW_MS)
         preferences(context).edit()
             .putString(KEY_REQUEST, request.toString())
@@ -56,6 +60,8 @@ internal object BankAppMappingStore {
         val candidate = JSONObject()
             .put("profileId", request.optString("profileId"))
             .put("profileName", request.optString("profileName"))
+            .put("isCredit", request.optBoolean("isCredit", false))
+            .put("supportsBankDetails", request.optBoolean("supportsBankDetails", !request.optBoolean("isCredit", false)))
             .put("packageName", packageName)
             .put("appName", appName)
             .put("capturedAt", System.currentTimeMillis())
@@ -85,6 +91,8 @@ internal object BankAppMappingStore {
                 .put("profileName", candidate.optString("profileName").take(80))
                 .put("packageName", packageName)
                 .put("appName", candidate.optString("appName").take(100))
+                .put("isCredit", candidate.optBoolean("isCredit", false))
+                .put("supportsBankDetails", candidate.optBoolean("supportsBankDetails", !candidate.optBoolean("isCredit", false)))
         )
         preferences(context).edit()
             .putString(KEY_MAPPINGS, updated.toString())
@@ -164,7 +172,9 @@ internal object BankAppMappingStore {
         profileId = value.optString("profileId"),
         profileName = value.optString("profileName").take(80),
         packageName = value.optString("packageName"),
-        appName = value.optString("appName").take(100)
+        appName = value.optString("appName").take(100),
+        isCredit = value.optBoolean("isCredit", false),
+        supportsBankDetails = value.optBoolean("supportsBankDetails", !value.optBoolean("isCredit", false))
     )
 
     private fun readMappingObjects(context: Context): List<JSONObject> {

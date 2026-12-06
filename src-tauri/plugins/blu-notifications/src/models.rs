@@ -58,6 +58,8 @@ pub struct BankAppMapping {
     pub profile_name: String,
     pub package_name: String,
     pub app_name: String,
+    #[serde(default)]
+    pub is_credit: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -66,6 +68,8 @@ pub struct BankAppMappingRequestState {
     pub profile_id: String,
     pub profile_name: String,
     pub expires_at: i64,
+    #[serde(default)]
+    pub is_credit: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -82,6 +86,8 @@ pub struct BankAppMappingsResponse {
 pub struct BeginBankAppMappingRequest {
     pub profile_id: String,
     pub profile_name: String,
+    pub is_credit: bool,
+    pub supports_bank_details: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]

@@ -333,10 +333,12 @@
     .pwa-note .status-dot { background: var(--blue); box-shadow: 0 0 0 4px rgba(112, 169, 255, .12); }
     .account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .account-card { min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: rgba(19, 37, 59, .68); }
-    .account-card-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(88px, 27%) 12px; align-items: center; gap: 8px; min-height: 60px; padding: 10px 12px; cursor: pointer; list-style: none; }
+    .account-card-summary { display: grid; direction: ltr; grid-template-columns: 12px minmax(100px, 28%) minmax(0, 1fr); grid-template-areas: "chevron balance identity"; align-items: center; gap: 8px; min-height: 60px; padding: 10px 12px; cursor: pointer; list-style: none; }
     .account-card-summary::-webkit-details-marker { display: none; }
-    .account-summary-balance { display: grid; justify-items: start; gap: 3px; min-width: 0; color: var(--muted); font-size: 10px; }
-    .account-summary-balance strong { color: var(--text); font-size: 12px; font-weight: 750; }
+    .account-card-summary > .account-head { grid-area: identity; direction: rtl; min-width: 0; }
+    .account-card-summary > .account-summary-balance { grid-area: balance; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; direction: rtl; gap: 3px; width: 100%; min-width: 0; color: var(--muted); font-size: 10px; text-align: right; }
+    .account-card-summary > .account-summary-balance strong { display: block; width: 100%; color: var(--text); font-size: 12px; font-weight: 750; text-align: right; }
+    .account-card-summary > .account-card-chevron { grid-area: chevron; justify-self: center; }
     .account-card-chevron { width: 8px; height: 8px; flex: 0 0 auto; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .18s ease; }
     .account-card[open] .account-card-chevron { transform: rotate(225deg); }
     .account-card-details { display: grid; gap: 8px; padding: 0 12px 12px; border-top: 1px solid rgba(190, 211, 235, .1); }
@@ -396,6 +398,7 @@
     .manual-account-heading h3 { margin: 0; font-size: 13px; }
     .manual-account-heading p, .manual-account-help { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
     .manual-account-form { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(120px, .8fr) minmax(120px, .8fr) auto; align-items: end; gap: 9px; }
+    .custom-bank-profile-form { grid-template-columns: minmax(0, 1fr) minmax(140px, .55fr) auto; }
     .manual-account-field { display: grid; gap: 5px; min-width: 0; }
     .manual-account-field label { color: var(--muted); font-size: 10px; }
     .manual-account-field input, .manual-account-field select { width: 100%; min-height: 40px; padding: 7px 10px; border: 1px solid rgba(190, 211, 235, .2); border-radius: 10px; outline: none; background-color: #091829; color: var(--text); font: inherit; font-size: 12px; }
@@ -403,7 +406,7 @@
     .manual-account-field input:focus, .manual-account-field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(112, 169, 255, .14); }
     .manual-account-spendable { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; color: var(--muted); font-size: 10px; }
     .manual-account-spendable input { width: 17px; height: 17px; accent-color: var(--green); }
-    .manual-account-submit { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; white-space: nowrap; }
+    .manual-account-submit { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; white-space: nowrap; }
     .manual-account-submit img, .manual-account-remove img { width: 15px; height: 15px; filter: brightness(0) invert(1); }
     .manual-account-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid rgba(99, 214, 174, .2); border-radius: 12px; background: rgba(99, 214, 174, .06); color: var(--muted); font-size: 10px; }
     .manual-account-total small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
@@ -1080,18 +1083,26 @@
       <section class="manual-account-section custom-bank-profile-section" aria-labelledby="customBankProfilesTitle">
         <div class="manual-account-heading">
           <div>
-            <h3 id="customBankProfilesTitle">بانک‌های دیگر من</h3>
-            <p>برای هر بانک یا مؤسسه‌ی مالی که در فهرست بالا نیست، پروفایل جدا بساز.</p>
+            <h3 id="customBankProfilesTitle">بانک‌ها و سرویس‌های مالی دیگر</h3>
+            <p>بانک، کیف‌پول یا اعتبار دلخواهت را اضافه کن و مانده‌اش را جدا ببین.</p>
           </div>
         </div>
         <form class="manual-account-form custom-bank-profile-form" id="customBankProfileForm">
           <div class="manual-account-field">
-            <label for="customBankProfileName">نام نمایشی بانک یا حساب</label>
+            <label for="customBankProfileName">نام بانک یا سرویس</label>
             <input id="customBankProfileName" type="text" maxlength="60" required autocomplete="off" placeholder="مثلاً بانک آینده · حساب پس‌انداز">
           </div>
-          <button class="button primary manual-account-submit" type="submit"><img src="./assets/icons/check-linear.svg" alt="" aria-hidden="true"><span>افزودن بانک</span></button>
+          <div class="manual-account-field">
+            <label for="customBankProfileKind">نوع پروفایل</label>
+            <select id="customBankProfileKind">
+              <option value="bank">حساب بانکی</option>
+              <option value="wallet">کیف‌پول</option>
+              <option value="credit">اعتبار خرید</option>
+            </select>
+          </div>
+          <button class="button primary manual-account-submit" type="submit"><img src="./assets/icons/check-linear.svg" alt="" aria-hidden="true"><span>افزودن پروفایل</span></button>
         </form>
-        <p class="manual-account-help">برای هر بانک پروفایل بساز. در نسخه‌ی اندروید می‌توانی برنامه‌ی بانک را به پروفایل وصل کنی تا مانده‌ی برچسب‌خورده از همان برنامه به‌روز شود. جزئیات حساب و کارت فقط در برنامه‌ی نصب‌شده و صندوق رمزگذاری‌شده ذخیره می‌شود.</p>
+        <p class="manual-account-help">در اندروید، برنامه‌ی بانک یا سرویس را خودت به پروفایل وصل کن. فقط مانده یا اعتبارِ دارای برچسب خوانده می‌شود؛ اعتبار خرید در پول قابل‌خرج جمع نمی‌شود.</p>
         <p class="manual-account-feedback" id="customBankProfileFeedback" role="status" aria-live="polite"></p>
         <div class="account-grid custom-bank-profile-list" id="customBankProfileList"></div>
       </section>
@@ -1557,7 +1568,8 @@
           var name = cleanText(item && item.name, 60);
           if (!/^custom-bank-[a-zA-Z0-9-]{8,80}$/.test(id) || !name || seen.has(id)) return null;
           seen.add(id);
-          return { id: id, name: name };
+          var kind = item && ["wallet", "credit"].indexOf(item.kind) !== -1 ? item.kind : "bank";
+          return { id: id, name: name, kind: kind };
         }).filter(Boolean) : [];
       }
 
@@ -1605,7 +1617,7 @@
           if (id.indexOf("custom-bank-") === 0) delete accountNames[id];
         });
         customBankProfiles = normalizeCustomBankProfiles(customBankProfiles);
-        bankProfileIds = builtInBankProfileIds.concat(customBankProfiles.map(function (profile) { return profile.id; }));
+        bankProfileIds = builtInBankProfileIds.concat(customBankProfiles.filter(function (profile) { return profile.kind === "bank"; }).map(function (profile) { return profile.id; }));
         customBankProfiles.forEach(function (profile) { accountNames[profile.id] = profile.name; });
       }
 
@@ -1615,16 +1627,16 @@
           var account = manualAccounts.find(function (item) { return item.id === accountId; });
           if (account) {
             account.name = profile.name;
-            account.kind = "bank";
-            account.includeInTotal = true;
+            account.kind = profile.kind;
+            account.includeInTotal = profile.kind !== "credit";
             return;
           }
           manualAccounts.push(normalizeManualAccount({
             id: accountId,
             name: profile.name,
-            kind: "bank",
+            kind: profile.kind,
             balance: null,
-            includeInTotal: true
+            includeInTotal: profile.kind !== "credit"
           }));
         });
       }
@@ -2168,8 +2180,8 @@
 
       function renderBankBalanceMeta() {
         balanceProfileIds().forEach(function (profileId) {
-          var container = Array.from(document.querySelectorAll(".account-card-details[data-bank-profile], .account-card-details[data-credit-profile]")).find(function (item) {
-            return item.dataset.bankProfile === profileId || item.dataset.creditProfile === profileId;
+          var container = Array.from(document.querySelectorAll(".account-card-details[data-bank-profile], .account-card-details[data-credit-profile], .account-card-details[data-balance-profile]")).find(function (item) {
+            return item.dataset.bankProfile === profileId || item.dataset.creditProfile === profileId || item.dataset.balanceProfile === profileId;
           });
           if (!container) return;
           var note = container.querySelector(".account-balance-meta");
@@ -2453,7 +2465,7 @@
           var head = document.createElement("div");
           head.className = "account-head";
           var logo = document.createElement("img");
-          logo.src = "./assets/icons/bank-linear.svg";
+          logo.src = profile.kind === "bank" ? "./assets/icons/bank-linear.svg" : "./assets/icons/wallet-money-linear.svg";
           logo.alt = "";
           logo.setAttribute("aria-hidden", "true");
           logo.style.filter = "brightness(0) invert(1)";
@@ -2462,7 +2474,7 @@
           head.append(logo, title);
           var balance = document.createElement("span");
           balance.className = "account-summary-balance";
-          balance.textContent = "مانده";
+          balance.textContent = profile.kind === "credit" ? "اعتبار" : "مانده";
           var balanceValue = document.createElement("strong");
           balanceValue.className = "account-balance";
           balanceValue.dataset.manualAccountSummary = account.id;
@@ -2476,26 +2488,33 @@
 
           var body = document.createElement("div");
           body.className = "account-card-details";
-          body.dataset.bankProfile = profile.id;
+          body.dataset.balanceProfile = profile.id;
+          if (profile.kind === "credit") body.dataset.creditProfile = profile.id;
+          else if (profile.kind === "bank") body.dataset.bankProfile = profile.id;
           var purpose = document.createElement("p");
           purpose.className = "account-purpose";
-          purpose.textContent = "حساب بانکی · اطلاعات شخصی در صندوق رمزگذاری‌شده";
+          purpose.textContent = profile.kind === "credit"
+            ? "اعتبار خرید · جدا از پول قابل‌خرج"
+            : profile.kind === "wallet"
+            ? "کیف‌پول · در مجموع پول قابل‌خرج حساب می‌شود"
+            : "حساب بانکی · اطلاعات حساب در صندوق رمزگذاری‌شده";
           var mapping = bankAppMappings.find(function (item) { return item.profileId === profile.id; });
           var candidate = pendingBankAppCandidate && pendingBankAppCandidate.profileId === profile.id ? pendingBankAppCandidate : null;
           var request = bankAppMappingRequest && bankAppMappingRequest.profileId === profile.id ? bankAppMappingRequest : null;
           var mappingStatus = document.createElement("span");
           mappingStatus.className = "account-state";
+          var serviceLabel = profile.kind === "credit" ? "اعتبار" : profile.kind === "wallet" ? "کیف‌پول" : "بانک";
           mappingStatus.textContent = candidate
             ? "برنامه پیدا شد: " + persianDigits(candidate.appName || candidate.packageName) + " · برای اتصال تأیید کن."
             : request
-            ? "در انتظار انتخاب برنامه؛ خودت برنامه‌ی بانک را باز کن."
+            ? "در انتظار انتخاب برنامه؛ خودت برنامه‌ی سرویس را باز کن."
             : mapping
             ? "متصل به " + persianDigits(mapping.appName || mapping.packageName)
             : !nativeInvoke
             ? "اتصال برنامه در نسخه‌ی اندروید در دسترس است."
             : !screenReaderEnabled
             ? "برای اتصال، خواندن مانده را در اندروید فعال کن."
-            : "برنامه‌ی بانکی وصل نشده است.";
+            : "برنامه‌ی " + serviceLabel + " وصل نشده است.";
           var mappingActions = document.createElement("div");
           mappingActions.className = "manual-account-actions custom-bank-mapping-actions";
           function addMappingAction(action, label, iconPath, disabled) {
@@ -2521,13 +2540,14 @@
             addMappingAction("begin", "تغییر برنامه", "./assets/icons/bank-linear.svg", !nativeInvoke || !screenReaderEnabled);
             addMappingAction("disconnect", "قطع اتصال", "./assets/icons/close-linear.svg", !nativeInvoke);
           } else {
-            addMappingAction("begin", "اتصال برنامه‌ی بانک", "./assets/icons/bank-linear.svg", !nativeInvoke || !screenReaderEnabled);
+            var mappingIcon = profile.kind === "bank" ? "./assets/icons/bank-linear.svg" : "./assets/icons/wallet-money-linear.svg";
+            addMappingAction("begin", "اتصال برنامه‌ی " + serviceLabel, mappingIcon, !nativeInvoke || !screenReaderEnabled);
           }
           var nameField = document.createElement("div");
           nameField.className = "account-edit-field";
           var nameLabel = document.createElement("label");
           nameLabel.htmlFor = "custom-bank-name-" + profile.id;
-          nameLabel.textContent = "نام بانک یا حساب";
+          nameLabel.textContent = "نام بانک یا سرویس";
           var nameInput = document.createElement("input");
           nameInput.type = "text";
           nameInput.maxLength = 60;
@@ -2540,7 +2560,7 @@
           editField.className = "account-edit-field";
           var label = document.createElement("label");
           label.htmlFor = "custom-bank-balance-" + profile.id;
-          label.textContent = "مانده‌ی ثبت‌شده به تومان";
+          label.textContent = profile.kind === "credit" ? "اعتبار باقی‌مانده به تومان" : "مانده‌ی ثبت‌شده به تومان";
           var input = document.createElement("input");
           input.type = "text";
           input.inputMode = "numeric";
@@ -2589,7 +2609,9 @@
           }
           command = "begin_bank_app_mapping";
           payload.profileName = profile.name;
-          feedback.textContent = "تا دو دقیقه فرصت داری خودت برنامه‌ی بانک را باز کنی؛ هنگام انتخاب فقط نام و شناسه‌ی فنی برنامه ثبت می‌شود.";
+          payload.isCredit = profile.kind === "credit";
+          payload.supportsBankDetails = profile.kind === "bank";
+          feedback.textContent = "تا دو دقیقه فرصت داری خودت برنامه‌ی این سرویس را باز کنی؛ هنگام انتخاب فقط نام و شناسه‌ی فنی برنامه ثبت می‌شود.";
         } else if (action === "confirm") {
           command = "confirm_bank_app_mapping";
         } else if (action === "cancel") {
@@ -2610,7 +2632,7 @@
               : "این کار انجام نشد؛ وضعیت دسترسی اندروید را بررسی کن.";
             return;
           }
-          if (action === "confirm") feedback.textContent = "برنامه به پروفایل وصل شد؛ مانده‌های برچسب‌خورده هنگام بازکردن برنامه بررسی می‌شوند.";
+          if (action === "confirm") feedback.textContent = "برنامه به پروفایل وصل شد؛ مانده یا اعتبارِ برچسب‌خورده هنگام بازکردن برنامه بررسی می‌شود.";
           else if (action === "disconnect") feedback.textContent = "اتصال برنامه قطع شد.";
           else if (action === "cancel") feedback.textContent = "فرایند اتصال لغو شد.";
           syncBankAppMappings();
@@ -4515,12 +4537,14 @@
       document.getElementById("customBankProfileForm").addEventListener("submit", function (event) {
         event.preventDefault();
         var name = cleanText(document.getElementById("customBankProfileName").value, 60);
+        var selectedKind = document.getElementById("customBankProfileKind").value;
+        var kind = ["wallet", "credit"].indexOf(selectedKind) !== -1 ? selectedKind : "bank";
         var feedback = document.getElementById("customBankProfileFeedback");
         if (!name) {
           feedback.textContent = "برای بانک یک نام وارد کن.";
           return;
         }
-        var profile = { id: "custom-bank-" + newBankCardId(), name: name };
+        var profile = { id: "custom-bank-" + newBankCardId(), name: name, kind: kind };
         customBankProfiles.push(profile);
         syncBankProfileIds();
         ensureCustomBankAccounts();
@@ -4532,9 +4556,13 @@
         updateManualAccountTotal();
         update();
         persist();
-        if (bankVaultReady) scheduleBankVaultSave();
+        if (bankVaultReady && kind === "bank") scheduleBankVaultSave();
         document.getElementById("customBankProfileForm").reset();
-        feedback.textContent = "پروفایل اضافه شد؛ مانده را وارد کن و اطلاعات حساب را در همان کارت نگه دار.";
+        feedback.textContent = kind === "credit"
+          ? "پروفایل اعتبار اضافه شد؛ مانده‌ی اعتبار را وارد کن و اگر خواستی برنامه‌اش را در اندروید وصل کن."
+          : kind === "wallet"
+          ? "پروفایل کیف‌پول اضافه شد؛ مانده را وارد کن و اگر خواستی برنامه‌اش را در اندروید وصل کن."
+          : "پروفایل بانک اضافه شد؛ مانده را وارد کن و اطلاعات حساب را در همان کارت نگه دار.";
       });
       accountsSection.addEventListener("input", function (event) {
         var input = event.target.closest("[data-manual-account-balance]");
@@ -4618,7 +4646,10 @@
             profileFeedback.textContent = "این بانک در تراکنش‌ها استفاده شده و برای حفظ سابقه حذف نمی‌شود.";
             return;
           }
-          if (!window.confirm("پروفایل «" + profile.name + "» و اطلاعات حساب و کارت رمزگذاری‌شده‌ی آن حذف شود؟")) return;
+          var removalPrompt = profile.kind === "credit"
+            ? "پروفایل اعتبار «" + profile.name + "» و مانده‌ی ذخیره‌شده‌ی آن حذف شود؟"
+            : "پروفایل «" + profile.name + "» و اطلاعات حساب و کارت رمزگذاری‌شده‌ی آن حذف شود؟";
+          if (!window.confirm(removalPrompt)) return;
           if (nativeInvoke) invokeBlu("remove_bank_app_mapping", { profileId: profileId }).catch(function () {});
           customBankProfiles = customBankProfiles.filter(function (item) { return item.id !== profileId; });
           manualAccounts = manualAccounts.filter(function (item) { return item.id !== linkedAccountId; });
