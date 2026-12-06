@@ -1149,7 +1149,7 @@
           <strong id="screenReaderTitle">به‌روزرسانی مانده از صفحه‌ی بانک</strong>
           <span class="screen-reader-status" id="screenReaderStatus" role="status">در حال بررسی دسترسی…</span>
         </div>
-        <p>در اندروید، برنامه‌های فهرست‌شده و برنامه‌هایی که خودت به یک پروفایل وصل می‌کنی به‌طور معمول فقط برای مانده‌ی برچسب‌خورده بررسی می‌شوند. خواندن اطلاعات حساب و کارت گزینه‌ای جداگانه و خاموش است. هنگام وصل‌کردن، خودت برنامه‌ی بانک را باز می‌کنی و نام برنامه را تأیید می‌کنی. تصویر صفحه گرفته نمی‌شود؛ فیلدهای رمز نادیده گرفته می‌شوند و CVV2 و کدهای ورود استخراج یا ذخیره نمی‌شوند.</p>
+        <p>در اندروید، برنامه‌های فهرست‌شده و برنامه‌هایی که خودت به یک پروفایل وصل می‌کنی به‌طور معمول فقط برای مانده‌ی برچسب‌خورده بررسی می‌شوند. اگر دسترسی اعلان را هم روشن کنی، فقط اعلان‌های مبلغ‌دارِ همان برنامه‌های وصل‌شده وارد صندوق بازبینی می‌شوند؛ خرج تا تأیید و نوشتن دلیل ثبت نمی‌شود. خواندن اطلاعات حساب و کارت گزینه‌ای جداگانه و خاموش است. هنگام وصل‌کردن، خودت برنامه‌ی بانک را باز می‌کنی و نام برنامه را تأیید می‌کنی. تصویر صفحه گرفته نمی‌شود؛ فیلدهای رمز نادیده گرفته می‌شوند و CVV2 و کدهای ورود استخراج یا ذخیره نمی‌شوند.</p>
         <button class="button secondary" id="screenReaderConnectButton" type="button">فعال‌کردن خواندن مانده</button>
         <div class="screen-balance-candidates" id="screenBalanceCandidates" aria-live="polite"></div>
         <label class="screen-detail-capture" id="screenDetailCaptureControl" hidden>
@@ -3346,7 +3346,7 @@
         content = content.replace(/[\u200c\u200f]/g, " ").replace(/ك/g, "ک").replace(/[يى]/g, "ی");
         var amountPattern = "([0-9۰-۹٠-٩][0-9۰-۹٠-٩٬,،.]*)";
 
-        if (sourceId === "melli" || Object.prototype.hasOwnProperty.call(bankBalanceFields, sourceId)) {
+        if (sourceId === "melli" || Object.prototype.hasOwnProperty.call(bankBalanceFields, sourceId) || isCustomBankProfile(sourceId)) {
           var accountBalanceMatch = content.match(new RegExp("(?:مانده|موجودی)(?:\\s*ی)?\\s*حساب\\s*[:：]?\\s*" + amountPattern, "i"));
           var balanceMatch = accountBalanceMatch || content.match(new RegExp("(?:مانده|موجودی)\\s*[:：]?\\s*" + amountPattern, "i"));
           if (sourceId === "blu" && /باکس\s*پول\s*خرد/i.test(content) && !accountBalanceMatch) balanceMatch = null;
@@ -3357,7 +3357,7 @@
           var balanceAmount = bankAmountInToman(balanceMatch, content, sourceId);
           return {
             sourceId: sourceId,
-            balanceFieldId: sourceId !== "melli" && balanceAmount != null ? bankBalanceFields[sourceId] : "",
+            balanceFieldId: sourceId !== "melli" && balanceAmount != null ? bankBalanceFields[sourceId] || "" : "",
             balanceAmount: balanceAmount,
             transactionAmount: bankAmountInToman(transactionMatch, content, sourceId),
             transactionType: refundMatch || creditMatch ? "income" : debitMatch ? "expense" : "",
@@ -3390,20 +3390,26 @@
         var suggestion = notificationFinancialSuggestion(item);
         if (!suggestion || suggestion.balanceAmount == null) return { updated: false, reason: "missing" };
         var sourceId = suggestion.sourceId;
+        var targetProfileId = isCustomBankProfile(sourceId) ? sourceId : profileId;
         var validProfile = sourceId === "melli"
           ? profileId === "melli" || profileId === "melliPersonal"
-          : profileId === sourceId && Object.prototype.hasOwnProperty.call(balanceFields, sourceId);
+          : isCustomBankProfile(sourceId)
+            ? profileId === sourceId || profileId === balanceAccountId(sourceId)
+            : profileId === sourceId && Object.prototype.hasOwnProperty.call(balanceFields, sourceId);
         if (!validProfile) return { updated: false, reason: "account" };
         var postedAt = Number(item && item.postedAt) || Date.now();
-        var existingMeta = bankBalanceMeta[profileId];
+        var existingMeta = bankBalanceMeta[targetProfileId];
         if (existingMeta && postedAt <= Number(existingMeta.updatedAt)) return { updated: false, reason: "stale" };
-        var input = document.getElementById(balanceFields[profileId]);
-        if (!input) return { updated: false, reason: "missing" };
-        input.value = money(suggestion.balanceAmount);
-        setBankBalanceMeta(profileId, "notification", postedAt, item.id);
+        if (!setProfileBalanceToman(targetProfileId, suggestion.balanceAmount)) return { updated: false, reason: "missing" };
+        setBankBalanceMeta(targetProfileId, "notification", postedAt, item.id);
+        if (isCustomBankProfile(targetProfileId)) {
+          updateManualAccountTotal();
+          renderCustomBankProfiles();
+        }
         update();
+        renderBankBalanceMeta();
         persist();
-        return { updated: true, profileId: profileId };
+        return { updated: true, profileId: targetProfileId };
       }
 
       function renderBluNotifications() {
@@ -3436,8 +3442,10 @@
           var source = document.createElement("span");
           source.className = "blu-notification-source";
           var candidateSourceId = item.sourceId === "ayandeh" ? "melli" : item.sourceId;
-          var sourceId = Object.prototype.hasOwnProperty.call(accountNames, candidateSourceId) ? candidateSourceId : "blu";
-          source.textContent = sourceId === "melli" ? "اعلان بانک ملی · انتخاب حساب هنگام ثبت" : accountNames[sourceId];
+          var sourceName = Object.prototype.hasOwnProperty.call(accountNames, candidateSourceId)
+            ? accountNames[candidateSourceId]
+            : cleanText(item.sourceName, 80) || "حساب مالی";
+          source.textContent = candidateSourceId === "melli" ? "اعلان بانک ملی · انتخاب حساب هنگام ثبت" : sourceName;
           var time = document.createElement("time");
           time.className = "blu-notification-time";
           var postedAt = new Date(Number(item.postedAt));
@@ -3528,7 +3536,9 @@
         document.getElementById("transactionRepayment").value = "";
         var notificationSource = normalizedNotificationSourceId(item);
         var requiresMelliAccountChoice = notificationSource === "melli";
-        var sourceAccount = Object.prototype.hasOwnProperty.call(accountNames, notificationSource) ? notificationSource : "";
+        var sourceAccount = Object.prototype.hasOwnProperty.call(accountNames, notificationSource)
+          ? balanceAccountId(notificationSource)
+          : "";
         document.getElementById("transactionAccount").value = requiresMelliAccountChoice ? "" : sourceAccount;
         var financialSuggestion = applyNotificationFinancialSuggestion(item);
         var content = (String(item.title || "") + " " + String(item.text || "")).trim();
@@ -4975,10 +4985,14 @@
         var toAccountId = document.getElementById("transactionToAccount").value;
         var selectedAccountId = document.getElementById("transactionAccount").value;
         var noticeSourceId = sourceNotification ? normalizedNotificationSourceId(sourceNotification) : "";
-        var isKnownNoticeAccount = Object.prototype.hasOwnProperty.call(bankBalanceFields, noticeSourceId) || Object.prototype.hasOwnProperty.call(creditBalanceFields, noticeSourceId);
+        var isCustomNoticeAccount = isCustomBankProfile(noticeSourceId);
+        var isKnownNoticeAccount = Object.prototype.hasOwnProperty.call(bankBalanceFields, noticeSourceId)
+          || Object.prototype.hasOwnProperty.call(creditBalanceFields, noticeSourceId)
+          || isCustomNoticeAccount;
+        var expectedNoticeAccountId = isCustomNoticeAccount ? balanceAccountId(noticeSourceId) : noticeSourceId;
         var accountMatchesNotice = noticeSourceId === "melli"
           ? selectedAccountId === "melli" || selectedAccountId === "melliPersonal"
-          : !isKnownNoticeAccount || selectedAccountId === noticeSourceId;
+          : !isKnownNoticeAccount || selectedAccountId === expectedNoticeAccountId;
         if (sourceNotification && isKnownNoticeAccount && !accountMatchesNotice) {
           document.getElementById("transactionFeedback").textContent = "حساب انتخاب‌شده با فرستنده‌ی اعلان هم‌خوان نیست؛ حساب درست را انتخاب کن.";
           document.getElementById("transactionAccount").focus();

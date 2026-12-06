@@ -16,7 +16,11 @@ import java.security.MessageDigest
 
 class BluNotificationListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        val source = SOURCES[sbn.packageName] ?: return
+        val source = SOURCES[sbn.packageName]
+            ?: BankAppMappingStore.forPackage(this, sbn.packageName)?.let {
+                Source(it.profileId, it.profileName, userMapped = true)
+            }
+            ?: return
 
         val extras = sbn.notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
@@ -26,7 +30,13 @@ class BluNotificationListenerService : NotificationListenerService() {
             extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
         ).filterNotNull().map(String::trim).filter(String::isNotEmpty).distinct().joinToString(" · ")
         val content = "$title $text".trim()
-        if (content.isBlank() || containsOneTimeCode(content) || !looksFinancial(source.id, content)) return
+        if (content.isBlank() || FinancialNotificationClassifier.containsOneTimeCode(content)) return
+        val financialNotice = if (source.userMapped) {
+            FinancialNotificationClassifier.isFinancialNotice(content)
+        } else {
+            looksFinancial(source.id, content)
+        }
+        if (!financialNotice) return
 
         val id = fingerprint(sbn.key + ":" + sbn.postTime)
         val added = BluNotificationStore.add(this, JSONObject().apply {
@@ -123,8 +133,6 @@ class BluNotificationListenerService : NotificationListenerService() {
         notifications.notify(id.hashCode(), reminder)
     }
 
-    private fun containsOneTimeCode(value: String): Boolean = OTP_TERMS.any { value.contains(it, ignoreCase = true) }
-
     private fun looksFinancial(sourceId: String, value: String): Boolean {
         val terms = when {
             sourceId == "torobpay" -> TOROB_CREDIT_TERMS
@@ -140,7 +148,7 @@ class BluNotificationListenerService : NotificationListenerService() {
         .joinToString("") { byte -> "%02x".format(byte) }
 
     companion object {
-        private data class Source(val id: String, val name: String)
+        private data class Source(val id: String, val name: String, val userMapped: Boolean = false)
         private val SOURCES = mapOf(
             "com.samanpr.blu" to Source("blu", "بلو بانک"),
             "com.parsmobapp" to Source("parsian", "پارسیان"),
@@ -153,7 +161,6 @@ class BluNotificationListenerService : NotificationListenerService() {
         )
         private val CREDIT_SOURCE_IDS = setOf("digikala", "snappay")
         private const val EXPENSE_CHANNEL_ID = "expense-reminders"
-        private val OTP_TERMS = listOf("رمز پویا", "رمز یکبار مصرف", "رمز یک‌بارمصرف", "کد تأیید", "کد تایید", "otp")
         private val EXPENSE_TERMS = listOf("برداشت", "خرید", "پرداخت", "withdrawal", "purchase", "payment", "debit")
         private val INCOME_TERMS = listOf("واریز", "دریافت", "برگشت وجه", "بازگشت وجه", "refund", "deposit", "credit")
         private val TRANSACTION_TERMS = listOf(
