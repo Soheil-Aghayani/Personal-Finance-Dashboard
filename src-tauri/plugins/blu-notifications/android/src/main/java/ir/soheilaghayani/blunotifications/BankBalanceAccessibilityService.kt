@@ -29,10 +29,7 @@ class BankBalanceAccessibilityService : AccessibilityService() {
             ) refreshPackageFilter()
             return
         }
-        val source = SOURCES[packageName]
-            ?: BankAppMappingStore.forPackage(this, packageName)?.let {
-                Source(it.profileId, it.profileName, isCredit = it.isCredit, supportsBankDetails = it.supportsBankDetails)
-            }
+        val source = sourceForPackage(packageName, BankAppMappingStore.forPackageMappings(this, packageName))
             ?: return
         val root = rootInActiveWindow ?: return
         try {
@@ -76,6 +73,42 @@ class BankBalanceAccessibilityService : AccessibilityService() {
         serviceInfo = info
     }
 
+    private fun sourceForPackage(packageName: String, mappings: List<BankAppMapping>): Source? {
+        val builtIn = SOURCES[packageName]
+        if (mappings.isEmpty()) return builtIn
+
+        val creditKinds = mappings.map(BankAppMapping::isCredit).distinct()
+        if (creditKinds.size != 1) return null
+        val isCredit = creditKinds.single()
+        if (builtIn != null && builtIn.isCredit != isCredit) return null
+
+        val targets = mutableListOf<BalanceTarget>()
+        if (builtIn != null) targets.add(BalanceTarget(builtIn.id, builtIn.name))
+        mappings.forEach { mapping ->
+            if (targets.none { target: BalanceTarget -> target.profileId == mapping.profileId }) {
+                targets.add(BalanceTarget(mapping.profileId, mapping.profileName))
+            }
+        }
+
+        if (targets.size == 1) {
+            val mapping = mappings.singleOrNull() ?: return null
+            return Source(
+                id = mapping.profileId,
+                name = mapping.profileName,
+                isCredit = isCredit,
+                supportsBankDetails = mapping.supportsBankDetails
+            )
+        }
+
+        return Source(
+            id = "mapped-app:$packageName",
+            name = builtIn?.name ?: mappings.first().appName,
+            isCredit = isCredit,
+            supportsBankDetails = false,
+            targetProfiles = targets
+        )
+    }
+
     private fun findBalance(root: AccessibilityNodeInfo, source: Source): JSONObject? {
         val queue = ArrayDeque<AccessibilityNodeInfo>()
         var inspected = 0
@@ -115,7 +148,7 @@ class BankBalanceAccessibilityService : AccessibilityService() {
         val balance = ScreenBalanceValueParser.parse(label, source.isCredit)
             ?: amountFromAdjacentValue(node, label, source)
             ?: return null
-        return snapshot(source.id, source.name, balance.amount, balance.unit)
+        return snapshot(source, balance.amount, balance.unit)
     }
 
     private fun amountFromAdjacentValue(
@@ -175,12 +208,25 @@ class BankBalanceAccessibilityService : AccessibilityService() {
         put("detectedAt", System.currentTimeMillis())
     }
 
+    private fun snapshot(source: Source, amount: String, unit: String) = snapshot(source.id, source.name, amount, unit).apply {
+        if (source.targetProfiles.isNotEmpty()) {
+            put("targetProfiles", org.json.JSONArray().also { targets ->
+                source.targetProfiles.forEach { target ->
+                    targets.put(JSONObject().put("profileId", target.profileId).put("profileName", target.profileName))
+                }
+            })
+        }
+    }
+
     private data class Source(
         val id: String,
         val name: String,
         val isCredit: Boolean = false,
-        val supportsBankDetails: Boolean = !isCredit
+        val supportsBankDetails: Boolean = !isCredit,
+        val targetProfiles: List<BalanceTarget> = emptyList()
     )
+
+    private data class BalanceTarget(val profileId: String, val profileName: String)
 
     companion object {
         @Volatile

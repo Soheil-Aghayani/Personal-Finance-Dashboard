@@ -16,11 +16,16 @@ import java.security.MessageDigest
 
 class BluNotificationListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val mappings = BankAppMappingStore.forPackageMappings(this, sbn.packageName)
         val source = SOURCES[sbn.packageName]
-            ?: BankAppMappingStore.forPackage(this, sbn.packageName)?.let {
-                Source(it.profileId, it.profileName, userMapped = true)
+            ?: when {
+                mappings.isEmpty() -> return
+                mappings.size == 1 -> mappings.single().let {
+                    Source(it.profileId, it.profileName, userMapped = true, isCredit = it.isCredit)
+                }
+                mappings.map(BankAppMapping::isCredit).distinct().size != 1 -> return
+                else -> Source("unassigned", mappings.first().appName, userMapped = true, isCredit = mappings.first().isCredit)
             }
-            ?: return
 
         val extras = sbn.notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
@@ -34,7 +39,7 @@ class BluNotificationListenerService : NotificationListenerService() {
         val financialNotice = if (source.userMapped) {
             FinancialNotificationClassifier.isFinancialNotice(content)
         } else {
-            looksFinancial(source.id, content)
+            looksFinancial(source, content)
         }
         if (!financialNotice) return
 
@@ -48,13 +53,13 @@ class BluNotificationListenerService : NotificationListenerService() {
             put("text", text)
             put("postedAt", sbn.postTime)
         })
-        if (added && isExpenseNotification(source.id, content)) {
+        if (added && isExpenseNotification(source, content)) {
             runCatching { postExpenseReminder(id) }
         }
     }
 
-    private fun isExpenseNotification(sourceId: String, value: String): Boolean {
-        if (sourceId in CREDIT_SOURCE_IDS || sourceId == "torobpay") return false
+    private fun isExpenseNotification(source: Source, value: String): Boolean {
+        if (source.isCredit || source.id in CREDIT_SOURCE_IDS || source.id == "torobpay") return false
         val normalized = value
             .replace("\u200c", "")
             .replace("\u200f", "")
@@ -133,10 +138,10 @@ class BluNotificationListenerService : NotificationListenerService() {
         notifications.notify(id.hashCode(), reminder)
     }
 
-    private fun looksFinancial(sourceId: String, value: String): Boolean {
+    private fun looksFinancial(source: Source, value: String): Boolean {
         val terms = when {
-            sourceId == "torobpay" -> TOROB_CREDIT_TERMS
-            sourceId in CREDIT_SOURCE_IDS -> CREDIT_TERMS
+            source.id == "torobpay" -> TOROB_CREDIT_TERMS
+            source.isCredit || source.id in CREDIT_SOURCE_IDS -> CREDIT_TERMS
             else -> TRANSACTION_TERMS
         }
         return terms.any { value.contains(it, ignoreCase = true) }
@@ -148,7 +153,12 @@ class BluNotificationListenerService : NotificationListenerService() {
         .joinToString("") { byte -> "%02x".format(byte) }
 
     companion object {
-        private data class Source(val id: String, val name: String, val userMapped: Boolean = false)
+        private data class Source(
+            val id: String,
+            val name: String,
+            val userMapped: Boolean = false,
+            val isCredit: Boolean = false
+        )
         private val SOURCES = mapOf(
             "com.samanpr.blu" to Source("blu", "بلو بانک"),
             "com.parsmobapp" to Source("parsian", "پارسیان"),

@@ -1179,7 +1179,7 @@
           <strong id="screenReaderTitle">به‌روزرسانی مانده از صفحه‌ی بانک</strong>
           <span class="screen-reader-status" id="screenReaderStatus" role="status">در حال بررسی دسترسی…</span>
         </div>
-        <p>در اندروید، برنامه‌های فهرست‌شده و برنامه‌هایی که خودت به یک پروفایل وصل می‌کنی به‌طور معمول فقط برای مانده‌ی برچسب‌خورده بررسی می‌شوند. اگر دسترسی اعلان را هم روشن کنی، فقط اعلان‌های مبلغ‌دارِ همان برنامه‌های وصل‌شده وارد صندوق بازبینی می‌شوند؛ خرج تا تأیید و نوشتن دلیل ثبت نمی‌شود. خواندن اطلاعات حساب و کارت گزینه‌ای جداگانه و خاموش است. هنگام وصل‌کردن، خودت برنامه‌ی بانک را باز می‌کنی و نام برنامه را تأیید می‌کنی. تصویر صفحه گرفته نمی‌شود؛ فیلدهای رمز نادیده گرفته می‌شوند و CVV2 و کدهای ورود استخراج یا ذخیره نمی‌شوند.</p>
+        <p>در اندروید، برنامه‌های فهرست‌شده و برنامه‌هایی که خودت به یک پروفایل وصل می‌کنی به‌طور معمول فقط برای مانده‌ی برچسب‌خورده بررسی می‌شوند. اگر چند حساب یا صندوق در یک برنامه داری، همان برنامه را به پروفایل‌های مربوط وصل کن و هنگام ثبت مانده، حساب درست را انتخاب کن. اعلان برنامه‌ی سفارشی با چند پروفایل به‌صورت منبع نامشخص می‌آید تا حساب را خودت انتخاب کنی. اگر دسترسی اعلان را هم روشن کنی، اعلان‌های مالی برنامه‌های پشتیبانی‌شده و برنامه‌های وصل‌شده وارد صندوق بازبینی می‌شوند؛ خرج تا تأیید و نوشتن دلیل ثبت نمی‌شود. خواندن اطلاعات حساب و کارت گزینه‌ای جداگانه و خاموش است. هنگام وصل‌کردن، خودت برنامه‌ی بانک را باز می‌کنی و نام برنامه را تأیید می‌کنی. تصویر صفحه گرفته نمی‌شود؛ فیلدهای رمز نادیده گرفته می‌شوند و CVV2 و کدهای ورود استخراج یا ذخیره نمی‌شوند.</p>
         <button class="button secondary" id="screenReaderConnectButton" type="button">فعال‌کردن خواندن مانده</button>
         <div class="screen-balance-candidates" id="screenBalanceCandidates" aria-live="polite"></div>
         <label class="screen-detail-capture" id="screenDetailCaptureControl" hidden>
@@ -1609,6 +1609,22 @@
 
       function isCustomBankProfile(profileId) {
         return customBankProfiles.some(function (profile) { return profile.id === profileId; });
+      }
+
+      function isKnownBalanceProfile(profileId) {
+        return Object.prototype.hasOwnProperty.call(balanceFields, profileId) || isCustomBankProfile(profileId);
+      }
+
+      function screenBalanceCandidateTargets(item) {
+        var targets = item && Array.isArray(item.targetProfiles) ? item.targetProfiles : [];
+        if (!targets.length) return [];
+        var seen = new Set();
+        for (var index = 0; index < targets.length; index += 1) {
+          var profileId = targets[index] && targets[index].profileId;
+          if (!isKnownBalanceProfile(profileId) || seen.has(profileId)) return [];
+          seen.add(profileId);
+        }
+        return targets;
       }
 
       function balanceInputForProfile(profileId) {
@@ -2654,11 +2670,11 @@
           }
           if (!result || !result.ok) {
             feedback.textContent = action === "confirm"
-              ? "اتصال تأیید نشد؛ شاید این برنامه قبلاً به پروفایل دیگری وصل شده باشد."
+              ? "اتصال تأیید نشد؛ وضعیت دسترسی خواندن مانده را بررسی کن."
               : "این کار انجام نشد؛ وضعیت دسترسی اندروید را بررسی کن.";
             return;
           }
-          if (action === "confirm") feedback.textContent = "برنامه به پروفایل وصل شد؛ مانده یا اعتبارِ برچسب‌خورده هنگام بازکردن برنامه بررسی می‌شود.";
+          if (action === "confirm") feedback.textContent = "برنامه به پروفایل وصل شد؛ اگر چند پروفایل از یک برنامه استفاده کنند، مقصد مانده را هنگام ثبت انتخاب می‌کنی.";
           else if (action === "disconnect") feedback.textContent = "اتصال برنامه قطع شد.";
           else if (action === "cancel") feedback.textContent = "فرایند اتصال لغو شد.";
           syncBankAppMappings();
@@ -3233,7 +3249,23 @@
           head.append(title, amount);
           card.appendChild(head);
 
-          if (item.sourceId === "melli") {
+          var targets = screenBalanceCandidateTargets(item);
+          if (targets.length > 1) {
+            var accountSelect = document.createElement("select");
+            accountSelect.dataset.screenAccount = item.sourceId;
+            accountSelect.setAttribute("aria-label", "حساب مقصد این مانده");
+            var chooseAccount = document.createElement("option");
+            chooseAccount.value = "";
+            chooseAccount.textContent = "این مانده متعلق به کدام حساب است؟";
+            accountSelect.appendChild(chooseAccount);
+            targets.forEach(function (target) {
+              var option = document.createElement("option");
+              option.value = target.profileId;
+              option.textContent = target.profileName || accountNames[target.profileId] || "حساب مالی";
+              accountSelect.appendChild(option);
+            });
+            card.appendChild(accountSelect);
+          } else if (item.sourceId === "melli") {
             var accountSelect = document.createElement("select");
             accountSelect.dataset.screenAccount = item.sourceId;
             accountSelect.setAttribute("aria-label", "حساب بانک ملی برای این مانده");
@@ -3279,10 +3311,13 @@
           var unresolved = [];
           items.forEach(function (item) {
             var sourceId = item && item.sourceId;
-            if (!Object.prototype.hasOwnProperty.call(balanceFields, sourceId) && !isCustomBankProfile(sourceId)) return;
+            var targets = screenBalanceCandidateTargets(item);
+            if (!isKnownBalanceProfile(sourceId) && targets.length < 2) return;
             var detectedAt = Number(item.detectedAt) || 0;
             if (!detectedAt) return;
-            var profileIds = sourceId === "melli" ? ["melli", "melliPersonal"] : [sourceId];
+            var profileIds = targets.length
+              ? targets.map(function (target) { return target.profileId; })
+              : sourceId === "melli" ? ["melli", "melliPersonal"] : [sourceId];
             var staleForEveryTarget = profileIds.every(function (profileId) {
               var existingMeta = bankBalanceMeta[profileId];
               return existingMeta && detectedAt <= Number(existingMeta.updatedAt);
@@ -3291,7 +3326,7 @@
               invokeBlu("dismiss_balance_snapshot", { sourceId: sourceId }).catch(function () {});
               return;
             }
-            if (sourceId !== "melli" && (item.unit === "rial" || item.unit === "toman")) {
+            if (sourceId !== "melli" && targets.length <= 1 && (item.unit === "rial" || item.unit === "toman")) {
               if (applyScreenBalanceCandidate(sourceId, null, item, false)) return;
             }
             unresolved.push(item);
@@ -3306,12 +3341,15 @@
 
       function applyScreenBalanceCandidate(sourceId, card, candidateOverride, refreshAfterDismiss) {
         var item = candidateOverride || screenBalanceCandidates.find(function (candidate) { return candidate.sourceId === sourceId; });
-        if (!item || (sourceId === "melli" && !card)) return false;
-        var profileId = sourceId === "melli"
+        if (!item) return false;
+        var targets = screenBalanceCandidateTargets(item);
+        var requiresAccountSelection = sourceId === "melli" || targets.length > 1;
+        if (requiresAccountSelection && !card) return false;
+        var profileId = requiresAccountSelection
           ? (card.querySelector("[data-screen-account]") || {}).value
-          : sourceId;
-        if (!profileId || (!Object.prototype.hasOwnProperty.call(balanceFields, profileId) && !isCustomBankProfile(profileId))) {
-          document.getElementById("screenReaderStatus").textContent = "برای بانک ملی حساب مقصد را انتخاب کن.";
+          : targets.length === 1 ? targets[0].profileId : sourceId;
+        if (!profileId || !isKnownBalanceProfile(profileId) || (targets.length && !targets.some(function (target) { return target.profileId === profileId; }))) {
+          document.getElementById("screenReaderStatus").textContent = "حساب مقصد این مانده را انتخاب کن.";
           return false;
         }
         var existingMeta = bankBalanceMeta[profileId];
@@ -3491,7 +3529,9 @@
           var source = document.createElement("span");
           source.className = "blu-notification-source";
           var candidateSourceId = item.sourceId === "ayandeh" ? "melli" : item.sourceId;
-          var sourceName = Object.prototype.hasOwnProperty.call(accountNames, candidateSourceId)
+          var sourceName = candidateSourceId === "unassigned"
+            ? cleanText(item.sourceName, 80) || accountNames.unassigned
+            : Object.prototype.hasOwnProperty.call(accountNames, candidateSourceId)
             ? accountNames[candidateSourceId]
             : cleanText(item.sourceName, 80) || "حساب مالی";
           source.textContent = candidateSourceId === "melli" ? "اعلان بانک ملی · انتخاب حساب هنگام ثبت" : sourceName;
@@ -3585,7 +3625,7 @@
         document.getElementById("transactionRepayment").value = "";
         var notificationSource = normalizedNotificationSourceId(item);
         var requiresMelliAccountChoice = notificationSource === "melli";
-        var sourceAccount = Object.prototype.hasOwnProperty.call(accountNames, notificationSource)
+        var sourceAccount = notificationSource !== "unassigned" && Object.prototype.hasOwnProperty.call(accountNames, notificationSource)
           ? balanceAccountId(notificationSource)
           : "";
         document.getElementById("transactionAccount").value = requiresMelliAccountChoice ? "" : sourceAccount;

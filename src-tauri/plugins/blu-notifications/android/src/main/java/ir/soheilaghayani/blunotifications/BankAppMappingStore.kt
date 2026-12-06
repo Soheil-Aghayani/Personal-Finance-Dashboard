@@ -80,9 +80,6 @@ internal object BankAppMappingStore {
         if (!packageNamePattern.matches(packageName)) return false
 
         val mappings = readMappingObjects(context)
-        if (mappings.any { it.optString("packageName") == packageName && it.optString("profileId") != profileId }) {
-            return false
-        }
         val updated = JSONArray()
         mappings.filterNot { it.optString("profileId") == profileId }.forEach { updated.put(it) }
         updated.put(
@@ -151,9 +148,10 @@ internal object BankAppMappingStore {
         return true
     }
 
-    fun forPackage(context: Context, packageName: String): BankAppMapping? {
-        return readMappingObjects(context).firstOrNull { it.optString("packageName") == packageName }
-            ?.let(::toMapping)
+    fun forPackageMappings(context: Context, packageName: String): List<BankAppMapping> {
+        return readMappingObjects(context)
+            .filter { it.optString("packageName") == packageName }
+            .map(::toMapping)
     }
 
     fun mappedPackages(context: Context): List<String> =
