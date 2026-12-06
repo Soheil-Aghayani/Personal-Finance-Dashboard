@@ -9,10 +9,29 @@ import java.util.ArrayDeque
 class BankBalanceAccessibilityService : AccessibilityService() {
     private val lastVisibleDetailsScan = mutableMapOf<String, Long>()
 
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        activeInstance = this
+        refreshPackageFilter()
+    }
+
+    override fun onDestroy() {
+        if (activeInstance === this) activeInstance = null
+        super.onDestroy()
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType !in OBSERVED_EVENT_TYPES) return
         val packageName = event.packageName?.toString() ?: return
-        val source = SOURCES[packageName] ?: return
+        if (BankAppMappingStore.activeRequest(this) != null) {
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+                BankAppMappingStore.capturePackage(this, packageName)
+            ) refreshPackageFilter()
+            return
+        }
+        val source = SOURCES[packageName]
+            ?: BankAppMappingStore.forPackage(this, packageName)?.let { Source(it.profileId, it.profileName) }
+            ?: return
         val root = rootInActiveWindow ?: return
         try {
             if (root.packageName?.toString() != packageName) return
@@ -43,6 +62,17 @@ class BankBalanceAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() = Unit
+
+    private fun refreshPackageFilter() {
+        val info = serviceInfo ?: return
+        val packages = if (BankAppMappingStore.activeRequest(this) != null) {
+            null
+        } else {
+            (SOURCES.keys + BankAppMappingStore.mappedPackages(this)).distinct().toTypedArray()
+        }
+        info.packageNames = packages
+        serviceInfo = info
+    }
 
     private fun findBalance(root: AccessibilityNodeInfo, source: Source): JSONObject? {
         val queue = ArrayDeque<AccessibilityNodeInfo>()
@@ -151,6 +181,13 @@ class BankBalanceAccessibilityService : AccessibilityService() {
     )
 
     companion object {
+        @Volatile
+        private var activeInstance: BankBalanceAccessibilityService? = null
+
+        internal fun refreshConfiguration() {
+            activeInstance?.refreshPackageFilter()
+        }
+
         private const val MAX_NODES = 800
         private const val VISIBLE_DETAILS_SCAN_INTERVAL_MS = 1500L
         private val VISIBLE_DETAILS_EVENT_TYPES = setOf(

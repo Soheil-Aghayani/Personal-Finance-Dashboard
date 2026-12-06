@@ -135,8 +135,8 @@
     .allocation-row { display: grid; grid-template-columns: minmax(115px, 1fr) minmax(130px, 2fr) 110px; gap: 12px; align-items: center; }
     .allocation-name { font-size: 13px; }
     .allocation-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 400; }
-    .allocation-amount { display: flex; direction: ltr; align-items: center; justify-content: flex-start; min-width: 0; white-space: nowrap; text-align: left; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .allocation-amount .money-amount { display: grid; grid-template-columns: minmax(0, 1fr) .9em; align-items: center; gap: .3em; width: 100%; box-sizing: border-box; }
+    .allocation-amount { display: flex; direction: rtl; align-items: center; justify-content: flex-start; min-width: 0; white-space: nowrap; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .allocation-amount .money-amount { display: inline-flex; align-items: center; gap: .3em; width: auto; max-width: 100%; }
     .allocation-amount .money-amount > span[dir="ltr"] { min-width: 0; text-align: right; }
     .track { height: 9px; border-radius: 99px; overflow: hidden; background: #22354c; }
     .track > span { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .22s ease; }
@@ -415,6 +415,8 @@
     .manual-account-toggle { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
     .manual-account-toggle input { width: 16px; height: 16px; accent-color: var(--green); }
     .manual-account-actions { display: flex; justify-content: flex-end; }
+    .custom-bank-mapping-actions { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+    .custom-bank-card .account-state { max-width: 100%; overflow-wrap: anywhere; }
     .manual-account-remove { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 8px; font-size: 9px; }
     .manual-account-feedback { min-height: 16px; margin: 0; color: var(--muted); font-size: 10px; }
     .blu-sync-panel { margin-top: 14px; padding: 16px; border: 1px solid rgba(112, 169, 255, .2); border-radius: 16px; background: rgba(12, 29, 48, .72); }
@@ -1088,7 +1090,7 @@
           </div>
           <button class="button primary manual-account-submit" type="submit"><img src="./assets/icons/check-linear.svg" alt="" aria-hidden="true"><span>افزودن بانک</span></button>
         </form>
-        <p class="manual-account-help">مانده‌ی بانک‌های پشتیبانی‌نشده را دستی وارد کن. شماره حساب و کارت هر پروفایل جدا و فقط در برنامه‌ی نصب‌شده و صندوق رمزگذاری‌شده ذخیره می‌شود.</p>
+        <p class="manual-account-help">برای هر بانک پروفایل بساز. در نسخه‌ی اندروید می‌توانی برنامه‌ی بانک را به پروفایل وصل کنی تا مانده‌ی برچسب‌خورده از همان برنامه به‌روز شود. جزئیات حساب و کارت فقط در برنامه‌ی نصب‌شده و صندوق رمزگذاری‌شده ذخیره می‌شود.</p>
         <p class="manual-account-feedback" id="customBankProfileFeedback" role="status" aria-live="polite"></p>
         <div class="account-grid custom-bank-profile-list" id="customBankProfileList"></div>
       </section>
@@ -1147,7 +1149,7 @@
           <strong id="screenReaderTitle">به‌روزرسانی مانده از صفحه‌ی بانک</strong>
           <span class="screen-reader-status" id="screenReaderStatus" role="status">در حال بررسی دسترسی…</span>
         </div>
-        <p>با اجازه‌ی جداگانه‌ی اندروید، برنامه‌های بانکی و اعتباری فهرست‌شده فقط برای خواندن مانده بررسی می‌شوند. دریافت اطلاعات حساب و کارت خاموش است؛ اگر جداگانه روشنش کنی، فقط مقدارهای کامل و برچسب‌خورده از بانک‌ها در صندوق رمزگذاری‌شده پیشنهاد می‌شوند. تصویر صفحه، رمز و کد ورود خوانده یا ذخیره نمی‌شود.</p>
+        <p>در اندروید، برنامه‌های فهرست‌شده و برنامه‌هایی که خودت به یک پروفایل وصل می‌کنی فقط برای مانده‌ی برچسب‌خورده بررسی می‌شوند. هنگام وصل‌کردن، خودت برنامه‌ی بانک را باز می‌کنی و نام برنامه را تأیید می‌کنی. تصویر صفحه، رمز، CVV2 و کد ورود خوانده یا ذخیره نمی‌شود.</p>
         <button class="button secondary" id="screenReaderConnectButton" type="button">فعال‌کردن خواندن مانده</button>
         <div class="screen-balance-candidates" id="screenBalanceCandidates" aria-live="polite"></div>
         <label class="screen-detail-capture" id="screenDetailCaptureControl" hidden>
@@ -1385,6 +1387,10 @@
         return Object.keys(balanceFields).find(function (profileId) { return balanceFields[profileId] === fieldId; }) || "";
       }
       var bankBalanceMeta = Object.create(null);
+      var bankAppMappings = [];
+      var pendingBankAppCandidate = null;
+      var bankAppMappingRequest = null;
+      var lastRenderedMappingPermission = null;
       var nativeLoadPromise = nativeInvoke ? nativeInvoke("load_app_state").catch(function () { return null; }) : Promise.resolve(null);
       var accountNames = { parsian: "پارسیان", eghtesad: "اقتصادنوین", blu: "بلو بانک", melli: "بانک ملی · حساب ۱", melliPersonal: "بانک ملی · حساب ۲", resalat: "بانک رسالت", torobpay: "ترب‌پی", digikala: "اعتبار دیجی‌کالا", snappay: "اسنپ‌پی داخل اسنپ", cash: "نقدی / حساب دیگر", unassigned: "منبع نامشخص" };
       var manualAccounts = [];
@@ -1556,6 +1562,41 @@
 
       function customBankAccountId(profileId) {
         return "manual-" + profileId;
+      }
+
+      function balanceProfileIds() {
+        return Object.keys(balanceFields).concat(customBankProfiles.map(function (profile) { return profile.id; }));
+      }
+
+      function isCustomBankProfile(profileId) {
+        return customBankProfiles.some(function (profile) { return profile.id === profileId; });
+      }
+
+      function balanceInputForProfile(profileId) {
+        var fieldId = balanceFields[profileId];
+        if (fieldId) return document.getElementById(fieldId);
+        if (!isCustomBankProfile(profileId)) return null;
+        var account = manualAccounts.find(function (item) { return item.id === customBankAccountId(profileId); });
+        return account ? { value: account.balance == null ? "" : String(account.balance), account: account } : null;
+      }
+
+      function setProfileBalanceToman(profileId, amount) {
+        var value = Math.max(0, Math.round(amount));
+        var field = balanceFields[profileId] ? document.getElementById(balanceFields[profileId]) : null;
+        if (field) {
+          field.value = money(value);
+          return true;
+        }
+        var account = isCustomBankProfile(profileId)
+          ? manualAccounts.find(function (item) { return item.id === customBankAccountId(profileId); })
+          : null;
+        if (!account) return false;
+        account.balance = value;
+        return true;
+      }
+
+      function balanceAccountId(profileId) {
+        return isCustomBankProfile(profileId) ? customBankAccountId(profileId) : profileId;
       }
 
       function syncBankProfileIds() {
@@ -1995,7 +2036,7 @@
       function normalizeBankBalanceMeta(value) {
         var result = Object.create(null);
         if (!value || typeof value !== "object") return result;
-        Object.keys(balanceFields).forEach(function (profileId) {
+        balanceProfileIds().forEach(function (profileId) {
           var record = value[profileId];
           var updatedAt = Number(record && record.updatedAt);
           if (!record || !Number.isFinite(updatedAt) || updatedAt <= 0) return;
@@ -2015,9 +2056,9 @@
       }
 
       function hydrateBankBalanceMetaFromInputs() {
-        Object.keys(balanceFields).forEach(function (profileId) {
+        balanceProfileIds().forEach(function (profileId) {
           var meta = bankBalanceMeta[profileId];
-          var input = document.getElementById(balanceFields[profileId]);
+          var input = balanceInputForProfile(profileId);
           if (!meta || !input || Object.prototype.hasOwnProperty.call(meta, "balanceToman") || !input.value.trim()) return;
           meta.balanceToman = Math.max(0, Math.round(parseNumeric(input.value)));
         });
@@ -2025,11 +2066,12 @@
 
       function transactionDeltaForBalance(transaction, profileId) {
         if (!transaction) return 0;
+        var accountId = balanceAccountId(profileId);
         if (transaction.type === "transfer") {
-          return (transaction.toAccountId === profileId ? transaction.amount : 0)
-            - (transaction.fromAccountId === profileId ? transaction.amount : 0);
+          return (transaction.toAccountId === accountId ? transaction.amount : 0)
+            - (transaction.fromAccountId === accountId ? transaction.amount : 0);
         }
-        if (transaction.accountId !== profileId) return 0;
+        if (transaction.accountId !== accountId) return 0;
         return transaction.type === "income" ? transaction.amount : transaction.type === "expense" ? -transaction.amount : 0;
       }
 
@@ -2081,7 +2123,7 @@
       }
 
       function refreshBalanceReconciliations() {
-        Object.keys(balanceFields).forEach(function (profileId) {
+        balanceProfileIds().forEach(function (profileId) {
           var meta = bankBalanceMeta[profileId];
           if (!meta || !meta.previousSnapshot || !Number.isFinite(meta.balanceToman)) return;
           var current = {
@@ -2096,10 +2138,10 @@
       }
 
       function setBankBalanceMeta(profileId, source, updatedAt, notificationId) {
-        if (!Object.prototype.hasOwnProperty.call(balanceFields, profileId)) return;
+        if (balanceProfileIds().indexOf(profileId) < 0) return;
         var timestamp = Number(updatedAt);
         if (!Number.isFinite(timestamp) || timestamp <= 0) return;
-        var input = document.getElementById(balanceFields[profileId]);
+        var input = balanceInputForProfile(profileId);
         if (!input || !input.value.trim()) return;
         var previousMeta = bankBalanceMeta[profileId];
         if (previousMeta && timestamp <= Number(previousMeta.updatedAt)) timestamp = Number(previousMeta.updatedAt) + 1;
@@ -2124,7 +2166,7 @@
       }
 
       function renderBankBalanceMeta() {
-        Object.keys(balanceFields).forEach(function (profileId) {
+        balanceProfileIds().forEach(function (profileId) {
           var container = Array.from(document.querySelectorAll(".account-card-details[data-bank-profile], .account-card-details[data-credit-profile]")).find(function (item) {
             return item.dataset.bankProfile === profileId || item.dataset.creditProfile === profileId;
           });
@@ -2437,6 +2479,49 @@
           var purpose = document.createElement("p");
           purpose.className = "account-purpose";
           purpose.textContent = "حساب بانکی · اطلاعات شخصی در صندوق رمزگذاری‌شده";
+          var mapping = bankAppMappings.find(function (item) { return item.profileId === profile.id; });
+          var candidate = pendingBankAppCandidate && pendingBankAppCandidate.profileId === profile.id ? pendingBankAppCandidate : null;
+          var request = bankAppMappingRequest && bankAppMappingRequest.profileId === profile.id ? bankAppMappingRequest : null;
+          var mappingStatus = document.createElement("span");
+          mappingStatus.className = "account-state";
+          mappingStatus.textContent = candidate
+            ? "برنامه پیدا شد: " + persianDigits(candidate.appName || candidate.packageName) + " · برای اتصال تأیید کن."
+            : request
+            ? "در انتظار انتخاب برنامه؛ خودت برنامه‌ی بانک را باز کن."
+            : mapping
+            ? "متصل به " + persianDigits(mapping.appName || mapping.packageName)
+            : !nativeInvoke
+            ? "اتصال برنامه در نسخه‌ی اندروید در دسترس است."
+            : !screenReaderEnabled
+            ? "برای اتصال، خواندن مانده را در اندروید فعال کن."
+            : "برنامه‌ی بانکی وصل نشده است.";
+          var mappingActions = document.createElement("div");
+          mappingActions.className = "manual-account-actions custom-bank-mapping-actions";
+          function addMappingAction(action, label, iconPath, disabled) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "button subtle";
+            button.dataset.customBankMappingAction = action;
+            button.dataset.profileId = profile.id;
+            button.disabled = Boolean(disabled);
+            var icon = document.createElement("img");
+            icon.src = iconPath;
+            icon.alt = "";
+            icon.setAttribute("aria-hidden", "true");
+            button.append(icon, document.createTextNode(label));
+            mappingActions.appendChild(button);
+          }
+          if (candidate) {
+            addMappingAction("confirm", "تأیید برنامه", "./assets/icons/check-linear.svg", false);
+            addMappingAction("cancel", "لغو", "./assets/icons/close-linear.svg", false);
+          } else if (request) {
+            addMappingAction("cancel", "لغو اتصال", "./assets/icons/close-linear.svg", false);
+          } else if (mapping) {
+            addMappingAction("begin", "تغییر برنامه", "./assets/icons/bank-linear.svg", !nativeInvoke || !screenReaderEnabled);
+            addMappingAction("disconnect", "قطع اتصال", "./assets/icons/close-linear.svg", !nativeInvoke);
+          } else {
+            addMappingAction("begin", "اتصال برنامه‌ی بانک", "./assets/icons/bank-linear.svg", !nativeInvoke || !screenReaderEnabled);
+          }
           var nameField = document.createElement("div");
           nameField.className = "account-edit-field";
           var nameLabel = document.createElement("label");
@@ -2465,6 +2550,12 @@
           input.value = account.balance == null ? "" : money(account.balance);
           input.dataset.manualAccountBalance = account.id;
           editField.append(label, input);
+          var balanceMeta = document.createElement("p");
+          balanceMeta.className = "account-balance-meta";
+          balanceMeta.hidden = true;
+          var reconciliationMeta = document.createElement("p");
+          reconciliationMeta.className = "account-balance-reconciliation";
+          reconciliationMeta.hidden = true;
           var actions = document.createElement("div");
           actions.className = "manual-account-actions";
           var remove = document.createElement("button");
@@ -2478,9 +2569,52 @@
           removeIcon.setAttribute("aria-hidden", "true");
           remove.append(removeIcon, document.createTextNode("حذف پروفایل"));
           actions.appendChild(remove);
-          body.append(purpose, nameField, editField, actions);
+          body.append(purpose, mappingStatus, mappingActions, nameField, editField, balanceMeta, reconciliationMeta, actions);
           details.append(summary, body);
           list.appendChild(details);
+        });
+      }
+
+      function handleCustomBankMapping(action, profileId) {
+        var profile = customBankProfiles.find(function (item) { return item.id === profileId; });
+        var feedback = document.getElementById("customBankProfileFeedback");
+        if (!profile || !nativeInvoke) return;
+        var command;
+        var payload = { profileId: profileId };
+        if (action === "begin") {
+          if (!screenReaderEnabled) {
+            feedback.textContent = "ابتدا دسترسی خواندن مانده را در نسخه‌ی اندروید فعال کن.";
+            return;
+          }
+          command = "begin_bank_app_mapping";
+          payload.profileName = profile.name;
+          feedback.textContent = "تا دو دقیقه فرصت داری خودت برنامه‌ی بانک را باز کنی؛ هنگام انتخاب فقط نام و شناسه‌ی فنی برنامه ثبت می‌شود.";
+        } else if (action === "confirm") {
+          command = "confirm_bank_app_mapping";
+        } else if (action === "cancel") {
+          command = "cancel_bank_app_mapping";
+        } else if (action === "disconnect") {
+          command = "remove_bank_app_mapping";
+        } else {
+          return;
+        }
+        invokeBlu(command, payload).then(function (result) {
+          if (result && result.permissionRequired) {
+            feedback.textContent = "دسترسی خواندن مانده را در تنظیمات اندروید فعال کن و دوباره تلاش کن.";
+            return;
+          }
+          if (!result || !result.ok) {
+            feedback.textContent = action === "confirm"
+              ? "اتصال تأیید نشد؛ شاید این برنامه قبلاً به پروفایل دیگری وصل شده باشد."
+              : "این کار انجام نشد؛ وضعیت دسترسی اندروید را بررسی کن.";
+            return;
+          }
+          if (action === "confirm") feedback.textContent = "برنامه به پروفایل وصل شد؛ مانده‌های برچسب‌خورده هنگام بازکردن برنامه بررسی می‌شوند.";
+          else if (action === "disconnect") feedback.textContent = "اتصال برنامه قطع شد.";
+          else if (action === "cancel") feedback.textContent = "فرایند اتصال لغو شد.";
+          syncBankAppMappings();
+        }).catch(function () {
+          feedback.textContent = "ارتباط با خواندن مانده در دسترس نیست.";
         });
       }
 
@@ -2992,6 +3126,38 @@
         return nativeInvoke("plugin:blu-notifications|" + command, payload || {});
       }
 
+      function syncBankAppMappings() {
+        if (!nativeInvoke) {
+          var hadMappings = bankAppMappings.length || pendingBankAppCandidate || bankAppMappingRequest;
+          bankAppMappings = [];
+          pendingBankAppCandidate = null;
+          bankAppMappingRequest = null;
+          if (hadMappings) renderCustomBankProfiles();
+          return Promise.resolve();
+        }
+        return invokeBlu("get_bank_app_mappings").then(function (result) {
+          var mappings = Array.isArray(result && result.mappings) ? result.mappings.filter(function (item) {
+            return item && typeof item.profileId === "string" && typeof item.packageName === "string";
+          }) : [];
+          var candidate = result && result.pendingCandidate && typeof result.pendingCandidate.profileId === "string"
+            ? result.pendingCandidate : null;
+          var request = result && result.mappingRequest && typeof result.mappingRequest.profileId === "string"
+            ? result.mappingRequest : null;
+          var changed = JSON.stringify(bankAppMappings) !== JSON.stringify(mappings)
+            || JSON.stringify(pendingBankAppCandidate) !== JSON.stringify(candidate)
+            || JSON.stringify(bankAppMappingRequest) !== JSON.stringify(request)
+            || lastRenderedMappingPermission !== screenReaderEnabled;
+          bankAppMappings = mappings;
+          pendingBankAppCandidate = candidate;
+          bankAppMappingRequest = request;
+          if (changed) {
+            lastRenderedMappingPermission = screenReaderEnabled;
+            renderCustomBankProfiles();
+            renderBankBalanceMeta();
+          }
+        }).catch(function () {});
+      }
+
       function screenBalanceAmountToman(item, selectedUnit) {
         var amount = parseNumeric(item && item.amount);
         var unit = selectedUnit || item && item.unit;
@@ -3064,7 +3230,7 @@
           var unresolved = [];
           items.forEach(function (item) {
             var sourceId = item && item.sourceId;
-            if (!Object.prototype.hasOwnProperty.call(balanceFields, sourceId)) return;
+            if (!Object.prototype.hasOwnProperty.call(balanceFields, sourceId) && !isCustomBankProfile(sourceId)) return;
             var detectedAt = Number(item.detectedAt) || 0;
             if (!detectedAt) return;
             var profileIds = sourceId === "melli" ? ["melli", "melliPersonal"] : [sourceId];
@@ -3076,6 +3242,9 @@
               invokeBlu("dismiss_balance_snapshot", { sourceId: sourceId }).catch(function () {});
               return;
             }
+            if (sourceId !== "melli" && (item.unit === "rial" || item.unit === "toman")) {
+              if (applyScreenBalanceCandidate(sourceId, null, item, false)) return;
+            }
             unresolved.push(item);
           });
           screenBalanceCandidates = unresolved;
@@ -3086,38 +3255,44 @@
         });
       }
 
-      function applyScreenBalanceCandidate(sourceId, card) {
-        var item = screenBalanceCandidates.find(function (candidate) { return candidate.sourceId === sourceId; });
-        if (!item || !card) return;
+      function applyScreenBalanceCandidate(sourceId, card, candidateOverride, refreshAfterDismiss) {
+        var item = candidateOverride || screenBalanceCandidates.find(function (candidate) { return candidate.sourceId === sourceId; });
+        if (!item || (sourceId === "melli" && !card)) return false;
         var profileId = sourceId === "melli"
           ? (card.querySelector("[data-screen-account]") || {}).value
           : sourceId;
-        if (!profileId || !Object.prototype.hasOwnProperty.call(balanceFields, profileId)) {
+        if (!profileId || (!Object.prototype.hasOwnProperty.call(balanceFields, profileId) && !isCustomBankProfile(profileId))) {
           document.getElementById("screenReaderStatus").textContent = "برای بانک ملی حساب مقصد را انتخاب کن.";
-          return;
+          return false;
         }
         var existingMeta = bankBalanceMeta[profileId];
         var detectedAt = Number(item.detectedAt) || 0;
         if (existingMeta && detectedAt <= Number(existingMeta.updatedAt)) {
           document.getElementById("screenReaderStatus").textContent = "این پیشنهاد از مانده‌ی ثبت‌شده قدیمی‌تر است.";
-          return;
+          return false;
         }
         var selectedUnit = item.unit === "rial" || item.unit === "toman"
           ? item.unit
-          : (card.querySelector("[data-screen-unit]") || {}).value;
+          : card && (card.querySelector("[data-screen-unit]") || {}).value;
         var balance = screenBalanceAmountToman(item, selectedUnit);
         if (balance == null) {
           document.getElementById("screenReaderStatus").textContent = "واحد مبلغ را انتخاب کن تا تبدیل اشتباه نشود.";
-          return;
+          return false;
         }
-        var input = document.getElementById(balanceFields[profileId]);
-        if (!input) return;
-        input.value = money(balance);
+        if (!setProfileBalanceToman(profileId, balance)) return false;
         setBankBalanceMeta(profileId, "screen", detectedAt || Date.now());
+        if (isCustomBankProfile(profileId)) {
+          updateManualAccountTotal();
+          renderCustomBankProfiles();
+        }
         update();
+        renderBankBalanceMeta();
         persist();
         document.getElementById("screenReaderStatus").textContent = "مانده‌ی " + (accountNames[profileId] || "حساب") + " به‌روز شد.";
-        invokeBlu("dismiss_balance_snapshot", { sourceId: sourceId }).then(syncScreenBalanceSnapshots).catch(function () {});
+        var dismissed = invokeBlu("dismiss_balance_snapshot", { sourceId: sourceId });
+        if (refreshAfterDismiss !== false) dismissed.then(syncScreenBalanceSnapshots).catch(function () {});
+        else dismissed.catch(function () {});
+        return true;
       }
 
       function setNotificationSourceStates(enabled, supported) {
@@ -3448,11 +3623,12 @@
           document.getElementById("bluConnectButton").textContent = enabled ? "مدیریت دسترسی اعلان‌ها" : "فعال‌کردن اعلان‌های مالی";
           document.getElementById("screenReaderConnectButton").textContent = screenReaderEnabled ? "مدیریت دسترسی خواندن مانده" : "فعال‌کردن خواندن مانده";
           document.getElementById("screenReaderStatus").textContent = screenReaderEnabled
-            ? "دسترسی اندروید فعال است؛ فقط برنامه‌های بانکی و اعتباری فهرست‌شده پایش می‌شوند."
+            ? "دسترسی اندروید فعال است؛ برنامه‌های فهرست‌شده و برنامه‌هایی که خودت وصل می‌کنی بررسی می‌شوند."
             : "خاموش است؛ با فعال‌سازی، اندروید مجوز دسترسی صفحه را جداگانه نشان می‌دهد.";
           renderExpenseAlertStatus(true, Boolean(connection.expenseAlertsEnabled), enabled);
           setNotificationSourceStates(enabled, true);
           setBankConnectionSummary(enabled ? "اعلان مالی فعال" : screenReaderEnabled ? "خواندن مانده فعال" : "اعلان‌ها خاموش‌اند");
+          syncBankAppMappings();
           return invokeBlu("get_pending").then(function (result) {
             bluPendingNotifications = Array.isArray(result && result.items) ? result.items.filter(function (item) {
               return item && typeof item.id === "string" && Number.isFinite(Number(item.postedAt));
@@ -4355,6 +4531,14 @@
         var account = manualAccounts.find(function (item) { return item.id === input.dataset.manualAccountBalance; });
         if (!account) return;
         account.balance = input.value.trim() ? Math.round(parseNumeric(input.value)) : null;
+        var linkedProfile = customBankProfiles.find(function (profile) { return customBankAccountId(profile.id) === account.id; });
+        if (linkedProfile) {
+          if (account.balance == null) {
+            delete bankBalanceMeta[linkedProfile.id];
+            renderBankBalanceMeta();
+          }
+          else setBankBalanceMeta(linkedProfile.id, "manual", Date.now());
+        }
         var summary = accountsSection.querySelector('[data-manual-account-summary="' + account.id + '"]');
         if (summary) {
           if (account.balance == null) summary.textContent = "ثبت‌نشده";
@@ -4383,6 +4567,12 @@
           if (title) title.textContent = nextName;
           refreshAccountSelectors();
           persist();
+          if (bankAppMappings.some(function (item) { return item.profileId === profile.id; })
+            || pendingBankAppCandidate && pendingBankAppCandidate.profileId === profile.id
+            || bankAppMappingRequest && bankAppMappingRequest.profileId === profile.id) {
+            invokeBlu("rename_bank_app_mapping", { profileId: profile.id, profileName: nextName })
+              .then(syncBankAppMappings).catch(function () {});
+          }
           return;
         }
         var toggle = event.target.closest("[data-manual-account-include]");
@@ -4399,6 +4589,11 @@
         if (input && input.value.trim()) input.value = money(input.value);
       });
       accountsSection.addEventListener("click", function (event) {
+        var mappingAction = event.target.closest("[data-custom-bank-mapping-action]");
+        if (mappingAction) {
+          handleCustomBankMapping(mappingAction.dataset.customBankMappingAction, mappingAction.dataset.profileId);
+          return;
+        }
         var removeProfile = event.target.closest("[data-remove-custom-bank-profile]");
         if (removeProfile) {
           if (nativeInvoke && !bankVaultReady) return;
@@ -4413,10 +4608,13 @@
             return;
           }
           if (!window.confirm("پروفایل «" + profile.name + "» و اطلاعات حساب و کارت رمزگذاری‌شده‌ی آن حذف شود؟")) return;
+          if (nativeInvoke) invokeBlu("remove_bank_app_mapping", { profileId: profileId }).catch(function () {});
           customBankProfiles = customBankProfiles.filter(function (item) { return item.id !== profileId; });
           manualAccounts = manualAccounts.filter(function (item) { return item.id !== linkedAccountId; });
           bankCards = bankCards.filter(function (item) { return item.profileId !== profileId; });
           delete bankDetails[profileId];
+          delete bankBalanceMeta[profileId];
+          invokeBlu("dismiss_balance_snapshot", { sourceId: profileId }).catch(function () {});
           syncBankProfileIds();
           syncManualAccountNames();
           renderCustomBankProfiles();

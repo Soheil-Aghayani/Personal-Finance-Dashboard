@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-rename-bank-app-mapping"
+description = "Enables the rename_bank_app_mapping command without any pre-configured scope."
+commands.allow = ["rename_bank_app_mapping"]
+
+[[permission]]
+identifier = "deny-rename-bank-app-mapping"
+description = "Denies the rename_bank_app_mapping command without any pre-configured scope."
+commands.deny = ["rename_bank_app_mapping"]

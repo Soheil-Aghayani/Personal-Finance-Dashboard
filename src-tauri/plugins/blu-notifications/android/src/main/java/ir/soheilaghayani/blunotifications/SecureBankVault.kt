@@ -26,7 +26,11 @@ internal object SecureBankVault {
     private const val MAX_PENDING_IMPORTS = 20
     private const val MAX_PENDING_IMPORT_AGE_MS = 14 * 24 * 60 * 60 * 1000L
     private val visibleDetailFields = setOf("accountHolder", "accountNumber", "iban", "cardHolder", "cardNumber", "expiry")
-    private val prohibitedCardValueKeys = setOf("cvv", "cvv2", "cvc", "cvc2", "cid", "cav2", "cardverificationcode", "securitycode")
+    private val prohibitedCardValueKeys = setOf(
+        "cvv", "cvv2", "cvc", "cvc2", "csc", "cid", "cav2",
+        "cardverificationcode", "cardverificationvalue", "cardverificationnumber",
+        "cardsecuritycode", "cardsecurityvalue", "securitycode", "securitynumber"
+    )
     private val associatedData = "ir.soheilaghayani.personalfinance.bank-vault.v1".toByteArray(StandardCharsets.UTF_8)
     @Volatile private var visibleDetailsCaptureEnabled: Boolean? = null
 
@@ -172,8 +176,7 @@ internal object SecureBankVault {
         is JSONObject -> {
             var removed = false
             value.keys().asSequence().toList().forEach { key ->
-                val normalizedKey = key.lowercase().filter(Char::isLetterOrDigit)
-                if (normalizedKey in prohibitedCardValueKeys) {
+                if (isProhibitedCardValueKey(key)) {
                     value.remove(key)
                     removed = true
                 } else if (stripSensitiveCardValues(value.opt(key))) {
@@ -190,6 +193,19 @@ internal object SecureBankVault {
             removed
         }
         else -> false
+    }
+
+    internal fun isProhibitedCardValueKey(key: String): Boolean {
+        val normalized = buildString(key.length) {
+            key.lowercase().forEach { character ->
+                when (character) {
+                    in '۰'..'۹' -> append(('0'.code + character.code - '۰'.code).toChar())
+                    in '٠'..'٩' -> append(('0'.code + character.code - '٠'.code).toChar())
+                    in 'a'..'z', in '0'..'9' -> append(character)
+                }
+            }
+        }
+        return normalized in prohibitedCardValueKeys
     }
 
     private fun key(): SecretKey {

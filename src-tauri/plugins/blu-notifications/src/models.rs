@@ -51,6 +51,53 @@ pub struct ScreenBalanceSnapshotsResponse {
     pub items: Vec<ScreenBalanceSnapshot>,
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BankAppMapping {
+    pub profile_id: String,
+    pub profile_name: String,
+    pub package_name: String,
+    pub app_name: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BankAppMappingRequestState {
+    pub profile_id: String,
+    pub profile_name: String,
+    pub expires_at: i64,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BankAppMappingsResponse {
+    #[serde(default)]
+    pub mappings: Vec<BankAppMapping>,
+    pub pending_candidate: Option<BankAppMapping>,
+    pub mapping_request: Option<BankAppMappingRequestState>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BeginBankAppMappingRequest {
+    pub profile_id: String,
+    pub profile_name: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BankAppMappingProfileRequest {
+    pub profile_id: String,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BankAppMappingOperationResponse {
+    pub ok: bool,
+    #[serde(default)]
+    pub permission_required: bool,
+}
+
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OperationResponse {

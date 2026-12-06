@@ -48,6 +48,38 @@ impl<R: Runtime> BluNotifications<R> {
         Ok(OperationResponse { ok: false })
     }
 
+    pub fn get_bank_app_mappings(&self) -> crate::Result<BankAppMappingsResponse> {
+        Ok(BankAppMappingsResponse::default())
+    }
+
+    pub fn begin_bank_app_mapping(
+        &self,
+        _profile_id: String,
+        _profile_name: String,
+    ) -> crate::Result<BankAppMappingOperationResponse> {
+        Ok(BankAppMappingOperationResponse { ok: false, permission_required: false })
+    }
+
+    pub fn confirm_bank_app_mapping(&self, _profile_id: String) -> crate::Result<OperationResponse> {
+        Ok(OperationResponse { ok: false })
+    }
+
+    pub fn cancel_bank_app_mapping(&self, _profile_id: String) -> crate::Result<OperationResponse> {
+        Ok(OperationResponse { ok: false })
+    }
+
+    pub fn remove_bank_app_mapping(&self, _profile_id: String) -> crate::Result<OperationResponse> {
+        Ok(OperationResponse { ok: false })
+    }
+
+    pub fn rename_bank_app_mapping(
+        &self,
+        _profile_id: String,
+        _profile_name: String,
+    ) -> crate::Result<OperationResponse> {
+        Ok(OperationResponse { ok: false })
+    }
+
     pub fn get_secure_bank_vault(&self) -> crate::Result<SecureBankVaultResponse> {
         let path = secure_bank_vault_path(&self.0)?;
         match fs::metadata(&path) {
@@ -157,12 +189,19 @@ fn strip_sensitive_card_values(value: &mut serde_json::Value) -> bool {
 fn is_sensitive_card_value_key(key: &str) -> bool {
     let normalized = key
         .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .collect::<String>()
-        .to_ascii_lowercase();
+        .filter_map(|character| match character {
+            '۰'..='۹' => char::from_u32('0' as u32 + character as u32 - '۰' as u32),
+            '٠'..='٩' => char::from_u32('0' as u32 + character as u32 - '٠' as u32),
+            'a'..='z' | '0'..='9' => Some(character),
+            'A'..='Z' => Some(character.to_ascii_lowercase()),
+            _ => None,
+        })
+        .collect::<String>();
     matches!(
         normalized.as_str(),
-        "cvv" | "cvv2" | "cvc" | "cvc2" | "cid" | "cav2" | "cardverificationcode" | "securitycode"
+        "cvv" | "cvv2" | "cvc" | "cvc2" | "csc" | "cid" | "cav2"
+            | "cardverificationcode" | "cardverificationvalue" | "cardverificationnumber"
+            | "cardsecuritycode" | "cardsecurityvalue" | "securitycode" | "securitynumber"
     )
 }
 
@@ -184,7 +223,7 @@ mod tests {
     #[test]
     fn removes_sensitive_card_values_and_preserves_bank_details() {
         let (sanitized, removed) = sanitize_vault_json(
-            r#"{"accounts":{"parsian":{"iban":"IR820540102680020817909002","accountNumber":"123456"}},"cards":[{"cardNumber":"4111111111111111","expiry":"09/28","cvv2":"123"}],"pendingImports":[{"fields":{"cvc_2":"456","cardVerificationCode":"789"}}]}"#,
+            r#"{"accounts":{"parsian":{"iban":"IR820540102680020817909002","accountNumber":"123456"}},"cards":[{"cardNumber":"4111111111111111","expiry":"09/28","cvv2":"123","cvv۲":"321","cardVerificationValue":"987"}],"pendingImports":[{"fields":{"cvc_2":"456","cardVerificationCode":"789"}}]}"#,
         )
         .expect("vault JSON should be valid");
         let parsed: Value = serde_json::from_str(&sanitized).expect("sanitized vault should be valid");
@@ -194,6 +233,8 @@ mod tests {
         assert_eq!(parsed["cards"][0]["cardNumber"], "4111111111111111");
         assert_eq!(parsed["cards"][0]["expiry"], "09/28");
         assert!(parsed["cards"][0].get("cvv2").is_none());
+        assert!(parsed["cards"][0].get("cvv۲").is_none());
+        assert!(parsed["cards"][0].get("cardVerificationValue").is_none());
         assert!(parsed["pendingImports"][0]["fields"].get("cvc_2").is_none());
         assert!(parsed["pendingImports"][0]["fields"].get("cardVerificationCode").is_none());
     }

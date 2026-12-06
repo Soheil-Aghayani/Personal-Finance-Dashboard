@@ -28,6 +28,84 @@ Allows the app to read bank transaction notifications and manage expense reminde
 <tr>
 <td>
 
+`blu-notifications:allow-begin-bank-app-mapping`
+
+</td>
+<td>
+
+Enables the begin_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:deny-begin-bank-app-mapping`
+
+</td>
+<td>
+
+Denies the begin_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:allow-cancel-bank-app-mapping`
+
+</td>
+<td>
+
+Enables the cancel_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:deny-cancel-bank-app-mapping`
+
+</td>
+<td>
+
+Denies the cancel_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:allow-confirm-bank-app-mapping`
+
+</td>
+<td>
+
+Enables the confirm_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:deny-confirm-bank-app-mapping`
+
+</td>
+<td>
+
+Denies the confirm_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `blu-notifications:allow-dismiss`
 
 </td>
@@ -99,6 +177,32 @@ Enables the get_balance_snapshots command without any pre-configured scope.
 <td>
 
 Denies the get_balance_snapshots command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:allow-get-bank-app-mappings`
+
+</td>
+<td>
+
+Enables the get_bank_app_mappings command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:deny-get-bank-app-mappings`
+
+</td>
+<td>
+
+Denies the get_bank_app_mappings command without any pre-configured scope.
 
 </td>
 </tr>
@@ -281,6 +385,58 @@ Enables the read_clipboard_text command without any pre-configured scope.
 <td>
 
 Denies the read_clipboard_text command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:allow-remove-bank-app-mapping`
+
+</td>
+<td>
+
+Enables the remove_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:deny-remove-bank-app-mapping`
+
+</td>
+<td>
+
+Denies the remove_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:allow-rename-bank-app-mapping`
+
+</td>
+<td>
+
+Enables the rename_bank_app_mapping command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:deny-rename-bank-app-mapping`
+
+</td>
+<td>
+
+Denies the rename_bank_app_mapping command without any pre-configured scope.
 
 </td>
 </tr>

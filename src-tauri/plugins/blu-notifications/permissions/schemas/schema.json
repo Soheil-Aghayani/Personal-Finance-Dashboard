@@ -295,6 +295,42 @@
       "type": "string",
       "oneOf": [
         {
+          "description": "Enables the begin_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-begin-bank-app-mapping",
+          "markdownDescription": "Enables the begin_bank_app_mapping command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the begin_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-begin-bank-app-mapping",
+          "markdownDescription": "Denies the begin_bank_app_mapping command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the cancel_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-cancel-bank-app-mapping",
+          "markdownDescription": "Enables the cancel_bank_app_mapping command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the cancel_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-cancel-bank-app-mapping",
+          "markdownDescription": "Denies the cancel_bank_app_mapping command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the confirm_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-confirm-bank-app-mapping",
+          "markdownDescription": "Enables the confirm_bank_app_mapping command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the confirm_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-confirm-bank-app-mapping",
+          "markdownDescription": "Denies the confirm_bank_app_mapping command without any pre-configured scope."
+        },
+        {
           "description": "Enables the dismiss command without any pre-configured scope.",
           "type": "string",
           "const": "allow-dismiss",
@@ -329,6 +365,18 @@
           "type": "string",
           "const": "deny-get-balance-snapshots",
           "markdownDescription": "Denies the get_balance_snapshots command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_bank_app_mappings command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-bank-app-mappings",
+          "markdownDescription": "Enables the get_bank_app_mappings command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_bank_app_mappings command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-bank-app-mappings",
+          "markdownDescription": "Denies the get_bank_app_mappings command without any pre-configured scope."
         },
         {
           "description": "Enables the get_pending command without any pre-configured scope.",
@@ -413,6 +461,30 @@
           "type": "string",
           "const": "deny-read-clipboard-text",
           "markdownDescription": "Denies the read_clipboard_text command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the remove_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-remove-bank-app-mapping",
+          "markdownDescription": "Enables the remove_bank_app_mapping command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the remove_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-remove-bank-app-mapping",
+          "markdownDescription": "Denies the remove_bank_app_mapping command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the rename_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-rename-bank-app-mapping",
+          "markdownDescription": "Enables the rename_bank_app_mapping command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the rename_bank_app_mapping command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-rename-bank-app-mapping",
+          "markdownDescription": "Denies the rename_bank_app_mapping command without any pre-configured scope."
         },
         {
           "description": "Enables the save_secure_bank_vault command without any pre-configured scope.",

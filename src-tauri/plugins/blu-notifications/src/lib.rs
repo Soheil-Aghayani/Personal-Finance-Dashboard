@@ -44,6 +44,12 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             commands::open_screen_reader_settings,
             commands::get_balance_snapshots,
             commands::dismiss_balance_snapshot,
+            commands::get_bank_app_mappings,
+            commands::begin_bank_app_mapping,
+            commands::confirm_bank_app_mapping,
+            commands::cancel_bank_app_mapping,
+            commands::remove_bank_app_mapping,
+            commands::rename_bank_app_mapping,
             commands::get_secure_bank_vault,
             commands::save_secure_bank_vault,
             commands::read_clipboard_text

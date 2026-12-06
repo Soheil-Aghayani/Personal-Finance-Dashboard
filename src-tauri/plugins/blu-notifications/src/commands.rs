@@ -51,6 +51,57 @@ pub(crate) async fn dismiss_balance_snapshot<R: Runtime>(
 }
 
 #[command]
+pub(crate) async fn get_bank_app_mappings<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<BankAppMappingsResponse> {
+    app.blu_notifications().get_bank_app_mappings()
+}
+
+#[command]
+pub(crate) async fn begin_bank_app_mapping<R: Runtime>(
+    app: AppHandle<R>,
+    profile_id: String,
+    profile_name: String,
+) -> Result<BankAppMappingOperationResponse> {
+    app.blu_notifications()
+        .begin_bank_app_mapping(profile_id, profile_name)
+}
+
+#[command]
+pub(crate) async fn confirm_bank_app_mapping<R: Runtime>(
+    app: AppHandle<R>,
+    profile_id: String,
+) -> Result<OperationResponse> {
+    app.blu_notifications().confirm_bank_app_mapping(profile_id)
+}
+
+#[command]
+pub(crate) async fn cancel_bank_app_mapping<R: Runtime>(
+    app: AppHandle<R>,
+    profile_id: String,
+) -> Result<OperationResponse> {
+    app.blu_notifications().cancel_bank_app_mapping(profile_id)
+}
+
+#[command]
+pub(crate) async fn remove_bank_app_mapping<R: Runtime>(
+    app: AppHandle<R>,
+    profile_id: String,
+) -> Result<OperationResponse> {
+    app.blu_notifications().remove_bank_app_mapping(profile_id)
+}
+
+#[command]
+pub(crate) async fn rename_bank_app_mapping<R: Runtime>(
+    app: AppHandle<R>,
+    profile_id: String,
+    profile_name: String,
+) -> Result<OperationResponse> {
+    app.blu_notifications()
+        .rename_bank_app_mapping(profile_id, profile_name)
+}
+
+#[command]
 pub(crate) async fn get_secure_bank_vault<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<SecureBankVaultResponse> {

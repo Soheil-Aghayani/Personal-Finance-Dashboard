@@ -70,6 +70,71 @@ impl<R: Runtime> BluNotifications<R> {
             .map_err(Into::into)
     }
 
+    pub fn get_bank_app_mappings(&self) -> crate::Result<BankAppMappingsResponse> {
+        self.0
+            .run_mobile_plugin("getBankAppMappings", ())
+            .map_err(Into::into)
+    }
+
+    pub fn begin_bank_app_mapping(
+        &self,
+        profile_id: String,
+        profile_name: String,
+    ) -> crate::Result<BankAppMappingOperationResponse> {
+        self.0
+            .run_mobile_plugin(
+                "beginBankAppMapping",
+                BeginBankAppMappingRequest {
+                    profile_id,
+                    profile_name,
+                },
+            )
+            .map_err(Into::into)
+    }
+
+    pub fn confirm_bank_app_mapping(&self, profile_id: String) -> crate::Result<OperationResponse> {
+        self.0
+            .run_mobile_plugin(
+                "confirmBankAppMapping",
+                BankAppMappingProfileRequest { profile_id },
+            )
+            .map_err(Into::into)
+    }
+
+    pub fn cancel_bank_app_mapping(&self, profile_id: String) -> crate::Result<OperationResponse> {
+        self.0
+            .run_mobile_plugin(
+                "cancelBankAppMapping",
+                BankAppMappingProfileRequest { profile_id },
+            )
+            .map_err(Into::into)
+    }
+
+    pub fn remove_bank_app_mapping(&self, profile_id: String) -> crate::Result<OperationResponse> {
+        self.0
+            .run_mobile_plugin(
+                "removeBankAppMapping",
+                BankAppMappingProfileRequest { profile_id },
+            )
+            .map_err(Into::into)
+    }
+
+    pub fn rename_bank_app_mapping(
+        &self,
+        profile_id: String,
+        profile_name: String,
+    ) -> crate::Result<OperationResponse> {
+        self.0
+            .run_mobile_plugin(
+                "renameBankAppMapping",
+                BeginBankAppMappingRequest {
+                    profile_id,
+                    profile_name,
+                },
+            )
+            .map_err(Into::into)
+    }
+
     pub fn get_secure_bank_vault(&self) -> crate::Result<SecureBankVaultResponse> {
         self.0
             .run_mobile_plugin("getSecureBankVault", ())

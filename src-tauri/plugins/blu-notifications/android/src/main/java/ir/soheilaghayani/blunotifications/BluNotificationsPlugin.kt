@@ -33,6 +33,17 @@ class SaveSecureBankVaultArgs {
     var value: String? = null
 }
 
+@InvokeArg
+class BankAppMappingArgs {
+    var profileId: String? = null
+    var profileName: String? = null
+}
+
+@InvokeArg
+class BankAppMappingProfileArgs {
+    var profileId: String? = null
+}
+
 @TauriPlugin
 class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
@@ -132,6 +143,60 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
         }
         ScreenBalanceStore.dismiss(activity, sourceId)
         invoke.resolve(JSObject().put("ok", true))
+    }
+
+    @Command
+    fun getBankAppMappings(invoke: Invoke) {
+        runCatching { BankAppMappingStore.state(activity) }
+            .onSuccess { invoke.resolve(JSObject().apply {
+                put("mappings", it.optJSONArray("mappings") ?: org.json.JSONArray())
+                put("pendingCandidate", it.opt("pendingCandidate") ?: org.json.JSONObject.NULL)
+                put("mappingRequest", it.opt("mappingRequest") ?: org.json.JSONObject.NULL)
+            }) }
+            .onFailure { invoke.reject(it.message ?: "Could not read the bank app mappings") }
+    }
+
+    @Command
+    fun beginBankAppMapping(invoke: Invoke) {
+        val args = invoke.parseArgs(BankAppMappingArgs::class.java)
+        if (!isScreenReaderEnabled()) {
+            invoke.resolve(JSObject().put("ok", false).put("permissionRequired", true))
+            return
+        }
+        val ok = runCatching {
+            BankAppMappingStore.begin(activity, args.profileId.orEmpty(), args.profileName.orEmpty())
+        }.getOrDefault(false)
+        invoke.resolve(JSObject().put("ok", ok).put("permissionRequired", false))
+    }
+
+    @Command
+    fun confirmBankAppMapping(invoke: Invoke) {
+        val args = invoke.parseArgs(BankAppMappingProfileArgs::class.java)
+        val ok = runCatching { BankAppMappingStore.confirm(activity, args.profileId.orEmpty()) }.getOrDefault(false)
+        invoke.resolve(JSObject().put("ok", ok))
+    }
+
+    @Command
+    fun cancelBankAppMapping(invoke: Invoke) {
+        val args = invoke.parseArgs(BankAppMappingProfileArgs::class.java)
+        val ok = runCatching { BankAppMappingStore.cancel(activity, args.profileId.orEmpty()) }.getOrDefault(false)
+        invoke.resolve(JSObject().put("ok", ok))
+    }
+
+    @Command
+    fun removeBankAppMapping(invoke: Invoke) {
+        val args = invoke.parseArgs(BankAppMappingProfileArgs::class.java)
+        val ok = runCatching { BankAppMappingStore.remove(activity, args.profileId.orEmpty()) }.getOrDefault(false)
+        invoke.resolve(JSObject().put("ok", ok))
+    }
+
+    @Command
+    fun renameBankAppMapping(invoke: Invoke) {
+        val args = invoke.parseArgs(BankAppMappingArgs::class.java)
+        val ok = runCatching {
+            BankAppMappingStore.rename(activity, args.profileId.orEmpty(), args.profileName.orEmpty())
+        }.getOrDefault(false)
+        invoke.resolve(JSObject().put("ok", ok))
     }
 
     @Command
