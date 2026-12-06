@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#071321">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -81,6 +81,25 @@
     .button.primary:hover { background: #214b78; }
     .button.subtle { background: transparent; }
     .date-pill { color: var(--muted); font-size: 13px; }
+    .phone-dock { display: none; }
+    .dock-indicator {
+      position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: 0;
+      border: 1px solid rgba(112, 169, 255, .28); border-radius: 15px;
+      background: rgba(42, 91, 145, .28); opacity: 0; pointer-events: none;
+      transition: left .38s cubic-bezier(.2,.8,.2,1), width .3s cubic-bezier(.2,.8,.2,1), opacity .14s ease;
+    }
+    .dock-indicator:not([hidden]) { opacity: 1; }
+    .dock-link {
+      position: relative; z-index: 1; min-width: 0; min-height: 56px; padding: 5px 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      border-radius: 14px; color: var(--muted); text-decoration: none; line-height: 1.25;
+      -webkit-tap-highlight-color: transparent; transition: color .18s ease, transform .18s ease;
+    }
+    .dock-link:active { transform: scale(.96); }
+    .dock-link:focus-visible { outline-offset: -2px; }
+    .dock-link[aria-current="page"] { color: var(--text); }
+    .dock-link svg { width: 23px; height: 23px; flex: 0 0 auto; }
+    .dock-link span { max-width: 100%; overflow: hidden; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 
     .hero {
       position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(270px, .75fr);
@@ -582,7 +601,7 @@
       .transaction-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 560px) {
-      .shell { width: min(100% - 24px, 520px); padding: max(10px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom)); }
+      .shell { width: min(100% - 24px, 520px); padding: max(10px, env(safe-area-inset-top)) 0 calc(118px + max(32px, env(safe-area-inset-bottom))); }
       .topbar { align-items: center; flex-direction: row; gap: 8px; margin-bottom: 12px; }
       .brand { min-width: 0; gap: 8px; }
       .brand-mark { width: 36px; height: 36px; border-radius: 12px; }
@@ -682,6 +701,15 @@
       .control-actions .button { flex: 1; }
       .app-menu { padding: max(42px, calc(env(safe-area-inset-top) + 18px)) 14px max(30px, env(safe-area-inset-bottom)); }
       .menu-link { min-height: 46px; font-size: 13px; }
+      .phone-dock {
+        position: fixed; z-index: 20; left: 50%; bottom: calc(max(32px, env(safe-area-inset-bottom)) + 8px);
+        width: min(430px, calc(100% - 24px)); min-height: 70px; padding: 6px;
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+        border: 1px solid rgba(190, 211, 235, .2); border-radius: 21px;
+        background: rgba(8, 20, 34, .94); box-shadow: 0 12px 36px rgba(0, 0, 0, .34);
+        backdrop-filter: blur(18px); transform: translateX(-50%);
+      }
+      body.keyboard-mode .phone-dock { opacity: 0; pointer-events: none; transform: translate(-50%, 14px); }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
@@ -723,6 +751,26 @@
         <a class="menu-link" href="#settings" data-page-link="settings">تنظیمات</a>
       </nav>
     </dialog>
+
+    <nav class="phone-dock" id="phoneDock" aria-label="ناوبری اصلی">
+      <span class="dock-indicator" id="dockIndicator" aria-hidden="true" hidden></span>
+      <a class="dock-link" href="#home" data-page-link="home" data-dock-page="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M7.88403 3.86687L5.88403 5.10813C3.98695 6.28551 3.0384 6.87421 2.5192 7.82274C2 8.77128 2 9.91549 2 12.2039V13.725C2 17.6258 2 19.5763 3.17157 20.7881C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.7881C22 19.5763 22 17.6258 22 13.725V12.2039C22 9.91549 22 8.77128 21.4808 7.82274C20.9616 6.87421 20.0131 6.28551 18.116 5.10812L16.116 3.86687C14.1106 2.62229 13.1079 2 12 2C10.8921 2 9.88939 2.62229 7.88403 3.86687Z"/><path d="M12 15L12 18"/></g></svg>
+        <span>خانه</span>
+      </a>
+      <a class="dock-link" href="#budget" data-page-link="budget" data-dock-page="budget">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M20 15.5524C18.8263 19.2893 15.3351 22 11.2108 22C6.12383 22 2 17.8762 2 12.7892C2 8.66488 4.71065 5.1737 8.44759 4"/><path d="M14.0527 2.0869C17.8556 3.14845 20.8515 6.14438 21.9131 9.94727C22.3719 11.5909 20.9458 13 19.2394 13H12.5449C11.6917 13 11 12.3083 11 11.4551V4.76062C11 3.05419 12.4091 1.6281 14.0527 2.0869Z"/></g></svg>
+        <span>بودجه</span>
+      </a>
+      <a class="dock-link" href="#accounts" data-page-link="accounts" data-dock-page="accounts">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 3 3 9h18L12 3Z"/><path d="M5 11v7M9.5 11v7M14.5 11v7M19 11v7M3 20h18"/></g></svg>
+        <span>حساب‌ها</span>
+      </a>
+      <a class="dock-link" href="#transactions" data-page-link="transactions" data-dock-page="transactions">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 8V12L14.5 14.5"/><path d="M4.33776 6.87058L5.60414 5.6042C9.10115 2.10719 14.7996 2.13582 18.3319 5.66816C21.8642 9.2005 21.8929 14.8989 18.3959 18.3959C14.8988 21.8929 9.20044 21.8643 5.6681 18.332C3.57589 16.2397 2.71285 13.3876 3.08355 10.6831M4.32497 4.32503L4.33776 6.87058L6.88331 6.88337"/></g></svg>
+        <span>تراکنش‌ها</span>
+      </a>
+    </nav>
 
     <section class="hero app-page" id="home" data-app-page="home" aria-labelledby="page-title">
       <div>
@@ -5377,6 +5425,32 @@
         transactions: "تراکنش‌ها",
         settings: "تنظیمات"
       };
+      var activePage = null;
+      var phoneDock = document.getElementById("phoneDock");
+      var dockIndicator = document.getElementById("dockIndicator");
+      function syncPhoneDock(page) {
+        if (!phoneDock || !dockIndicator) return;
+        var links = Array.from(phoneDock.querySelectorAll("[data-dock-page]"));
+        var activeLink = links.find(function (link) { return link.dataset.dockPage === page; });
+        if (!activeLink) {
+          dockIndicator.hidden = true;
+          return;
+        }
+        var dockRect = phoneDock.getBoundingClientRect();
+        var linkRect = activeLink.getBoundingClientRect();
+        dockIndicator.style.left = (linkRect.left - dockRect.left) + "px";
+        dockIndicator.style.width = linkRect.width + "px";
+        dockIndicator.hidden = false;
+      }
+      function animatePageEntry(page) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var leadSection = Array.from(document.querySelectorAll('[data-app-page="' + page + '"]')).find(function (section) { return !section.hidden; });
+        if (!leadSection || typeof leadSection.animate !== "function") return;
+        leadSection.animate(
+          [{ opacity: 0, transform: "translateY(9px) scale(.995)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
+          { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" }
+        );
+      }
       function pageFromHash() {
         var page = window.location.hash.replace(/^#/, "");
         if (page === "income") return "settings";
@@ -5384,6 +5458,8 @@
       }
       function showPage(page, addHistory) {
         if (!Object.prototype.hasOwnProperty.call(pageCaptions, page)) page = "home";
+        var shouldAnimatePage = activePage !== null && activePage !== page;
+        activePage = page;
         document.querySelectorAll("[data-app-page]").forEach(function (section) {
           section.hidden = section.dataset.appPage !== page;
         });
@@ -5391,6 +5467,8 @@
           if (link.dataset.pageLink === page) link.setAttribute("aria-current", "page");
           else link.removeAttribute("aria-current");
         });
+        syncPhoneDock(page);
+        if (shouldAnimatePage) animatePageEntry(page);
         document.getElementById("currentPageCaption").textContent = pageCaptions[page];
         if (addHistory && window.location.hash !== "#" + page) {
           window.history.pushState({ page: page }, "", "#" + page);
@@ -5444,6 +5522,15 @@
       });
       window.addEventListener("popstate", function () { showPage(pageFromHash(), false); });
       window.addEventListener("hashchange", function () { showPage(pageFromHash(), false); });
+      window.addEventListener("resize", function () { window.requestAnimationFrame(function () { syncPhoneDock(activePage || pageFromHash()); }); });
+      document.addEventListener("focusin", function (event) {
+        document.body.classList.toggle("keyboard-mode", Boolean(event.target.closest("input, textarea, select")));
+      });
+      document.addEventListener("focusout", function () {
+        window.requestAnimationFrame(function () {
+          document.body.classList.toggle("keyboard-mode", Boolean(document.activeElement.closest && document.activeElement.closest("input, textarea, select")));
+        });
+      });
 
       function renderClock() {
         var now = new Date();
