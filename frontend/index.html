@@ -204,6 +204,11 @@
       font-variant-numeric: tabular-nums;
     }
     .field-card input:not([type="checkbox"]):focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(112, 169, 255, .16); }
+    .field-card select {
+      width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid rgba(190, 211, 235, .25);
+      border-radius: 11px; outline: none; background: #091829; color: var(--text); font: inherit; font-size: 13px;
+    }
+    .field-card select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240, 198, 111, .13); }
     .field-hint { display: block; margin-top: 7px; color: var(--muted); font-size: 10px; line-height: 1.6; }
     .field-card.gold-field { border-color: rgba(240, 198, 111, .28); }
     .gold-field input:not([type="checkbox"]):focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240, 198, 111, .13); }
@@ -922,8 +927,21 @@
           <span class="field-hint">منبع رایگان: <a href="https://arznab.com/gold/ir-gold-18k" target="_blank" rel="noopener noreferrer">ارزناب</a> · بررسی خودکار هر دقیقه</span>
         </div>
         <div class="field-card gold-field">
-          <label for="goldMilligrams">هدف خرید طلا در ماه، میلی‌گرم</label>
-          <input id="goldMilligrams" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="۰">
+          <label for="goldTargetMode">مبنای خرید ماهانه‌ی طلا</label>
+          <select id="goldTargetMode">
+            <option value="budget">بودجه‌ی ثابت</option>
+            <option value="weight">وزن ثابت</option>
+          </select>
+          <span class="field-hint">با بودجه‌ی ثابت، مقدار میلی‌گرم بر پایه‌ی نرخ زنده محاسبه می‌شود.</span>
+        </div>
+        <div class="field-card gold-field" id="goldMonthlyTomanField">
+          <label for="goldMonthlyToman">بودجه‌ی خرید طلا در ماه</label>
+          <input id="goldMonthlyToman" class="money-input" type="text" inputmode="numeric" autocomplete="off" value="۰">
+          <span class="field-hint">این مبلغ هر ماه کنار گذاشته می‌شود؛ وزن خرید با نرخ روز تغییر می‌کند.</span>
+        </div>
+        <div class="field-card gold-field" id="goldMilligramsField" hidden>
+          <label for="goldMilligrams">وزن هدف در ماه، میلی‌گرم</label>
+          <input id="goldMilligrams" type="text" inputmode="numeric" autocomplete="off" value="۰">
           <span class="field-hint">۱ گرم برابر با ۱٬۰۰۰ میلی‌گرم است؛ هزینه با نرخ مرجع محاسبه می‌شود.</span>
         </div>
         <div class="field-card">
@@ -1417,6 +1435,8 @@
         germanDays: null,
         immigrationSavingMonthly: 0,
         goldPrice: 0,
+        goldTargetMode: "budget",
+        goldMonthlyToman: 0,
         goldMilligrams: 0,
         parsianBalance: null,
         eghtesadBalance: null,
@@ -1433,7 +1453,7 @@
         associationReceived: false
       };
       var fieldIds = Object.keys(defaults);
-      var moneyFieldIds = ["incomeFirst", "incomeTenth", "mother", "motherDentalTotal", "motherDentalPaid", "basketball", "germanFee", "immigrationSavingMonthly", "goldPrice", "parsianBalance", "eghtesadBalance", "bluBalance", "melliBalance", "melliPersonalBalance", "resalatBalance", "torobPayCredit", "digikalaCredit", "snappayCredit", "irregularIncome", "cardOnlyIncome", "benefitIncome"];
+      var moneyFieldIds = ["incomeFirst", "incomeTenth", "mother", "motherDentalTotal", "motherDentalPaid", "basketball", "germanFee", "immigrationSavingMonthly", "goldPrice", "goldMonthlyToman", "parsianBalance", "eghtesadBalance", "bluBalance", "melliBalance", "melliPersonalBalance", "resalatBalance", "torobPayCredit", "digikalaCredit", "snappayCredit", "irregularIncome", "cardOnlyIncome", "benefitIncome"];
       var optionalMoneyFieldIds = ["motherDentalTotal", "motherDentalPaid", "parsianBalance", "eghtesadBalance", "bluBalance", "melliBalance", "melliPersonalBalance", "resalatBalance", "torobPayCredit", "digikalaCredit", "snappayCredit"];
       var numberFieldIds = ["germanDays", "goldMilligrams"];
       var optionalNumberFieldIds = ["germanDays"];
@@ -1484,6 +1504,11 @@
         if (Object.prototype.hasOwnProperty.call(compatibleState, "goldMonthlyBudget") && parseNumeric(compatibleState.goldMilligrams) <= 0) {
           compatibleState.goldMilligrams = defaults.goldMilligrams;
         }
+        if (!Object.prototype.hasOwnProperty.call(compatibleState, "goldTargetMode")) {
+          compatibleState.goldTargetMode = Object.prototype.hasOwnProperty.call(compatibleState, "goldMonthlyToman")
+            ? "budget"
+            : parseNumeric(compatibleState.goldMilligrams) > 0 ? "weight" : "budget";
+        }
         if (typeof manualPrice === "boolean") goldPriceManual = manualPrice;
         else if (typeof compatibleState.goldPriceManual === "boolean") goldPriceManual = compatibleState.goldPriceManual;
         fieldIds.forEach(function (id) {
@@ -1516,6 +1541,7 @@
         fieldIds.forEach(function (id) {
           var field = document.getElementById(id);
           state[id] = id === "associationReceived" ? field.checked
+            : id === "goldTargetMode" ? field.value
             : optionalMoneyFieldIds.indexOf(id) !== -1 && field.value.trim() === "" ? null
             : optionalNumberFieldIds.indexOf(id) !== -1 && field.value.trim() === "" ? null
             : val(id);
@@ -3986,7 +4012,9 @@
         var daysPerGermanCycle = val("germanDays");
         var germanPlan = daysPerGermanCycle > 0 ? val("germanFee") * 30 / daysPerGermanCycle : 0;
         var goldPrice = val("goldPrice");
-        var goldPlan = goldPrice > 0 ? goldPrice * val("goldMilligrams") / 1000 : 0;
+        var goldPlan = document.getElementById("goldTargetMode").value === "budget"
+          ? val("goldMonthlyToman")
+          : goldPrice > 0 ? goldPrice * val("goldMilligrams") / 1000 : 0;
         var categoryPlans = [
           { name: "درمان مادر", amount: val("mother"), categories: ["خانواده", "درمان مادر", "درمان دندان مادر"] },
           { name: "بسکتبال", amount: val("basketball"), categories: ["بسکتبال", "ورزش و سلامت"] },
@@ -4274,7 +4302,13 @@
         var reserves = [];
         if (mom > 0) reserves.push({ label: "درمان دندان مادر", amount: mom, detail: "ماهانه · تاریخ پرداخت مشخص نیست" });
         if (sport > 0) reserves.push({ label: "بسکتبال", amount: sport, detail: "ماهانه · تاریخ پرداخت مشخص نیست" });
-        if (goldMilligrams > 0) reserves.push({ label: "خرید طلا", amount: gold, detail: goldPrice > 0 ? format.format(goldMilligrams) + " میلی‌گرم · هزینه با نرخ فعلی" : format.format(goldMilligrams) + " میلی‌گرم · هزینه پس از ثبت نرخ محاسبه می‌شود" });
+        if (gold > 0 || goldMilligrams > 0) reserves.push({
+          label: "خرید طلا",
+          amount: gold,
+          detail: goldPrice > 0
+            ? format.format(goldMilligrams) + " میلی‌گرم · هزینه با نرخ فعلی"
+            : goldMilligrams > 0 ? format.format(goldMilligrams) + " میلی‌گرم · هزینه پس از ثبت نرخ محاسبه می‌شود" : "بودجه ثابت · مقدار پس از دریافت نرخ محاسبه می‌شود"
+        });
         if (immigration > 0) reserves.push({ label: "پس‌انداز مهاجرت", amount: immigration, detail: "ماهانه · هدف مهاجرت" });
         if (germanFee > 0) reserves.push({
           label: germanDays > 0 ? "کلاس آلمانی" : "ثبت‌نام آلمانی",
@@ -4363,6 +4397,7 @@
       }
       function update() {
         updateAccountSnapshots();
+        syncGoldTargetFields();
         var fixedIncome = val("incomeFirst") + val("incomeTenth");
         var irregularIncome = val("irregularIncome");
         var includeIrregularIncome = document.getElementById("associationReceived").checked;
@@ -4374,8 +4409,16 @@
         var germanPerRegistration = val("germanFee");
         var german = days > 0 ? germanPerRegistration * 30 / days : 0;
         var goldPrice = val("goldPrice");
+        var goldTargetMode = document.getElementById("goldTargetMode").value;
         var goldMilligrams = val("goldMilligrams");
-        var gold = goldPrice > 0 ? goldPrice * goldMilligrams / 1000 : 0;
+        var goldMonthlyToman = val("goldMonthlyToman");
+        var gold = 0;
+        if (goldTargetMode === "budget") {
+          gold = goldMonthlyToman;
+          goldMilligrams = goldPrice > 0 ? Math.round(goldMonthlyToman * 1000 / goldPrice) : 0;
+        } else {
+          gold = goldPrice > 0 ? goldPrice * goldMilligrams / 1000 : 0;
+        }
         var immigration = val("immigrationSavingMonthly");
         var planned = mom + sport + german + gold + immigration;
         var free = income - planned;
@@ -4396,7 +4439,7 @@
         }
         var remaining = document.getElementById("remainingValue");
         var status = document.getElementById("balanceStatus");
-        document.getElementById("remainingNote").textContent = "پس از رزروهای ماهانه؛ پیش از قسط‌ها و خرج روزمره" + (germanPerRegistration > 0 && days <= 0 ? " · ثبت‌نام آلمانی جداگانه محاسبه می‌شود" : "") + (goldMilligrams > 0 && goldPrice <= 0 ? " · هزینه‌ی طلا تا ثبت نرخ حساب نشده" : "");
+        document.getElementById("remainingNote").textContent = "پس از رزروهای ماهانه؛ پیش از قسط‌ها و خرج روزمره" + (germanPerRegistration > 0 && days <= 0 ? " · ثبت‌نام آلمانی جداگانه محاسبه می‌شود" : "") + (goldTargetMode === "weight" && goldMilligrams > 0 && goldPrice <= 0 ? " · هزینه‌ی طلا تا ثبت نرخ حساب نشده" : "") + (goldTargetMode === "budget" && goldMonthlyToman > 0 && goldPrice <= 0 ? " · وزن طلا پس از دریافت نرخ محاسبه می‌شود" : "");
         remaining.innerHTML = moneyHtml(free);
         remaining.classList.toggle("negative", free < 0);
         status.classList.toggle("negative", free < 0);
@@ -4404,7 +4447,9 @@
 
         document.getElementById("incomeStat").innerHTML = moneyHtml(income);
         document.getElementById("plannedStat").innerHTML = moneyHtml(planned);
-        document.getElementById("goldQuantityLabel").textContent = format.format(goldMilligrams) + " میلی‌گرم در ماه";
+        document.getElementById("goldQuantityLabel").textContent = goldTargetMode === "budget" && goldPrice <= 0 && goldMonthlyToman > 0
+          ? "پس از دریافت نرخ زنده"
+          : format.format(goldMilligrams) + " میلی‌گرم در ماه";
         document.getElementById("incomeTiming").innerHTML = moneyHtml(val("incomeFirst")) + " واریزی اول + " + moneyHtml(val("incomeTenth")) + " واریزی دوم";
         document.getElementById("incomeSchedule").innerHTML = moneyHtml(val("incomeFirst")) + " واریزی اول و " + moneyHtml(val("incomeTenth")) + " واریزی دوم.";
         document.getElementById("associationAmount").innerHTML = moneyHtml(irregularIncome);
@@ -4436,17 +4481,20 @@
         var totalSeries = series.reduce(function (sum, item) { return sum + item.value; }, 0);
         var denominator = Math.max(income, totalSeries, 1);
         var angle = 0;
-        var stops = series.map(function (item) {
+        var stops = income > 0 ? series.map(function (item) {
           var next = angle + item.value / denominator * 360;
           var stop = item.color + " " + angle + "deg " + next + "deg";
           angle = next;
           return stop;
-        });
-        if (totalSeries < denominator) stops.push("#29425c " + angle + "deg 360deg");
+        }) : [];
+        if (income <= 0) stops.push("#29425c 0deg 360deg");
+        else if (totalSeries < denominator) stops.push("#29425c " + angle + "deg 360deg");
         document.getElementById("donutChart").style.background = "conic-gradient(" + stops.join(",") + ")";
-        var plannedPercent = Math.round(totalSeries / Math.max(income, 1) * 100);
-        document.getElementById("donutPercent").textContent = format.format(plannedPercent) + "٪";
-        document.getElementById("donutChart").setAttribute("aria-label", "مخارج برنامه‌ریزی‌شده " + money(totalSeries) + " تومان، معادل " + format.format(plannedPercent) + " درصد درآمد ثابت");
+        var plannedPercent = income > 0 ? Math.round(totalSeries / income * 100) : null;
+        document.getElementById("donutPercent").textContent = plannedPercent === null ? "—" : format.format(plannedPercent) + "٪";
+        document.getElementById("donutChart").setAttribute("aria-label", plannedPercent === null
+          ? "مخارج برنامه‌ریزی‌شده " + money(totalSeries) + " تومان؛ درآمد ثابت ثبت نشده"
+          : "مخارج برنامه‌ریزی‌شده " + money(totalSeries) + " تومان، معادل " + format.format(plannedPercent) + " درصد درآمد ثابت");
         document.getElementById("chartLegend").innerHTML = series.map(function (item) {
           return '<div class="chart-key"><span class="chart-key-label"><i class="legend-dot" style="--dot:' + item.color + '"></i>' + item.name + '</span><strong>' + moneyHtml(item.value) + '</strong></div>';
         }).join("") + '<div class="chart-key"><span class="chart-key-label"><i class="legend-dot" style="--dot:#29425c"></i>مانده</span><strong>' + moneyHtml(Math.max(0, free)) + '</strong></div>';
@@ -4462,6 +4510,13 @@
           var extraText = group.extra > 0 ? " · با احتساب واریزی نامنظم این ماه" : "";
           return '<div class="cycle-card"><span class="cycle-date">' + group.date + '</span><span class="cycle-detail">' + group.detail + '</span><strong class="cycle-value ' + resultClass + '">' + resultLabel + ' ' + moneyHtml(Math.abs(result)) + '</strong><span class="cycle-caption">مانده‌ی برآوردی پس از این سررسید' + extraText + '</span></div>';
         }).join("");
+      }
+
+      function syncGoldTargetFields() {
+        var targetMode = document.getElementById("goldTargetMode");
+        if (targetMode.value !== "budget" && targetMode.value !== "weight") targetMode.value = "budget";
+        document.getElementById("goldMonthlyTomanField").hidden = targetMode.value !== "budget";
+        document.getElementById("goldMilligramsField").hidden = targetMode.value !== "weight";
       }
 
       function goldPriceTimeLabel(unixSeconds) {
@@ -4769,6 +4824,10 @@
             persist();
           });
         }
+      });
+      document.getElementById("goldTargetMode").addEventListener("change", function () {
+        update();
+        persist();
       });
       document.getElementById("resetButton").addEventListener("click", function () {
         if (!window.confirm("همه‌ی عددها به مقدارهای اولیه برگردند؟")) return;
