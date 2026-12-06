@@ -21,7 +21,15 @@ impl<R: Runtime> BluNotifications<R> {
             enabled: false,
             expense_alerts_enabled: false,
             screen_reader_enabled: false,
+            bank_sms_notifications_enabled: false,
         })
+    }
+
+    pub fn set_bank_sms_notifications_enabled(
+        &self,
+        _enabled: bool,
+    ) -> crate::Result<OperationResponse> {
+        Ok(OperationResponse { ok: false })
     }
 
     pub fn open_settings(&self) -> crate::Result<OperationResponse> {

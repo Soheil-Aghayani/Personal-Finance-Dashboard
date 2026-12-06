@@ -1,10 +1,11 @@
 ## Default Permission
 
-Allows the app to read bank transaction notifications and manage expense reminders.
+Allows the app to read local bank notifications and manage expense reminders.
 
 #### This default permission set includes the following:
 
 - `allow-get-status`
+- `allow-set-bank-sms-notifications-enabled`
 - `allow-open-settings`
 - `allow-manage-expense-notifications`
 - `allow-get-pending`
@@ -463,6 +464,32 @@ Enables the save_secure_bank_vault command without any pre-configured scope.
 <td>
 
 Denies the save_secure_bank_vault command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:allow-set-bank-sms-notifications-enabled`
+
+</td>
+<td>
+
+Enables the set_bank_sms_notifications_enabled command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:deny-set-bank-sms-notifications-enabled`
+
+</td>
+<td>
+
+Denies the set_bank_sms_notifications_enabled command without any pre-configured scope.
 
 </td>
 </tr>

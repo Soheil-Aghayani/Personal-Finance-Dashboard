@@ -46,6 +46,11 @@ class BankAppMappingProfileArgs {
     var profileId: String? = null
 }
 
+@InvokeArg
+class SetBankSmsNotificationsArgs {
+    var enabled: Boolean = false
+}
+
 @TauriPlugin
 class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
@@ -60,8 +65,16 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
             put("enabled", enabledListeners.split(':').contains(service))
             put("expenseAlertsEnabled", hasExpenseNotificationPermission())
             put("screenReaderEnabled", isScreenReaderEnabled())
+            put("bankSmsNotificationsEnabled", BankSmsNotificationPreferences.isEnabled(activity))
         }
         invoke.resolve(response)
+    }
+
+    @Command
+    fun setBankSmsNotificationsEnabled(invoke: Invoke) {
+        val args = invoke.parseArgs(SetBankSmsNotificationsArgs::class.java)
+        BankSmsNotificationPreferences.setEnabled(activity, args.enabled)
+        invoke.resolve(JSObject().put("ok", true).put("enabled", args.enabled))
     }
 
     private fun isScreenReaderEnabled(): Boolean {

@@ -1,5 +1,6 @@
 const COMMANDS: &[&str] = &[
     "get_status",
+    "set_bank_sms_notifications_enabled",
     "open_settings",
     "manage_expense_notifications",
     "get_pending",

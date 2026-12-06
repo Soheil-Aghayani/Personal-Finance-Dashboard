@@ -1216,8 +1216,13 @@
         <div class="notification-sources" aria-label="برنامه‌های پایش‌شده">
           <span class="notification-source-chip">بلو</span><span class="notification-source-chip">پارسیان</span><span class="notification-source-chip">اقتصادنوین</span><span class="notification-source-chip">ملی · دو حساب</span><span class="notification-source-chip">رسالت</span><span class="notification-source-chip">ترب‌پی</span><span class="notification-source-chip">دیجی‌کالا</span><span class="notification-source-chip">اسنپ‌پی داخل اسنپ</span>
         </div>
-        <p>فقط اعلان‌های مالی برنامه‌های اندرویدیِ فهرست‌شده روی همین گوشی فیلتر و ذخیره می‌شوند؛ نسخه‌ی وب بانک روی کامپیوتر به این برنامه وصل نیست. کدهای ورود ذخیره نمی‌شوند و مانده‌ها از API مستقیم بانک خوانده نمی‌شوند.</p>
+        <p>اعلان‌های مالی روی همین گوشی بررسی می‌شوند؛ نسخه‌ی وب بانک روی کامپیوتر به این برنامه وصل نیست. کدهای ورود ذخیره نمی‌شوند و مانده‌ها از API مستقیم بانک خوانده نمی‌شوند.</p>
         <button class="button primary" id="bluConnectButton" type="button">فعال‌کردن اعلان‌های مالی</button>
+        <label class="screen-detail-capture bank-sms-notification-control" id="bankSmsNotificationControl" hidden>
+          <input id="bankSmsNotificationToggle" type="checkbox" autocomplete="off" disabled>
+          <span><strong>پایش پیامک‌های بانکی</strong><small>اختیاری؛ فقط پیش‌نمایش اعلان‌های جدید از برنامه‌ی پیامک همین گوشی بررسی می‌شود، نه صندوق پیامک یا پیام‌های گذشته. فقط متن‌های مالی برای بازبینی ذخیره می‌شوند؛ کدهای ورود رد و شماره‌ی کامل کارت و شبا حذف می‌شود.</small></span>
+        </label>
+        <span class="blu-sync-status bank-sms-notification-status" id="bankSmsNotificationStatus" role="status" hidden></span>
         <div class="expense-alert-control" id="expenseAlertControl" hidden>
           <div class="expense-alert-copy"><strong>یادآوری بعد از خرج</strong><span class="expense-alert-status" id="expenseAlertStatus" role="status">برای نمایش یادآوری، اعلان برنامه را فعال کن.</span></div>
           <button class="button secondary" id="expenseAlertButton" type="button">فعال‌کردن یادآوری</button>
@@ -1440,6 +1445,7 @@
       var goldPriceManual = false;
       var bluNotificationsUnsupported = false;
       var bluNotificationAccessEnabled = false;
+      var bankSmsNotificationsEnabled = false;
       var screenReaderEnabled = false;
       var screenDetailCaptureSupported = false;
       var captureVisibleBankDetails = false;
@@ -3730,12 +3736,31 @@
         }, 80);
       }
 
+      function renderBankSmsNotificationSetting(enabled, supported, notificationAccessEnabled) {
+        var control = document.getElementById("bankSmsNotificationControl");
+        var toggle = document.getElementById("bankSmsNotificationToggle");
+        var status = document.getElementById("bankSmsNotificationStatus");
+        control.hidden = !supported;
+        status.hidden = !supported;
+        toggle.checked = Boolean(enabled);
+        toggle.disabled = !supported || (!notificationAccessEnabled && !enabled);
+        status.textContent = !notificationAccessEnabled
+          ? enabled
+            ? "تنظیم روشن است؛ برای دریافت پیامک‌های جدید، دسترسی اعلان را هم فعال کن."
+            : "برای فعال‌کردن پایش پیامک، ابتدا دسترسی اعلان‌های مالی را فعال کن."
+          : enabled
+          ? "پایش اعلان پیامک روشن است؛ فقط اعلان‌های مالی جدید بررسی می‌شوند."
+          : "خاموش است؛ پیام‌های گذشته خوانده نمی‌شوند.";
+      }
+
       function refreshBluNotifications() {
         if (!nativeInvoke || bluNotificationsUnsupported) {
           bluPendingNotifications = [];
+          bankSmsNotificationsEnabled = false;
           screenDetailCaptureSupported = false;
           renderBankDetailCaptureOption();
           renderBluNotifications();
+          renderBankSmsNotificationSetting(false, false, false);
           document.getElementById("bluConnectButton").hidden = true;
           document.getElementById("screenReaderConnectButton").hidden = true;
           renderExpenseAlertStatus(false, false, false);
@@ -3749,9 +3774,11 @@
           if (!connection || !connection.supported) {
             bluNotificationsUnsupported = true;
             bluPendingNotifications = [];
+            bankSmsNotificationsEnabled = false;
             screenDetailCaptureSupported = false;
             renderBankDetailCaptureOption();
             renderBluNotifications();
+            renderBankSmsNotificationSetting(false, false, false);
             document.getElementById("bluConnectButton").hidden = true;
             document.getElementById("screenReaderConnectButton").hidden = true;
             renderExpenseAlertStatus(false, false, false);
@@ -3762,10 +3789,12 @@
             return;
           }
           var enabled = Boolean(connection.enabled);
+          bankSmsNotificationsEnabled = Boolean(connection.bankSmsNotificationsEnabled);
           screenReaderEnabled = Boolean(connection.screenReaderEnabled);
           screenDetailCaptureSupported = true;
           renderBankDetailCaptureOption();
           bluNotificationAccessEnabled = enabled;
+          renderBankSmsNotificationSetting(bankSmsNotificationsEnabled, true, enabled);
           document.getElementById("bluConnectButton").hidden = false;
           document.getElementById("screenReaderConnectButton").hidden = false;
           document.getElementById("bluConnectButton").textContent = enabled ? "مدیریت دسترسی اعلان‌ها" : "فعال‌کردن اعلان‌های مالی";
@@ -5267,6 +5296,24 @@
           document.getElementById("bluSyncStatus").textContent = "دسترسی اعلان‌ها را در تنظیمات روشن کن و به برنامه برگرد.";
         }).catch(function () {
           document.getElementById("bluSyncStatus").textContent = "بازکردن تنظیمات اعلان انجام نشد.";
+        });
+      });
+      document.getElementById("bankSmsNotificationToggle").addEventListener("change", function () {
+        var toggle = this;
+        var requested = toggle.checked;
+        if (requested && !bluNotificationAccessEnabled) {
+          toggle.checked = false;
+          renderBankSmsNotificationSetting(false, true, false);
+          return;
+        }
+        toggle.disabled = true;
+        invokeBlu("set_bank_sms_notifications_enabled", { enabled: requested }).then(function (result) {
+          if (!result || !result.ok) throw new Error("SMS notification setting was not saved");
+          bankSmsNotificationsEnabled = Boolean(result.enabled);
+          renderBankSmsNotificationSetting(bankSmsNotificationsEnabled, true, bluNotificationAccessEnabled);
+        }).catch(function () {
+          renderBankSmsNotificationSetting(bankSmsNotificationsEnabled, true, bluNotificationAccessEnabled);
+          document.getElementById("bankSmsNotificationStatus").textContent = "ذخیره‌ی تنظیم پیامک انجام نشد.";
         });
       });
       document.getElementById("screenReaderConnectButton").addEventListener("click", function () {

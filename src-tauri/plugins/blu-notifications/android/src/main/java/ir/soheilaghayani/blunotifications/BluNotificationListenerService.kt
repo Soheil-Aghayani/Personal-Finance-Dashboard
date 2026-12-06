@@ -17,16 +17,6 @@ import java.security.MessageDigest
 class BluNotificationListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val mappings = BankAppMappingStore.forPackageMappings(this, sbn.packageName)
-        val source = SOURCES[sbn.packageName]
-            ?: when {
-                mappings.isEmpty() -> return
-                mappings.size == 1 -> mappings.single().let {
-                    Source(it.profileId, it.profileName, userMapped = true, isCredit = it.isCredit)
-                }
-                mappings.map(BankAppMapping::isCredit).distinct().size != 1 -> return
-                else -> Source("unassigned", mappings.first().appName, userMapped = true, isCredit = mappings.first().isCredit)
-            }
-
         val extras = sbn.notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
         val text = listOf(
@@ -36,6 +26,21 @@ class BluNotificationListenerService : NotificationListenerService() {
         ).filterNotNull().map(String::trim).filter(String::isNotEmpty).distinct().joinToString(" · ")
         val content = "$title $text".trim()
         if (content.isBlank() || FinancialNotificationClassifier.containsOneTimeCode(content)) return
+        val smsSource = if (BankSmsNotificationPreferences.isEnabled(this)) {
+            BankSmsNotificationClassifier.classify(sbn.packageName, title, text)
+        } else {
+            null
+        }
+        val source = SOURCES[sbn.packageName]
+            ?: smsSource?.let { Source(it.profileId, it.name, userMapped = true) }
+            ?: when {
+                mappings.isEmpty() -> return
+                mappings.size == 1 -> mappings.single().let {
+                    Source(it.profileId, it.profileName, userMapped = true, isCredit = it.isCredit)
+                }
+                mappings.map(BankAppMapping::isCredit).distinct().size != 1 -> return
+                else -> Source("unassigned", mappings.first().appName, userMapped = true, isCredit = mappings.first().isCredit)
+            }
         val financialNotice = if (source.userMapped) {
             FinancialNotificationClassifier.isFinancialNotice(content)
         } else {
@@ -50,7 +55,7 @@ class BluNotificationListenerService : NotificationListenerService() {
             put("sourceName", source.name)
             put("sourcePackage", sbn.packageName)
             put("title", title.ifBlank { "اعلان مالی" })
-            put("text", text)
+            put("text", if (smsSource != null) BankSmsNotificationClassifier.sanitize(text) else text)
             put("postedAt", sbn.postTime)
         })
         if (added && isExpenseNotification(source, content)) {

@@ -34,6 +34,18 @@ impl<R: Runtime> BluNotifications<R> {
             .map_err(Into::into)
     }
 
+    pub fn set_bank_sms_notifications_enabled(
+        &self,
+        enabled: bool,
+    ) -> crate::Result<OperationResponse> {
+        self.0
+            .run_mobile_plugin(
+                "setBankSmsNotificationsEnabled",
+                SetBankSmsNotificationsEnabledRequest { enabled },
+            )
+            .map_err(Into::into)
+    }
+
     pub fn open_settings(&self) -> crate::Result<OperationResponse> {
         self.0
             .run_mobile_plugin("openSettings", ())

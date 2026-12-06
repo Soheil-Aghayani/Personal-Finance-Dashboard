@@ -9,6 +9,8 @@ pub struct ConnectionStatus {
     pub expense_alerts_enabled: bool,
     #[serde(default)]
     pub screen_reader_enabled: bool,
+    #[serde(default)]
+    pub bank_sms_notifications_enabled: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -108,6 +110,12 @@ pub struct BankAppMappingOperationResponse {
 #[serde(rename_all = "camelCase")]
 pub struct OperationResponse {
     pub ok: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetBankSmsNotificationsEnabledRequest {
+    pub enabled: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
