@@ -489,6 +489,7 @@
     .blu-notification-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .blu-notification-actions .button { min-height: 40px; padding: 7px 11px; font-size: 11px; }
     .blu-notification-actions select { min-height: 40px; max-width: 100%; padding: 7px 10px; border: 1px solid rgba(190, 211, 235, .2); border-radius: 10px; background: #091829; color: var(--text); font: inherit; font-size: 11px; }
+    .blu-notification-sender-hint { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
     .blu-pending-empty { margin: 0; color: var(--muted); font-size: 11px; }
     .connection-pill { display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px; border: 1px solid rgba(240, 198, 111, .28); border-radius: 99px; color: #f0d398; background: rgba(240, 198, 111, .08); font-size: 11px; font-weight: 700; }
     .connection-pill.is-active { border-color: rgba(99, 214, 174, .3); color: var(--green); background: rgba(99, 214, 174, .08); }
@@ -1474,6 +1475,13 @@
       }
       var bankBalanceMeta = Object.create(null);
       var bankAppMappings = [];
+      var smsSenderMappings = [];
+      var supportedSmsNotificationPackages = [
+        "com.google.android.apps.messaging",
+        "com.samsung.android.messaging",
+        "org.fossify.messages",
+        "com.android.messaging"
+      ];
       var pendingBankAppCandidate = null;
       var bankAppMappingRequest = null;
       var lastRenderedMappingPermission = null;
@@ -1554,6 +1562,7 @@
       function applySettings(state, manualPrice) {
         if (!state || typeof state !== "object") return;
         var compatibleState = Object.assign({}, state);
+        smsSenderMappings = Array.isArray(compatibleState.smsSenderMappings) ? compatibleState.smsSenderMappings : [];
         if (!Object.prototype.hasOwnProperty.call(compatibleState, "immigrationSavingMonthly") && Object.prototype.hasOwnProperty.call(compatibleState, "goldMonthlyBudget")) {
           compatibleState.immigrationSavingMonthly = compatibleState.goldMonthlyBudget;
         }
@@ -1576,6 +1585,7 @@
         if (goldPriceManual) document.getElementById("goldPriceStatus").textContent = "نرخ دستیِ ذخیره‌شده؛ دریافت خودکار متوقف است.";
       }
       applySettings(savedState);
+      smsSenderMappings = normalizeSmsSenderMappings(smsSenderMappings);
       bankDetails = Object.create(null);
       bankCards = [];
       bankBalanceMeta = normalizeBankBalanceMeta(savedState && savedState.bankBalanceMeta);
@@ -1602,6 +1612,7 @@
             : optionalNumberFieldIds.indexOf(id) !== -1 && field.value.trim() === "" ? null
             : val(id);
         });
+        state.smsSenderMappings = smsSenderMappings;
         return state;
       }
 
@@ -1717,6 +1728,57 @@
         customBankProfiles = normalizeCustomBankProfiles(customBankProfiles);
         bankProfileIds = builtInBankProfileIds.concat(customBankProfiles.filter(function (profile) { return profile.kind === "bank"; }).map(function (profile) { return profile.id; }));
         customBankProfiles.forEach(function (profile) { accountNames[profile.id] = profile.name; });
+        smsSenderMappings = normalizeSmsSenderMappings(smsSenderMappings);
+      }
+
+      function normalizeSmsSenderKey(value) {
+        return latinDigits(cleanText(value, 80))
+          .replace(/[\u200c\u200d\u200e\u200f]/g, "")
+          .replace(/ك/g, "ک")
+          .replace(/[يى]/g, "ی")
+          .toLowerCase()
+          .replace(/[^a-z0-9\u0600-\u06ff]/g, "");
+      }
+
+      function normalizeSmsSenderMappings(value) {
+        var seen = new Set();
+        return Array.isArray(value) ? value.map(function (item) {
+          var sourcePackage = cleanText(item && item.sourcePackage, 120);
+          var senderLabel = cleanText(item && item.senderLabel, 80);
+          var senderKey = normalizeSmsSenderKey(senderLabel);
+          var profileId = cleanText(item && item.profileId, 100);
+          var mappingKey = sourcePackage + ":" + senderKey;
+          if (supportedSmsNotificationPackages.indexOf(sourcePackage) === -1
+            || !senderKey
+            || bankProfileIds.indexOf(profileId) === -1
+            || seen.has(mappingKey)) return null;
+          seen.add(mappingKey);
+          return { sourcePackage: sourcePackage, senderLabel: senderLabel, senderKey: senderKey, profileId: profileId };
+        }).filter(Boolean) : [];
+      }
+
+      function smsSenderLabelFor(item) {
+        if (!item) return "";
+        var sourceName = cleanText(item.sourceName, 80);
+        if (sourceName && sourceName !== "پیامک بانکی" && sourceName !== "اعلان مالی") return sourceName;
+        var title = cleanText(item.title, 80);
+        return title === "اعلان مالی" || title === "پیامک بانکی" ? "" : title;
+      }
+
+      function smsSenderMappingFor(item) {
+        if (!item || item.sourceId !== "unassigned" || supportedSmsNotificationPackages.indexOf(item.sourcePackage) === -1) return null;
+        var senderKey = normalizeSmsSenderKey(smsSenderLabelFor(item));
+        return smsSenderMappings.find(function (mapping) {
+          return mapping.sourcePackage === item.sourcePackage && mapping.senderKey === senderKey;
+        }) || null;
+      }
+
+      function resolveSmsSenderMapping(item) {
+        var mapping = smsSenderMappingFor(item);
+        return mapping ? Object.assign({}, item, {
+          sourceId: mapping.profileId,
+          sourceName: accountNames[mapping.profileId] || mapping.profileId
+        }) : item;
       }
 
       function ensureCustomBankAccounts() {
@@ -3635,6 +3697,35 @@
 
           var actions = document.createElement("div");
           actions.className = "blu-notification-actions";
+          var needsSmsSenderMapping = candidateSourceId === "unassigned"
+            && supportedSmsNotificationPackages.indexOf(item.sourcePackage) !== -1;
+          if (needsSmsSenderMapping) {
+            var senderHint = document.createElement("p");
+            senderHint.className = "blu-notification-sender-hint";
+            senderHint.textContent = "فرستنده‌ی این پیامک هنوز به حسابی وصل نشده است.";
+            actions.appendChild(senderHint);
+            var senderSelect = document.createElement("select");
+            senderSelect.dataset.smsSenderProfile = item.id;
+            senderSelect.setAttribute("aria-label", "حساب بانکی فرستنده‌ی پیامک");
+            var senderPlaceholder = document.createElement("option");
+            senderPlaceholder.value = "";
+            senderPlaceholder.textContent = "انتخاب حساب بانکی";
+            senderSelect.appendChild(senderPlaceholder);
+            bankProfileIds.forEach(function (profileId) {
+              var option = document.createElement("option");
+              option.value = profileId;
+              option.textContent = profileId === "melli" ? "بانک ملی · انتخاب حساب هنگام ثبت" : accountNames[profileId];
+              senderSelect.appendChild(option);
+            });
+            actions.appendChild(senderSelect);
+            var rememberSender = document.createElement("button");
+            rememberSender.type = "button";
+            rememberSender.className = "button subtle";
+            rememberSender.dataset.bluAction = "remember-sms-sender";
+            rememberSender.dataset.notificationId = item.id;
+            rememberSender.textContent = "ذخیره‌ی فرستنده";
+            actions.appendChild(rememberSender);
+          }
           var balanceOnly = suggestion && suggestion.transactionAmount == null && suggestion.balanceAmount != null;
           if (balanceOnly) {
             if (suggestion.requiresAccountChoice) {
@@ -3809,7 +3900,7 @@
           return invokeBlu("get_pending").then(function (result) {
             bluPendingNotifications = Array.isArray(result && result.items) ? result.items.filter(function (item) {
               return item && typeof item.id === "string" && Number.isFinite(Number(item.postedAt));
-            }) : [];
+            }).map(resolveSmsSenderMapping) : [];
             renderBluNotifications();
             syncScreenBalanceSnapshots();
             if (nativeReady && !activeBluNotificationId) {
@@ -4961,7 +5052,7 @@
         refreshGoldPrice(true);
       });
       document.getElementById("exportButton").addEventListener("click", function () {
-        var backup = { version: 8, exportedAt: new Date().toISOString(), settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, manualAccounts: manualAccounts, customBankProfiles: customBankProfiles, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta };
+        var backup = { version: 9, exportedAt: new Date().toISOString(), settings: currentState(), transactions: transactions, plannedOffers: plannedOffers, installments: installments, manualAccounts: manualAccounts, customBankProfiles: customBankProfiles, goldPriceManual: goldPriceManual, bankBalanceMeta: bankBalanceMeta };
         var blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
         var url = URL.createObjectURL(blob);
         var link = document.createElement("a");
@@ -5373,6 +5464,27 @@
         if (!button) return;
         var item = bluPendingNotifications.find(function (notification) { return notification.id === button.dataset.notificationId; });
         if (!item) return;
+        if (button.dataset.bluAction === "remember-sms-sender") {
+          var senderCard = button.closest(".blu-notification");
+          var selectedProfileId = (senderCard.querySelector("[data-sms-sender-profile]") || {}).value || "";
+          var senderLabel = smsSenderLabelFor(item);
+          var senderKey = normalizeSmsSenderKey(senderLabel);
+          if (!selectedProfileId || bankProfileIds.indexOf(selectedProfileId) === -1 || !senderKey) {
+            document.getElementById("transactionInboxStatus").textContent = "حساب بانکی و نام یا شماره‌ی فرستنده را بررسی کن.";
+            return;
+          }
+          smsSenderMappings = normalizeSmsSenderMappings(smsSenderMappings.filter(function (mapping) {
+            return !(mapping.sourcePackage === item.sourcePackage && mapping.senderKey === senderKey);
+          }).concat([{ sourcePackage: item.sourcePackage, senderLabel: senderLabel, profileId: selectedProfileId }]));
+          var mappedItem = resolveSmsSenderMapping(item);
+          bluPendingNotifications = bluPendingNotifications.map(function (notification) {
+            return notification.id === item.id ? mappedItem : notification;
+          });
+          persist();
+          renderBluNotifications();
+          document.getElementById("transactionInboxStatus").textContent = "فرستنده‌ی «" + persianDigits(senderLabel) + "» برای " + (accountNames[selectedProfileId] || "حساب بانکی") + " ذخیره شد.";
+          return;
+        }
         if (button.dataset.bluAction === "dismiss") {
           button.disabled = true;
           invokeBlu("dismiss", { id: item.id }).then(refreshBluNotifications).catch(function () {
@@ -5432,6 +5544,7 @@
             manualAccounts = normalizeManualAccounts(backup && backup.manualAccounts || settings.manualAccounts);
             customBankProfiles = normalizeCustomBankProfiles(backup && backup.customBankProfiles || settings.customBankProfiles);
             syncBankProfileIds();
+            smsSenderMappings = normalizeSmsSenderMappings(smsSenderMappings);
             ensureCustomBankAccounts();
             syncManualAccountNames();
             bankBalanceMeta = normalizeBankBalanceMeta(backup && backup.bankBalanceMeta || settings.bankBalanceMeta);
@@ -5625,6 +5738,7 @@
             manualAccounts = normalizeManualAccounts(saved.manualAccounts);
             customBankProfiles = normalizeCustomBankProfiles(saved.customBankProfiles);
             syncBankProfileIds();
+            smsSenderMappings = normalizeSmsSenderMappings(smsSenderMappings);
             ensureCustomBankAccounts();
             syncManualAccountNames();
             if (Array.isArray(saved.transactions)) transactions = saved.transactions.map(normalizeTransaction).filter(Boolean);
