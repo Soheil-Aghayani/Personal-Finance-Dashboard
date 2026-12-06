@@ -341,7 +341,8 @@
     .account-card-summary { display: grid; direction: ltr; grid-template-columns: 12px minmax(100px, 28%) minmax(0, 1fr); grid-template-areas: "chevron balance identity"; align-items: center; gap: 8px; min-height: 60px; padding: 10px 12px; cursor: pointer; list-style: none; }
     .account-card-summary::-webkit-details-marker { display: none; }
     .account-card-summary > .account-head { grid-area: identity; direction: rtl; min-width: 0; }
-    .account-card-summary > .account-summary-balance { grid-area: balance; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; direction: rtl; gap: 3px; width: 100%; min-width: 0; color: var(--muted); font-size: 10px; text-align: right; }
+    .account-card-summary > .account-summary-balance { grid-area: balance; display: flex; flex-direction: column; align-items: stretch; justify-content: center; direction: rtl; gap: 3px; width: 100%; min-width: 0; color: var(--muted); font-size: 10px; text-align: right; }
+    .account-summary-label { display: block; width: 100%; text-align: right; }
     .account-card-summary > .account-summary-balance strong { display: block; width: 100%; color: var(--text); font-size: 12px; font-weight: 750; text-align: right; }
     .account-card-summary > .account-card-chevron { grid-area: chevron; justify-self: center; }
     .account-card-chevron { width: 8px; height: 8px; flex: 0 0 auto; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .18s ease; }
@@ -652,11 +653,13 @@
       .account-card { display: block; padding: 0; }
       .bank-card-grid { grid-template-columns: minmax(0, 1fr); }
       .bank-card-field[data-field="label"], .bank-card-field[data-field="holder"], .bank-card-field[data-field="cardNumber"] { grid-column: auto; }
-      .account-card-summary { min-height: 54px; padding: 8px 9px; }
+      .account-card-summary { grid-template-columns: 12px minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "chevron identity" "chevron balance"; row-gap: 2px; min-height: 62px; padding: 7px 9px; }
       .account-head { min-height: 28px; }
       .account-head { gap: 7px; }
       .account-head img { width: 30px; height: 26px; }
       .account-card h3 { font-size: 12px; }
+      .account-card-summary > .account-head { align-self: end; }
+      .account-card-summary > .account-summary-balance { align-self: start; gap: 1px; }
       .account-purpose { margin: 0; font-size: 11px; }
       .account-edit-field input { min-height: 38px; font-size: 12px; }
       .account-note { font-size: 10px; }
@@ -1062,39 +1065,39 @@
       </div>
       <div class="account-grid">
         <details class="account-card">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-parsian.svg" alt="" aria-hidden="true"><h3>پارسیان</h3></div><span class="account-summary-balance">مانده<strong class="account-balance" id="parsianBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-parsian.svg" alt="" aria-hidden="true"><h3>پارسیان</h3></div><span class="account-summary-balance"><span class="account-summary-label">مانده</span><strong class="account-balance" id="parsianBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-bank-profile="parsian"><p class="account-purpose">حساب بانکی</p><div class="account-edit-field"><label for="parsianBalance">مانده‌ی ثبت‌شده</label><input id="parsianBalance" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="parsianAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
         <details class="account-card">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-eghtesad-novin.svg" alt="" aria-hidden="true"><h3>اقتصادنوین</h3></div><span class="account-summary-balance">مانده<strong class="account-balance" id="eghtesadBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-eghtesad-novin.svg" alt="" aria-hidden="true"><h3>اقتصادنوین</h3></div><span class="account-summary-balance"><span class="account-summary-label">مانده</span><strong class="account-balance" id="eghtesadBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-bank-profile="eghtesad"><p class="account-purpose">حساب بانکی</p><div class="account-edit-field"><label for="eghtesadBalance">مانده‌ی ثبت‌شده</label><input id="eghtesadBalance" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="eghtesadAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
         <details class="account-card">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-blubank.svg" alt="" aria-hidden="true"><h3>بلو بانک</h3></div><span class="account-summary-balance">مانده<strong class="account-balance" id="bluBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-blubank.svg" alt="" aria-hidden="true"><h3>بلو بانک</h3></div><span class="account-summary-balance"><span class="account-summary-label">مانده</span><strong class="account-balance" id="bluBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-bank-profile="blu"><p class="account-purpose">حساب بانکی</p><div class="account-edit-field"><label for="bluBalance">مانده‌ی ثبت‌شده</label><input id="bluBalance" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="bluAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
         <details class="account-card card-only-account">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-melli.svg" alt="" aria-hidden="true"><h3>ملی · حساب ۱</h3></div><span class="account-summary-balance">مانده<strong class="account-balance" id="melliBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-melli.svg" alt="" aria-hidden="true"><h3>ملی · حساب ۱</h3></div><span class="account-summary-balance"><span class="account-summary-label">مانده</span><strong class="account-balance" id="melliBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-bank-profile="melli"><p class="account-purpose">حساب بانکی</p><div class="account-edit-field"><label for="melliBalance">مانده‌ی ثبت‌شده</label><input id="melliBalance" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="melliAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
         <details class="account-card">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-melli.svg" alt="" aria-hidden="true"><h3>ملی · حساب ۲</h3></div><span class="account-summary-balance">مانده<strong class="account-balance" id="melliPersonalBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-melli.svg" alt="" aria-hidden="true"><h3>ملی · حساب ۲</h3></div><span class="account-summary-balance"><span class="account-summary-label">مانده</span><strong class="account-balance" id="melliPersonalBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-bank-profile="melliPersonal"><p class="account-purpose">حساب بانکی</p><div class="account-edit-field"><label for="melliPersonalBalance">مانده‌ی ثبت‌شده</label><input id="melliPersonalBalance" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><p class="account-note">اعلان‌های بانک ملی ممکن است بین چند حساب مشترک باشند؛ حساب درست را انتخاب کن.</p><span class="account-state" id="melliPersonalAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
         <details class="account-card">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-resalat.svg" alt="" aria-hidden="true"><h3>بانک رسالت</h3></div><span class="account-summary-balance">مانده<strong class="account-balance" id="resalatBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/bank-resalat.svg" alt="" aria-hidden="true"><h3>بانک رسالت</h3></div><span class="account-summary-balance"><span class="account-summary-label">مانده</span><strong class="account-balance" id="resalatBalanceSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-bank-profile="resalat"><p class="account-purpose">حساب بانکی</p><div class="account-edit-field"><label for="resalatBalance">مانده‌ی ثبت‌شده</label><input id="resalatBalance" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="resalatAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
         <details class="account-card">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/torob-pay.svg" alt="" aria-hidden="true"><h3>ترب‌پی</h3></div><span class="account-summary-balance">اعتبار<strong class="account-balance" id="torobPayCreditSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/torob-pay.svg" alt="" aria-hidden="true"><h3>ترب‌پی</h3></div><span class="account-summary-balance"><span class="account-summary-label">اعتبار</span><strong class="account-balance" id="torobPayCreditSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-credit-profile="torobpay"><p class="account-purpose">اعتبار باقی‌مانده</p><div class="account-edit-field"><label for="torobPayCredit">اعتبار قابل استفاده</label><input id="torobPayCredit" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="torobPayAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های اعتبار هنوز وصل نیستند</span></div>
         </details>
         <details class="account-card">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/digikala.svg" alt="" aria-hidden="true"><h3>اعتبار دیجی‌کالا</h3></div><span class="account-summary-balance">اعتبار<strong class="account-balance" id="digikalaCreditSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/digikala.svg" alt="" aria-hidden="true"><h3>اعتبار دیجی‌کالا</h3></div><span class="account-summary-balance"><span class="account-summary-label">اعتبار</span><strong class="account-balance" id="digikalaCreditSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-credit-profile="digikala"><p class="account-purpose">اعتبار باقی‌مانده</p><div class="account-edit-field"><label for="digikalaCredit">اعتبار قابل استفاده</label><input id="digikalaCredit" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="digikalaAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
         <details class="account-card">
-          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/snap-pay.svg" alt="" aria-hidden="true"><h3>اسنپ‌پی</h3></div><span class="account-summary-balance">اعتبار<strong class="account-balance" id="snappayCreditSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
+          <summary class="account-card-summary"><div class="account-head"><img src="./assets/logos/snap-pay.svg" alt="" aria-hidden="true"><h3>اسنپ‌پی</h3></div><span class="account-summary-balance"><span class="account-summary-label">اعتبار</span><strong class="account-balance" id="snappayCreditSummary">ثبت‌نشده</strong></span><i class="account-card-chevron" aria-hidden="true"></i></summary>
           <div class="account-card-details" data-credit-profile="snappay"><p class="account-purpose">اعتبار باقی‌مانده · داخل اسنپ</p><div class="account-edit-field"><label for="snappayCredit">اعتبار قابل استفاده</label><input id="snappayCredit" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="ثبت‌نشده"></div><span class="account-state" id="snappayAccountState"><i class="status-dot" aria-hidden="true"></i>اعلان‌های مالی هنوز وصل نیستند</span></div>
         </details>
       </div>
@@ -1758,6 +1761,21 @@
         else display.innerHTML = moneyHtml(total);
       }
 
+      function createAccountSummaryBalance(labelText, accountId, amount) {
+        var balance = document.createElement("span");
+        balance.className = "account-summary-balance";
+        var label = document.createElement("span");
+        label.className = "account-summary-label";
+        label.textContent = labelText;
+        var value = document.createElement("strong");
+        value.className = "account-balance";
+        value.dataset.manualAccountSummary = accountId;
+        if (amount == null) value.textContent = "ثبت‌نشده";
+        else value.innerHTML = moneyHtml(amount);
+        balance.append(label, value);
+        return balance;
+      }
+
       function renderManualAccounts() {
         var list = document.getElementById("manualAccountList");
         if (!list) return;
@@ -1781,15 +1799,7 @@
           var title = document.createElement("h3");
           title.textContent = item.name;
           head.appendChild(title);
-          var balance = document.createElement("span");
-          balance.className = "account-summary-balance";
-          balance.textContent = item.kind === "credit" ? "اعتبار" : "مانده";
-          var balanceValue = document.createElement("strong");
-          balanceValue.className = "account-balance";
-          balanceValue.dataset.manualAccountSummary = item.id;
-          if (item.balance == null) balanceValue.textContent = "ثبت‌نشده";
-          else balanceValue.innerHTML = moneyHtml(item.balance);
-          balance.appendChild(balanceValue);
+          var balance = createAccountSummaryBalance(item.kind === "credit" ? "اعتبار" : "مانده", item.id, item.balance);
           var chevron = document.createElement("i");
           chevron.className = "account-card-chevron";
           chevron.setAttribute("aria-hidden", "true");
@@ -2514,15 +2524,7 @@
           var title = document.createElement("h3");
           title.textContent = profile.name;
           head.append(logo, title);
-          var balance = document.createElement("span");
-          balance.className = "account-summary-balance";
-          balance.textContent = profile.kind === "credit" ? "اعتبار" : "مانده";
-          var balanceValue = document.createElement("strong");
-          balanceValue.className = "account-balance";
-          balanceValue.dataset.manualAccountSummary = account.id;
-          if (account.balance == null) balanceValue.textContent = "ثبت‌نشده";
-          else balanceValue.innerHTML = moneyHtml(account.balance);
-          balance.appendChild(balanceValue);
+          var balance = createAccountSummaryBalance(profile.kind === "credit" ? "اعتبار" : "مانده", account.id, account.balance);
           var chevron = document.createElement("i");
           chevron.className = "account-card-chevron";
           chevron.setAttribute("aria-hidden", "true");
