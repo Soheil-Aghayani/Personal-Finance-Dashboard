@@ -16,7 +16,18 @@ import org.json.JSONObject
 import java.security.MessageDigest
 
 class BluNotificationListenerService : NotificationListenerService() {
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        runCatching {
+            activeNotifications?.sortedBy { it.postTime }?.forEach(::processNotification)
+        }
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        processNotification(sbn)
+    }
+
+    private fun processNotification(sbn: StatusBarNotification) {
         val mappings = BankAppMappingStore.forPackageMappings(this, sbn.packageName)
         val extras = sbn.notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()

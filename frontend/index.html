@@ -155,9 +155,8 @@
     .allocation-name { font-size: 13px; text-align: right; }
     .allocation-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 400; }
     .allocation-amount { display: flex; direction: rtl; align-items: center; justify-content: flex-start; min-width: 0; white-space: nowrap; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .allocation-amount .money-amount { display: grid; grid-template-columns: minmax(0, 1fr) .9em; align-items: center; gap: 0; width: 100%; max-width: 100%; }
-    .allocation-amount .money-amount > span[dir="ltr"] { display: block; width: 100%; min-width: 0; text-align: right; }
-    .allocation-amount .money-amount > .currency-icon { justify-self: center; }
+    .allocation-amount .money-amount { display: inline-flex; align-items: center; gap: .12em; width: auto; max-width: 100%; }
+    .allocation-amount .money-amount > span[dir="ltr"] { display: block; width: auto; min-width: 0; text-align: right; }
     .track { height: 9px; border-radius: 99px; overflow: hidden; background: #22354c; }
     .track > span { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .22s ease; }
     .track .mom { background: #70a9ff; }
@@ -887,7 +886,6 @@
             <h2>تخصیص ماهانه</h2>
             <p>مقایسه‌ی مخارج ثبت‌شده با درآمد ثابت</p>
           </div>
-          <span class="section-kicker"><img class="currency-icon" src="./currency-symbol.svg" alt="واحد پول"></span>
         </div>
         <div class="allocation-list" id="allocationList">
           <div class="allocation-row">
@@ -1256,7 +1254,7 @@
         <div class="notification-sources" aria-label="برنامه‌های پایش‌شده">
           <span class="notification-source-chip">بلو</span><span class="notification-source-chip">پارسیان</span><span class="notification-source-chip">اقتصادنوین</span><span class="notification-source-chip">ملی · دو حساب</span><span class="notification-source-chip">رسالت</span><span class="notification-source-chip">ترب‌پی</span><span class="notification-source-chip">دیجی‌کالا</span><span class="notification-source-chip">اسنپ‌پی داخل اسنپ</span>
         </div>
-        <p>اعلان‌های مالی روی همین گوشی بررسی می‌شوند؛ نسخه‌ی وب بانک روی کامپیوتر به این برنامه وصل نیست. کدهای ورود ذخیره نمی‌شوند و مانده‌ها از API مستقیم بانک خوانده نمی‌شوند.</p>
+        <p>پیش‌نمایش اعلان‌های مالی تازه یا هنوز حاضر در نوار اعلان همین گوشی بررسی می‌شود؛ پیامک‌های قدیمی از صندوق پیامک خوانده نمی‌شوند. مانده‌ی دارای واحد روشن برای حساب مشخص خودکار همگام می‌شود، اما ثبت تراکنش نیاز به تأیید دارد. نسخه‌ی وب بانک روی کامپیوتر به این برنامه وصل نیست و مانده‌ها از API مستقیم بانک خوانده نمی‌شوند.</p>
         </details>
         <button class="button primary" id="bluConnectButton" type="button">فعال‌کردن اعلان‌های مالی</button>
         <label class="screen-detail-capture bank-sms-notification-control" id="bankSmsNotificationControl" hidden>
@@ -1320,7 +1318,7 @@
       <div class="transaction-inbox" aria-labelledby="transactionInboxTitle">
         <div class="transaction-inbox-heading">
           <strong id="transactionInboxTitle">اعلان‌های مالی برای بررسی</strong>
-          <span id="transactionInboxStatus">اعلان‌ها قبل از ثبت، دستی تأیید می‌شوند.</span>
+          <span id="transactionInboxStatus">مانده‌ی روشن و یکتای حساب خودکار همگام می‌شود؛ ثبت تراکنش نیاز به تأیید دارد.</span>
         </div>
         <div class="blu-pending-list" id="bluPendingList" aria-live="polite"></div>
       </div>
@@ -2265,7 +2263,7 @@
           var record = value[profileId];
           var updatedAt = Number(record && record.updatedAt);
           if (!record || !Number.isFinite(updatedAt) || updatedAt <= 0) return;
-          if (record.source !== "notification" && record.source !== "manual" && record.source !== "screen") return;
+          if (record.source !== "notification" && record.source !== "notification-auto" && record.source !== "manual" && record.source !== "screen") return;
           var normalized = {
             source: record.source,
             updatedAt: Math.round(updatedAt),
@@ -2427,7 +2425,7 @@
             day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
           }).format(updatedAt);
           note.hidden = false;
-          var sourceLabel = meta.source === "notification" ? "از اعلان" : meta.source === "screen" ? "از صفحه‌ی برنامه" : "به‌صورت دستی";
+          var sourceLabel = meta.source === "notification" || meta.source === "notification-auto" ? "از اعلان" : meta.source === "screen" ? "از صفحه‌ی برنامه" : "به‌صورت دستی";
           note.textContent = "آخرین ثبت " + sourceLabel + " · " + persianDigits(time);
           reconciliationNote.hidden = false;
           reconciliationNote.classList.remove("is-matched", "is-difference", "is-incomplete");
@@ -3608,6 +3606,7 @@
             sourceId: sourceId,
             balanceFieldId: sourceId !== "melli" && balanceAmount != null ? bankBalanceFields[sourceId] || "" : "",
             balanceAmount: balanceAmount,
+            balanceUnitKnown: balanceAmount != null && (sourceId === "melli" || /تومان|تومن|toman|ریال|rial/i.test(balanceMatch ? content.slice(balanceMatch.index, balanceMatch.index + balanceMatch[0].length + 20) : "")),
             transactionAmount: bankAmountInToman(transactionMatch, content, sourceId),
             transactionType: refundMatch || creditMatch ? "income" : debitMatch ? "expense" : "",
             transactionCategory: refundMatch ? "بازگشت وجه" : "",
@@ -3619,9 +3618,10 @@
         var availableCredit = content.match(new RegExp("(?:اعتبار\\s*(?:باقی\\s*مانده|باقیمانده|قابل\\s*استفاده)|مانده\\s*اعتبار|موجودی\\s*اعتبار|available\\s*credit|remaining\\s*credit|credit\\s*balance)\\s*[:：]?\\s*" + amountPattern, "i"));
         if (!availableCredit) return null;
         var unitText = content.slice(availableCredit.index, availableCredit.index + availableCredit[0].length + 20);
+        var creditUnitKnown = /تومان|تومن|toman|ریال|rial/i.test(unitText);
         var creditAmount = parseNumeric(availableCredit[1]);
         if (/ریال|rial/i.test(unitText)) creditAmount = creditAmount / 10;
-        return { sourceId: sourceId, balanceFieldId: creditBalanceFields[sourceId], balanceAmount: Math.round(creditAmount), transactionAmount: null, transactionType: "", transactionCategory: "" };
+        return { sourceId: sourceId, balanceFieldId: creditBalanceFields[sourceId], balanceAmount: Math.round(creditAmount), balanceUnitKnown: creditUnitKnown, transactionAmount: null, transactionType: "", transactionCategory: "" };
       }
 
       function applyNotificationFinancialSuggestion(item) {
@@ -3635,7 +3635,7 @@
         return suggestion;
       }
 
-      function applyConfirmedNotificationBalance(item, profileId) {
+      function applyConfirmedNotificationBalance(item, profileId, source) {
         var suggestion = notificationFinancialSuggestion(item);
         if (!suggestion || suggestion.balanceAmount == null) return { updated: false, reason: "missing" };
         var sourceId = suggestion.sourceId;
@@ -3648,9 +3648,14 @@
         if (!validProfile) return { updated: false, reason: "account" };
         var postedAt = Number(item && item.postedAt) || Date.now();
         var existingMeta = bankBalanceMeta[targetProfileId];
-        if (existingMeta && postedAt <= Number(existingMeta.updatedAt)) return { updated: false, reason: "stale" };
+        if (existingMeta && postedAt <= Number(existingMeta.updatedAt)) {
+          if (existingMeta.source === "notification-auto" && existingMeta.notificationId === item.id) {
+            return { updated: true, alreadySynced: true, profileId: targetProfileId };
+          }
+          return { updated: false, reason: "stale" };
+        }
         if (!setProfileBalanceToman(targetProfileId, suggestion.balanceAmount)) return { updated: false, reason: "missing" };
-        setBankBalanceMeta(targetProfileId, "notification", postedAt, item.id);
+        setBankBalanceMeta(targetProfileId, source || "notification", postedAt, item.id);
         if (isCustomBankProfile(targetProfileId)) {
           updateManualAccountTotal();
           renderCustomBankProfiles();
@@ -3661,13 +3666,38 @@
         return { updated: true, profileId: targetProfileId };
       }
 
+      function notificationBalanceWasAutoSynced(item, suggestion) {
+        if (!item || !suggestion || suggestion.sourceId === "melli") return false;
+        var meta = bankBalanceMeta[suggestion.sourceId];
+        return Boolean(meta && meta.source === "notification-auto" && meta.notificationId === item.id);
+      }
+
+      function syncNotificationBalances(items) {
+        var updatedCount = 0;
+        (Array.isArray(items) ? items : []).slice().sort(function (left, right) {
+          return Number(right && right.postedAt) - Number(left && left.postedAt);
+        }).forEach(function (item) {
+          if (!item || !item.id) return;
+          var suggestion = notificationFinancialSuggestion(item);
+          var profileId = suggestion && suggestion.sourceId;
+          if (!suggestion || suggestion.balanceAmount == null || !suggestion.balanceUnitKnown
+            || !profileId || profileId === "melli" || profileId === "unassigned"
+            || !isKnownBalanceProfile(profileId)) return;
+          var postedAt = Number(item.postedAt);
+          if (!Number.isFinite(postedAt) || postedAt <= 0) return;
+          var result = applyConfirmedNotificationBalance(item, profileId, "notification-auto");
+          if (result.updated && !result.alreadySynced) updatedCount += 1;
+        });
+        return updatedCount;
+      }
+
       function renderBluNotifications() {
         var list = document.getElementById("bluPendingList");
         var count = bluPendingNotifications.length;
         var status = document.getElementById("bluSyncStatus");
         document.getElementById("transactionInboxStatus").textContent = count
           ? format.format(count) + " اعلان در انتظار بررسی"
-          : "اعلان‌ها قبل از ثبت، دستی تأیید می‌شوند.";
+          : "مانده‌ی روشن و یکتای حساب خودکار همگام می‌شود؛ ثبت تراکنش نیاز به تأیید دارد.";
         status.textContent = count > 0
           ? "در انتظار بررسی: " + format.format(count)
           : bluNotificationAccessEnabled ? "اعلان‌های مالی فعال‌اند." : "برای دریافت اعلان، دسترسی را فعال کن.";
@@ -3716,6 +3746,7 @@
 
           var suggestion = notificationFinancialSuggestion(item);
           var sourceIdForSuggestion = normalizedNotificationSourceId(item);
+          var balanceAutoSynced = notificationBalanceWasAutoSynced(item, suggestion);
           var parsed = document.createElement("p");
           parsed.className = "blu-notification-suggestion";
           var parsedParts = [];
@@ -3729,7 +3760,9 @@
             parsedParts.push((Object.prototype.hasOwnProperty.call(creditBalanceFields, sourceIdForSuggestion) ? "اعتبار باقی‌مانده" : "مانده‌ی اعلام‌شده") + " · " + format.format(suggestion.balanceAmount) + " تومان");
           }
           parsed.textContent = parsedParts.length
-            ? parsedParts.join(" · ") + (suggestion.transactionAmount == null ? " · فقط پس از تأیید ثبت می‌شود" : suggestion.balanceAmount != null ? " · مانده پس از ثبت تراکنش به‌روز می‌شود" : " · مبلغ را پیش از ثبت بررسی کن")
+            ? parsedParts.join(" · ") + (balanceAutoSynced
+              ? " · مانده خودکار همگام شد؛ ثبت تراکنش جداگانه تأیید می‌شود"
+              : suggestion.transactionAmount == null ? " · فقط پس از تأیید ثبت می‌شود" : suggestion.balanceAmount != null ? " · مانده هنگام ثبت تراکنش به‌روز می‌شود" : " · مبلغ را پیش از ثبت بررسی کن")
             : "مبلغ قابل‌اعتماد پیدا نشد؛ مبلغ و نوع را دستی بررسی کن.";
           card.appendChild(parsed);
           var followUpLabels = { no: "خرج قطعی", refund: "منتظر برگشت", debt: "تسویه بدهی" };
@@ -3773,20 +3806,27 @@
           }
           var balanceOnly = suggestion && suggestion.transactionAmount == null && suggestion.balanceAmount != null;
           if (balanceOnly) {
-            if (suggestion.requiresAccountChoice) {
+            if (balanceAutoSynced) {
+              var syncedBalance = document.createElement("span");
+              syncedBalance.className = "blu-notification-suggestion";
+              syncedBalance.textContent = "مانده خودکار همگام شد";
+              actions.appendChild(syncedBalance);
+            } else if (suggestion.requiresAccountChoice) {
               var accountSelect = document.createElement("select");
               accountSelect.dataset.notificationAccount = item.id;
               accountSelect.setAttribute("aria-label", "حساب بانک ملی برای این مانده");
               accountSelect.innerHTML = "<option value=\"\">حساب بانک ملی را انتخاب کن</option><option value=\"melli\">بانک ملی · حساب ۱</option><option value=\"melliPersonal\">بانک ملی · حساب ۲</option>";
               actions.appendChild(accountSelect);
             }
-            var confirmBalance = document.createElement("button");
-            confirmBalance.type = "button";
-            confirmBalance.className = "button primary";
-            confirmBalance.dataset.bluAction = "balance";
-            confirmBalance.dataset.notificationId = item.id;
-            confirmBalance.textContent = "تأیید و ثبت مانده";
-            actions.appendChild(confirmBalance);
+            if (!balanceAutoSynced) {
+              var confirmBalance = document.createElement("button");
+              confirmBalance.type = "button";
+              confirmBalance.className = "button primary";
+              confirmBalance.dataset.bluAction = "balance";
+              confirmBalance.dataset.notificationId = item.id;
+              confirmBalance.textContent = "تأیید و ثبت مانده";
+              actions.appendChild(confirmBalance);
+            }
           } else {
             var review = document.createElement("button");
             review.type = "button";
@@ -3946,6 +3986,7 @@
             bluPendingNotifications = Array.isArray(result && result.items) ? result.items.filter(function (item) {
               return item && typeof item.id === "string" && Number.isFinite(Number(item.postedAt));
             }).map(resolveSmsSenderMapping) : [];
+            syncNotificationBalances(bluPendingNotifications);
             renderBluNotifications();
             syncScreenBalanceSnapshots();
             if (nativeReady && !activeBluNotificationId) {
@@ -5396,7 +5437,9 @@
         var feedback = purchasedOffer ? "خرید پیشنهادی به‌عنوان خرج ثبت شد." : type === "transfer" ? "انتقال داخلی ثبت شد؛ در جمع درآمد و خرج محاسبه نمی‌شود." : "تراکنش ذخیره شد.";
         if (sourceNotification) {
           if (notificationBalanceResult && notificationBalanceResult.updated) {
-            feedback += " مانده‌ی " + (accountNames[notificationBalanceResult.profileId] || "حساب") + " هم با تأیید این تراکنش به‌روز شد.";
+            feedback += notificationBalanceResult.alreadySynced
+              ? " مانده‌ی این اعلان قبلاً خودکار همگام شده بود."
+              : " مانده‌ی " + (accountNames[notificationBalanceResult.profileId] || "حساب") + " هم با تأیید این تراکنش به‌روز شد.";
           } else if (notificationBalanceResult && notificationBalanceResult.reason === "stale") {
             feedback += " مانده تغییر نکرد چون اعلان قدیمی‌تر از ثبت فعلی است.";
           } else if (notificationBalanceResult && notificationBalanceResult.reason === "missing") {
@@ -5525,6 +5568,7 @@
           bluPendingNotifications = bluPendingNotifications.map(function (notification) {
             return notification.id === item.id ? mappedItem : notification;
           });
+          syncNotificationBalances([mappedItem]);
           persist();
           renderBluNotifications();
           document.getElementById("transactionInboxStatus").textContent = "فرستنده‌ی «" + persianDigits(senderLabel) + "» برای " + (accountNames[selectedProfileId] || "حساب بانکی") + " ذخیره شد.";
