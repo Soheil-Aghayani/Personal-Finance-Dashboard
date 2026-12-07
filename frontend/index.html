@@ -465,6 +465,13 @@
     .screen-reader-heading strong { font-size: 13px; }
     .screen-reader-status { color: var(--muted); font-size: 11px; }
     .screen-reader-panel p { margin: 8px 0 12px; color: var(--muted); font-size: 11px; }
+    .compact-privacy-note { margin: 8px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .privacy-disclosure { margin-top: 8px; border-top: 1px solid rgba(190, 211, 235, .12); }
+    .privacy-disclosure > summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: #bcd8f7; font-size: 12px; font-weight: 700; list-style: none; }
+    .privacy-disclosure > summary::-webkit-details-marker { display: none; }
+    .privacy-disclosure > summary::after { content: ""; width: 9px; height: 9px; flex: 0 0 auto; margin-inline-start: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .2s ease; }
+    .privacy-disclosure[open] > summary::after { transform: rotate(225deg); }
+    .privacy-disclosure p { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
     .screen-balance-candidates { display: grid; gap: 8px; margin-top: 10px; }
     .screen-balance-candidate { display: grid; gap: 8px; padding: 11px; border: 1px solid rgba(190, 211, 235, .13); border-radius: 12px; background: rgba(19, 37, 59, .66); }
     .screen-balance-candidate-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -1219,14 +1226,18 @@
           <strong id="bluSyncTitle">اعلان‌های مالی</strong>
           <span class="blu-sync-status" id="bluSyncStatus" role="status">در حال بررسی وضعیت…</span>
         </div>
+        <p class="compact-privacy-note">اعلان‌های مالی همین گوشی به‌صورت محلی بررسی می‌شوند؛ نسخه‌ی وب به بانک وصل نیست.</p>
+        <details class="privacy-disclosure">
+          <summary>برنامه‌های پشتیبانی‌شده و حریم خصوصی</summary>
         <div class="notification-sources" aria-label="برنامه‌های پایش‌شده">
           <span class="notification-source-chip">بلو</span><span class="notification-source-chip">پارسیان</span><span class="notification-source-chip">اقتصادنوین</span><span class="notification-source-chip">ملی · دو حساب</span><span class="notification-source-chip">رسالت</span><span class="notification-source-chip">ترب‌پی</span><span class="notification-source-chip">دیجی‌کالا</span><span class="notification-source-chip">اسنپ‌پی داخل اسنپ</span>
         </div>
         <p>اعلان‌های مالی روی همین گوشی بررسی می‌شوند؛ نسخه‌ی وب بانک روی کامپیوتر به این برنامه وصل نیست. کدهای ورود ذخیره نمی‌شوند و مانده‌ها از API مستقیم بانک خوانده نمی‌شوند.</p>
+        </details>
         <button class="button primary" id="bluConnectButton" type="button">فعال‌کردن اعلان‌های مالی</button>
         <label class="screen-detail-capture bank-sms-notification-control" id="bankSmsNotificationControl" hidden>
           <input id="bankSmsNotificationToggle" type="checkbox" autocomplete="off" disabled>
-          <span><strong>پایش پیامک‌های بانکی</strong><small>اختیاری؛ فقط پیش‌نمایش اعلان‌های جدید از برنامه‌ی پیامک همین گوشی بررسی می‌شود، نه صندوق پیامک یا پیام‌های گذشته. فقط متن‌های مالی برای بازبینی ذخیره می‌شوند؛ کدهای ورود رد و شماره‌ی کامل کارت و شبا حذف می‌شود.</small></span>
+          <span><strong>پایش پیامک‌های بانکی</strong><small>اختیاری؛ فقط اعلان‌های جدید بررسی می‌شوند، نه صندوق پیامک یا پیام‌های گذشته.</small></span>
         </label>
         <span class="blu-sync-status bank-sms-notification-status" id="bankSmsNotificationStatus" role="status" hidden></span>
         <div class="expense-alert-control" id="expenseAlertControl" hidden>
@@ -1240,8 +1251,12 @@
           <strong id="screenReaderTitle">به‌روزرسانی مانده از صفحه‌ی بانک</strong>
           <span class="screen-reader-status" id="screenReaderStatus" role="status">در حال بررسی دسترسی…</span>
         </div>
-        <p>در اندروید، برنامه‌های فهرست‌شده و برنامه‌هایی که خودت به یک پروفایل وصل می‌کنی به‌طور معمول فقط برای مانده‌ی برچسب‌خورده بررسی می‌شوند. اگر چند حساب یا صندوق در یک برنامه داری، همان برنامه را به پروفایل‌های مربوط وصل کن و هنگام ثبت مانده، حساب درست را انتخاب کن. اعلان برنامه‌ی سفارشی با چند پروفایل به‌صورت منبع نامشخص می‌آید تا حساب را خودت انتخاب کنی. اگر دسترسی اعلان را هم روشن کنی، اعلان‌های مالی برنامه‌های پشتیبانی‌شده و برنامه‌های وصل‌شده وارد صندوق بازبینی می‌شوند؛ خرج تا تأیید و نوشتن دلیل ثبت نمی‌شود. خواندن اطلاعات حساب و کارت گزینه‌ای جداگانه و خاموش است. هنگام وصل‌کردن، خودت برنامه‌ی بانک را باز می‌کنی و نام برنامه را تأیید می‌کنی. تصویر صفحه گرفته نمی‌شود؛ فیلدهای رمز نادیده گرفته می‌شوند و CVV2 و کدهای ورود استخراج یا ذخیره نمی‌شوند.</p>
+        <p class="compact-privacy-note">مانده فقط با مجوز Android و از برچسب‌های قابل‌دسترسی در برنامه‌ی فعال به‌روز می‌شود.</p>
         <button class="button secondary" id="screenReaderConnectButton" type="button">فعال‌کردن خواندن مانده</button>
+        <details class="privacy-disclosure">
+          <summary>محدودیت‌ها و جزئیات دسترسی</summary>
+          <p>در اندروید، برنامه‌های فهرست‌شده و برنامه‌هایی که خودت به یک پروفایل وصل می‌کنی به‌طور معمول فقط برای مانده‌ی برچسب‌خورده بررسی می‌شوند. اگر چند حساب یا صندوق در یک برنامه داری، همان برنامه را به پروفایل‌های مربوط وصل کن و هنگام ثبت مانده، حساب درست را انتخاب کن. اعلان برنامه‌ی سفارشی با چند پروفایل به‌صورت منبع نامشخص می‌آید تا حساب را خودت انتخاب کنی. اگر دسترسی اعلان را هم روشن کنی، اعلان‌های مالی برنامه‌های پشتیبانی‌شده و برنامه‌های وصل‌شده وارد صندوق بازبینی می‌شوند؛ خرج تا تأیید و نوشتن دلیل ثبت نمی‌شود. خواندن اطلاعات حساب و کارت گزینه‌ای جداگانه و خاموش است. هنگام وصل‌کردن، خودت برنامه‌ی بانک را باز می‌کنی و نام برنامه را تأیید می‌کنی. تصویر صفحه گرفته نمی‌شود؛ فیلدهای رمز نادیده گرفته می‌شوند و CVV2 و کدهای ورود استخراج یا ذخیره نمی‌شوند.</p>
+        </details>
         <div class="screen-balance-candidates" id="screenBalanceCandidates" aria-live="polite"></div>
         <label class="screen-detail-capture" id="screenDetailCaptureControl" hidden>
           <input id="screenDetailCapture" type="checkbox" autocomplete="off">
