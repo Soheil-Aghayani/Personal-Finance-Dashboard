@@ -328,6 +328,17 @@
     .home-action { min-height: 50px; display: flex; align-items: center; justify-content: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
     .home-action:hover { background: var(--surface-3); }
     .bank-balance-overview { margin: 12px 0 16px; }
+    .home-details { margin: 12px 0 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: rgba(14, 29, 48, .55); }
+    .home-details > summary { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; cursor: pointer; color: var(--text); list-style: none; }
+    .home-details > summary::-webkit-details-marker { display: none; }
+    .home-details > summary::after { content: ""; width: 9px; height: 9px; flex: 0 0 auto; margin-inline-start: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .2s ease; }
+    .home-details[open] > summary::after { transform: rotate(225deg); }
+    .home-details-summary-text { display: grid; min-width: 0; gap: 3px; }
+    .home-details-summary-text strong { font-size: 13px; font-weight: 720; }
+    .home-details-summary-text small { color: var(--muted); font-size: 10px; }
+    .home-details-content { padding: 0 12px 12px; }
+    .home-details-content > .bank-balance-overview, .home-details-content > .stats, .home-details-content > .home-forecast { margin-top: 0; }
+    .home-details-content > .home-actions { margin-bottom: 0; }
     .bank-balance-heading { margin: 0 0 8px; }
     .bank-balance-heading h2 { margin: 0; font-size: 16px; }
     .bank-balance-heading p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
@@ -640,6 +651,11 @@
       .stat-foot { display: none; }
       .home-actions { gap: 7px; margin: 12px 0 16px; }
       .home-action { min-height: 44px; padding: 7px 5px; border-radius: 12px; font-size: 11px; }
+      .home-details { margin: 10px 0 14px; border-radius: 14px; }
+      .home-details > summary { min-height: 48px; padding: 8px 11px; }
+      .home-details-summary-text strong { font-size: 12px; }
+      .home-details-summary-text small { font-size: 10px; }
+      .home-details-content { padding: 0 8px 8px; }
       .bank-balance-overview { margin: 10px 0 14px; }
       .bank-balance-heading { margin-bottom: 7px; }
       .bank-balance-heading h2 { font-size: 14px; }
@@ -799,6 +815,11 @@
       </div>
     </section>
 
+    <details class="home-details app-page" data-app-page="home">
+      <summary>
+        <span class="home-details-summary-text"><strong>جزئیات بیشتر</strong><small>حساب‌ها، بودجه و رویدادهای نزدیک</small></span>
+      </summary>
+      <div class="home-details-content">
     <section class="bank-balance-overview app-page" data-app-page="home" aria-labelledby="bank-balance-title">
       <div class="bank-balance-heading">
         <h2 id="bank-balance-title">موجودی حساب‌ها</h2>
@@ -855,6 +876,9 @@
       <button class="home-action" type="button" data-open-page="accounts">حساب‌ها</button>
       <button class="home-action" type="button" data-open-page="installments">قسط‌های نزدیک</button>
     </div>
+
+      </div>
+    </details>
 
     <section class="overview-grid app-page" id="budget" data-app-page="budget" hidden aria-label="توزیع درآمد">
       <article class="panel">
