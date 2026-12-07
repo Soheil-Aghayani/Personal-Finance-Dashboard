@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
@@ -27,7 +28,12 @@ class BluNotificationListenerService : NotificationListenerService() {
         val content = "$title $text".trim()
         if (content.isBlank() || FinancialNotificationClassifier.containsOneTimeCode(content)) return
         val smsSource = if (BankSmsNotificationPreferences.isEnabled(this)) {
-            BankSmsNotificationClassifier.classify(sbn.packageName, title, text)
+            BankSmsNotificationClassifier.classify(
+                sbn.packageName,
+                title,
+                text,
+                Telephony.Sms.getDefaultSmsPackage(this)
+            )
         } else {
             null
         }

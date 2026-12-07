@@ -30,6 +30,19 @@ class BankSmsNotificationClassifierTest {
     }
 
     @Test
+    fun acceptsTheUsersDefaultSmsAppWithoutReadingItsInbox() {
+        val source = BankSmsNotificationClassifier.classify(
+            "com.example.custommessages",
+            "30001234",
+            "خرید ۱٬۲۵۰٬۰۰۰ ریال · مانده ۴٬۸۰۰٬۰۰۰ ریال",
+            defaultSmsPackageName = "com.example.custommessages"
+        )
+
+        assertEquals("unassigned", source?.profileId)
+        assertEquals("30001234", source?.name)
+    }
+
+    @Test
     fun rejectsOneTimeCodesAndOrdinaryMessages() {
         assertNull(
             BankSmsNotificationClassifier.classify(

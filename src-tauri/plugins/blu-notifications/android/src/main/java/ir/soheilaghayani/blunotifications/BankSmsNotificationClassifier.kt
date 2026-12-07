@@ -28,10 +28,16 @@ internal object BankSmsNotificationClassifier {
     private val cardNumber = Regex("(?<![0-9])(?:[0-9][\\s-]?){15,18}[0-9](?![0-9])")
     private val iban = Regex("(?i)(?<![A-Z0-9])I\\s*R(?:[\\s-]*[0-9]){24}(?![A-Z0-9])")
 
-    fun supportsPackage(packageName: String): Boolean = packageName in supportedPackages
+    fun supportsPackage(packageName: String, defaultSmsPackageName: String? = null): Boolean =
+        packageName in supportedPackages || packageName == defaultSmsPackageName
 
-    fun classify(packageName: String, title: String, text: String): BankSmsNotificationSource? {
-        if (!supportsPackage(packageName)) return null
+    fun classify(
+        packageName: String,
+        title: String,
+        text: String,
+        defaultSmsPackageName: String? = null
+    ): BankSmsNotificationSource? {
+        if (!supportsPackage(packageName, defaultSmsPackageName)) return null
         val content = "$title ${sanitize(text)}".trim()
         if (!FinancialNotificationClassifier.isFinancialNotice(content)) return null
 
