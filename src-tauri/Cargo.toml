@@ -1,6 +1,6 @@
 [package]
 name = "personal_finance_dashboard"
-version = "0.3.3"
+version = "0.3.4"
 description = "دفتر دخل و خرج شخصی"
 authors = ["Soheil Aghayani"]
 edition = "2021"
