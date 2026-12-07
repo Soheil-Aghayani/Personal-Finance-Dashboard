@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -33,6 +34,21 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: frontend
+      - name: Wait for Pages artifact indexing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..10}; do
+            if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" \
+              --jq '.artifacts[] | select(.name == "github-pages" and (.expired | not)) | .id' | grep -q .; then
+              echo "GitHub has indexed the Pages artifact."
+              exit 0
+            fi
+            echo "Waiting for GitHub to index the Pages artifact (attempt ${attempt}/10)."
+            sleep 2
+          done
+          echo "::error::GitHub did not index the Pages artifact within 20 seconds."
+          exit 1
       - name: Publish web app
         id: deployment
         uses: actions/deploy-pages@v4
