@@ -52,7 +52,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             commands::rename_bank_app_mapping,
             commands::get_secure_bank_vault,
             commands::save_secure_bank_vault,
-            commands::read_clipboard_text
+            commands::read_clipboard_text,
+            commands::share_text
         ])
         .setup(|app, api| {
             #[cfg(mobile)]

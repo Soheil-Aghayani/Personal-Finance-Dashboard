@@ -7,16 +7,23 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.content.ComponentName
 import android.content.Intent
+import android.hardware.biometrics.BiometricPrompt as PlatformBiometricPrompt
+import android.hardware.fingerprint.FingerprintManager
 import android.net.Uri
 import android.os.Build
+import android.os.CancellationSignal
+import android.provider.Telephony
 import android.provider.Settings
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import javax.crypto.Cipher
 
 @InvokeArg
 class DismissNotificationArgs {
@@ -31,6 +38,12 @@ class DismissBalanceSnapshotArgs {
 @InvokeArg
 class SaveSecureBankVaultArgs {
     var value: String? = null
+}
+
+@InvokeArg
+class ShareTextArgs {
+    var title: String? = null
+    var text: String? = null
 }
 
 @InvokeArg
@@ -51,6 +64,17 @@ class SetBankSmsNotificationsArgs {
     var enabled: Boolean = false
 }
 
+@InvokeArg
+class CardCodeArgs {
+    var cardId: String? = null
+    var code: String? = null
+}
+
+@InvokeArg
+class CardCodeStatusArgs {
+    var cardIds: ArrayList<String>? = null
+}
+
 @TauriPlugin
 class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
@@ -60,12 +84,17 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
             "enabled_notification_listeners"
         ).orEmpty()
         val service = ComponentName(activity, BluNotificationListenerService::class.java).flattenToString()
+        val bankSmsNotificationsEnabled = BankSmsNotificationPreferences.isEnabled(activity)
         val response = JSObject().apply {
             put("supported", true)
             put("enabled", enabledListeners.split(':').contains(service))
             put("expenseAlertsEnabled", hasExpenseNotificationPermission())
             put("screenReaderEnabled", isScreenReaderEnabled())
-            put("bankSmsNotificationsEnabled", BankSmsNotificationPreferences.isEnabled(activity))
+            put("bankSmsNotificationsEnabled", bankSmsNotificationsEnabled)
+            if (bankSmsNotificationsEnabled) {
+                val defaultSmsPackage = Telephony.Sms.getDefaultSmsPackage(activity).orEmpty()
+                if (defaultSmsPackage.isNotBlank()) put("defaultSmsNotificationPackage", defaultSmsPackage)
+            }
         }
         invoke.resolve(response)
     }
@@ -132,20 +161,26 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
 
     @Command
     fun getPending(invoke: Invoke) {
-        val intent = activity.intent
-        val notificationId = intent.getStringExtra(ExpenseFollowUpActions.EXTRA_NOTIFICATION_ID).orEmpty()
-        val choice = intent.getStringExtra(ExpenseFollowUpActions.EXTRA_CHOICE).orEmpty()
-        if (notificationId.isNotBlank() && choice.isNotBlank()) {
-            BluNotificationStore.setExpenseFollowUpChoice(activity, notificationId, choice)
-            intent.removeExtra(ExpenseFollowUpActions.EXTRA_NOTIFICATION_ID)
-            intent.removeExtra(ExpenseFollowUpActions.EXTRA_CHOICE)
+        runCatching {
+            val intent = activity.intent
+            val notificationId = intent.getStringExtra(ExpenseFollowUpActions.EXTRA_NOTIFICATION_ID).orEmpty()
+            val choice = intent.getStringExtra(ExpenseFollowUpActions.EXTRA_CHOICE).orEmpty()
+            if (notificationId.isNotBlank() && choice.isNotBlank()) {
+                BluNotificationStore.setExpenseFollowUpChoice(activity, notificationId, choice)
+                intent.removeExtra(ExpenseFollowUpActions.EXTRA_NOTIFICATION_ID)
+                intent.removeExtra(ExpenseFollowUpActions.EXTRA_CHOICE)
+            }
+            BluNotificationStore.read(activity)
         }
-        invoke.resolve(JSObject().put("items", BluNotificationStore.read(activity)))
+            .onSuccess { invoke.resolve(JSObject().put("items", it)) }
+            .onFailure { invoke.reject("Could not securely read the local notification queue") }
     }
 
     @Command
     fun getBalanceSnapshots(invoke: Invoke) {
-        invoke.resolve(JSObject().put("items", ScreenBalanceStore.read(activity)))
+        runCatching { ScreenBalanceStore.read(activity) }
+            .onSuccess { invoke.resolve(JSObject().put("items", it)) }
+            .onFailure { invoke.reject("Could not securely read the local balance cache") }
     }
 
     @Command
@@ -156,8 +191,9 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
             invoke.resolve(JSObject().put("ok", false))
             return
         }
-        ScreenBalanceStore.dismiss(activity, sourceId)
-        invoke.resolve(JSObject().put("ok", true))
+        runCatching { ScreenBalanceStore.dismiss(activity, sourceId) }
+            .onSuccess { invoke.resolve(JSObject().put("ok", true)) }
+            .onFailure { invoke.reject("Could not securely update the local balance cache") }
     }
 
     @Command
@@ -241,6 +277,217 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
     }
 
     @Command
+    fun shareText(invoke: Invoke) {
+        val args = invoke.parseArgs(ShareTextArgs::class.java)
+        val text = args.text?.trim()?.take(4_000).orEmpty()
+        if (text.isBlank()) {
+            invoke.resolve(JSObject().put("ok", false))
+            return
+        }
+
+        val title = args.title?.trim()?.take(80)?.ifBlank { null } ?: "اشتراک‌گذاری اطلاعات حساب"
+        activity.runOnUiThread {
+            runCatching {
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                    putExtra(Intent.EXTRA_TITLE, title)
+                }
+                activity.startActivity(Intent.createChooser(sendIntent, title))
+            }.onSuccess {
+                invoke.resolve(JSObject().put("ok", true))
+            }.onFailure {
+                invoke.reject("Could not open Android share sheet")
+            }
+        }
+    }
+
+    @Command
+    fun getCardCodeStatus(invoke: Invoke) {
+        val args = invoke.parseArgs(CardCodeStatusArgs::class.java)
+        val available = canAuthenticateCardCode()
+        val savedIds = org.json.JSONArray()
+        args.cardIds.orEmpty().asSequence().distinct().take(200).forEach { cardId ->
+            if (runCatching { CardVerificationCodeVault.hasCode(activity, cardId) }.getOrDefault(false)) {
+                savedIds.put(cardId)
+            }
+        }
+        invoke.resolve(JSObject().put("available", available).put("savedCardIds", savedIds))
+    }
+
+    @Command
+    fun saveCardCvv2(invoke: Invoke) {
+        val args = invoke.parseArgs(CardCodeArgs::class.java)
+        val cardId = args.cardId?.take(100).orEmpty()
+        val code = CardVerificationCodeVault.normalizeCode(args.code.orEmpty())
+        if (code == null) {
+            invoke.resolve(JSObject().put("ok", false).put("reason", "invalid_code"))
+            return
+        }
+        if (!canAuthenticateCardCode()) {
+            invoke.resolve(JSObject().put("ok", false).put("reason", "biometric_unavailable"))
+            return
+        }
+        val cipher = runCatching { CardVerificationCodeVault.prepareEncryption(cardId) }
+            .getOrElse {
+                invoke.resolve(JSObject().put("ok", false).put("reason", "vault_unavailable"))
+                return
+            }
+        authenticateCardCode(invoke, "ذخیره‌ی CVV2", cipher, onAuthenticated = { authenticatedCipher ->
+            val saved = runCatching {
+                CardVerificationCodeVault.save(activity, cardId, authenticatedCipher, code)
+            }.isSuccess
+            invoke.resolve(JSObject().put("ok", saved).put("reason", if (saved) "" else "save_failed"))
+        })
+    }
+
+    @Command
+    fun copyCardCvv2(invoke: Invoke) {
+        val args = invoke.parseArgs(CardCodeArgs::class.java)
+        val cardId = args.cardId?.take(100).orEmpty()
+        if (!canAuthenticateCardCode()) {
+            invoke.resolve(JSObject().put("ok", false).put("reason", "biometric_unavailable"))
+            return
+        }
+        val operation = runCatching { CardVerificationCodeVault.prepareDecryption(activity, cardId) }
+            .getOrElse {
+                invoke.resolve(JSObject().put("ok", false).put("reason", "code_unavailable"))
+                return
+            }
+        authenticateCardCode(
+            invoke,
+            "کپی CVV2",
+            operation.cipher,
+            onAuthenticated = {
+                val copied = runCatching { CardVerificationCodeVault.copyToClipboard(activity, operation) }.isSuccess
+                operation.close()
+                invoke.resolve(JSObject().put("ok", copied).put("reason", if (copied) "" else "copy_failed"))
+            },
+            onFailure = { operation.close() }
+        )
+    }
+
+    @Command
+    fun deleteCardCvv2(invoke: Invoke) {
+        val args = invoke.parseArgs(CardCodeArgs::class.java)
+        val cardId = args.cardId?.take(100).orEmpty()
+        val deleted = runCatching { CardVerificationCodeVault.delete(activity, cardId) }.getOrDefault(false)
+        invoke.resolve(JSObject().put("ok", deleted))
+    }
+
+    private fun canAuthenticateCardCode(): Boolean =
+        CardVerificationCodeVault.canAuthenticate(activity)
+
+    private fun authenticateCardCode(
+        invoke: Invoke,
+        title: String,
+        cipher: Cipher,
+        onAuthenticated: (Cipher) -> Unit,
+        onFailure: () -> Unit = {}
+    ) {
+        if (!canAuthenticateCardCode()) {
+            onFailure()
+            invoke.resolve(JSObject().put("ok", false).put("reason", "biometric_unavailable"))
+            return
+        }
+
+        activity.runOnUiThread {
+            val cancellation = CancellationSignal()
+            var completed = false
+            fun finishSuccess(authenticatedCipher: Cipher?) {
+                if (completed) return
+                completed = true
+                if (authenticatedCipher == null) {
+                    onFailure()
+                    invoke.resolve(JSObject().put("ok", false).put("reason", "authentication_failed"))
+                    return
+                }
+                onAuthenticated(authenticatedCipher)
+            }
+            fun finishError(cancelled: Boolean) {
+                if (completed) return
+                completed = true
+                cancellation.cancel()
+                onFailure()
+                invoke.resolve(JSObject().put("ok", false).put("cancelled", cancelled).put("reason", "authentication_failed"))
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val executor = ContextCompat.getMainExecutor(activity)
+                val prompt = PlatformBiometricPrompt.Builder(activity)
+                    .setTitle(title)
+                    .setSubtitle("برای ادامه، اثر انگشت را تأیید کن")
+                    .setNegativeButton("لغو", executor) { _, _ -> finishError(true) }
+                    .build()
+                runCatching {
+                    prompt.authenticate(
+                        PlatformBiometricPrompt.CryptoObject(cipher),
+                        cancellation,
+                        executor,
+                        object : PlatformBiometricPrompt.AuthenticationCallback() {
+                            override fun onAuthenticationSucceeded(result: PlatformBiometricPrompt.AuthenticationResult) {
+                                finishSuccess(result.cryptoObject?.cipher)
+                            }
+
+                            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                                val cancelled = errorCode == PlatformBiometricPrompt.BIOMETRIC_ERROR_CANCELED ||
+                                    errorCode == PlatformBiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED
+                                finishError(cancelled)
+                            }
+                        }
+                    )
+                }.onFailure { finishError(false) }
+                return@runOnUiThread
+            }
+
+            @Suppress("DEPRECATION")
+            val fingerprint = activity.getSystemService(Context.FINGERPRINT_SERVICE) as? FingerprintManager
+            if (fingerprint == null || !fingerprint.isHardwareDetected || !fingerprint.hasEnrolledFingerprints()) {
+                finishError(false)
+                return@runOnUiThread
+            }
+
+            lateinit var dialog: AlertDialog
+            dialog = AlertDialog.Builder(activity)
+                .setTitle(title)
+                .setMessage("برای ادامه، اثر انگشت را تأیید کن")
+                .setNegativeButton("لغو") { _, _ -> finishError(true) }
+                .create()
+            dialog.setOnCancelListener { finishError(true) }
+            dialog.setOnDismissListener {
+                if (!completed) finishError(true)
+            }
+            dialog.show()
+
+            runCatching {
+                fingerprint.authenticate(
+                    FingerprintManager.CryptoObject(cipher),
+                    cancellation,
+                    0,
+                    object : FingerprintManager.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: FingerprintManager.AuthenticationResult) {
+                            if (completed) return
+                            dialog.dismiss()
+                            finishSuccess(result.cryptoObject?.cipher)
+                        }
+
+                        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                            val cancelled = errorCode == FingerprintManager.FINGERPRINT_ERROR_CANCELED ||
+                                errorCode == FingerprintManager.FINGERPRINT_ERROR_USER_CANCELED
+                            finishError(cancelled)
+                            dialog.dismiss()
+                        }
+                    },
+                    null
+                )
+            }.onFailure {
+                finishError(false)
+                dialog.dismiss()
+            }
+        }
+    }
+
+    @Command
     fun readClipboardText(invoke: Invoke) {
         val text = runCatching {
             val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -263,8 +510,9 @@ class BluNotificationsPlugin(private val activity: Activity) : Plugin(activity) 
             invoke.resolve(JSObject().put("ok", false))
             return
         }
-        BluNotificationStore.dismiss(activity, id)
-        invoke.resolve(JSObject().put("ok", true))
+        runCatching { BluNotificationStore.dismiss(activity, id) }
+            .onSuccess { invoke.resolve(JSObject().put("ok", true)) }
+            .onFailure { invoke.reject("Could not securely update the local notification queue") }
     }
 
     companion object {

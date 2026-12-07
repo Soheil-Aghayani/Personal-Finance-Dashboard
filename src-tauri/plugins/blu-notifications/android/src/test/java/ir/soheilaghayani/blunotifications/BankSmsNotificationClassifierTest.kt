@@ -61,6 +61,45 @@ class BankSmsNotificationClassifierTest {
     }
 
     @Test
+    fun doesNotAssignPromotionsThatMentionAParsianCoinAsBankTransactions() {
+        val source = BankSmsNotificationClassifier.classify(
+            "com.samsung.android.messaging",
+            "Ewano",
+            "اعتبار اونو رو فعال کردی؛ حالا وقت خرید طلاست! امروز سکه پارسیان بخر و در ۴ قسط بده"
+        )
+
+        assertNull(source)
+    }
+
+    @Test
+    fun rejectsCarrierPackagePromotionsWithPercentAndPaymentWords() {
+        val source = BankSmsNotificationClassifier.classify(
+            "com.samsung.android.messaging",
+            "MCI Package",
+            "تا ۸۰ درصد تخفیف در هزینه مکالمه! بسته‌های مکالمه را با هزینه کمتر پرداخت کن"
+        )
+
+        assertNull(source)
+    }
+
+    @Test
+    fun recognizesKnownBankSenderAndRedactsLinksPhonesAndReferenceCodes() {
+        val source = BankSmsNotificationClassifier.classify(
+            "com.samsung.android.messaging",
+            "PARSIANBANK",
+            "خرید اسنپ‌پی مبلغ ۶٬۷۳۰٬۰۰۰ Code:64276870 https://example.com 09123456789"
+        )
+
+        assertEquals("parsian", source?.profileId)
+        val sanitized = BankSmsNotificationClassifier.sanitize(
+            "Code:64276870 https://example.com 09123456789"
+        )
+        assertFalse(sanitized.contains("64276870"))
+        assertFalse(sanitized.contains("example.com"))
+        assertFalse(sanitized.contains("09123456789"))
+    }
+
+    @Test
     fun rejectsUnsupportedPackagesAndRemovesFullCardAndIban() {
         assertNull(
             BankSmsNotificationClassifier.classify(

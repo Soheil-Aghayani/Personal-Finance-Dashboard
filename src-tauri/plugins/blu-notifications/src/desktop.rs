@@ -67,10 +67,16 @@ impl<R: Runtime> BluNotifications<R> {
         _is_credit: bool,
         _supports_bank_details: bool,
     ) -> crate::Result<BankAppMappingOperationResponse> {
-        Ok(BankAppMappingOperationResponse { ok: false, permission_required: false })
+        Ok(BankAppMappingOperationResponse {
+            ok: false,
+            permission_required: false,
+        })
     }
 
-    pub fn confirm_bank_app_mapping(&self, _profile_id: String) -> crate::Result<OperationResponse> {
+    pub fn confirm_bank_app_mapping(
+        &self,
+        _profile_id: String,
+    ) -> crate::Result<OperationResponse> {
         Ok(OperationResponse { ok: false })
     }
 
@@ -94,28 +100,43 @@ impl<R: Runtime> BluNotifications<R> {
         let path = secure_bank_vault_path(&self.0)?;
         match fs::metadata(&path) {
             Ok(metadata) if metadata.len() > 129 * 1024 => {
-                return Err(crate::Error::Vault("Encrypted bank vault exceeds the local size limit".into()))
+                return Err(crate::Error::Vault(
+                    "Encrypted bank vault exceeds the local size limit".into(),
+                ))
             }
             Ok(_) => {}
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 return Ok(SecureBankVaultResponse { value: "{}".into() })
             }
-            Err(error) => return Err(crate::Error::Vault(format!("Could not inspect the encrypted bank vault: {error}"))),
+            Err(error) => {
+                return Err(crate::Error::Vault(format!(
+                    "Could not inspect the encrypted bank vault: {error}"
+                )))
+            }
         }
         let encrypted = match fs::read(&path) {
             Ok(bytes) => bytes,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 return Ok(SecureBankVaultResponse { value: "{}".into() })
             }
-            Err(error) => return Err(crate::Error::Vault(format!("Could not read the encrypted bank vault: {error}"))),
+            Err(error) => {
+                return Err(crate::Error::Vault(format!(
+                    "Could not read the encrypted bank vault: {error}"
+                )))
+            }
         };
         if encrypted.len() > 129 * 1024 {
-            return Err(crate::Error::Vault("Encrypted bank vault exceeds the local size limit".into()));
+            return Err(crate::Error::Vault(
+                "Encrypted bank vault exceeds the local size limit".into(),
+            ));
         }
         let mut plaintext = platform_crypto::unprotect(&encrypted)?;
         let result = (|| -> crate::Result<(String, bool)> {
-            let value = std::str::from_utf8(&plaintext)
-                .map_err(|error| crate::Error::Vault(format!("The encrypted bank vault is not valid UTF-8: {error}")))?;
+            let value = std::str::from_utf8(&plaintext).map_err(|error| {
+                crate::Error::Vault(format!(
+                    "The encrypted bank vault is not valid UTF-8: {error}"
+                ))
+            })?;
             sanitize_vault_json(value)
         })();
         plaintext.fill(0);
@@ -134,14 +155,19 @@ impl<R: Runtime> BluNotifications<R> {
         let encrypted = encrypted_result?;
         let path = secure_bank_vault_path(&self.0)?;
         let temporary_path = path.with_extension("dpapi.tmp");
-        fs::write(&temporary_path, encrypted)
-            .map_err(|error| crate::Error::Vault(format!("Could not write the encrypted bank vault: {error}")))?;
+        fs::write(&temporary_path, encrypted).map_err(|error| {
+            crate::Error::Vault(format!("Could not write the encrypted bank vault: {error}"))
+        })?;
         platform_crypto::replace_file(&temporary_path, &path)?;
         Ok(OperationResponse { ok: true })
     }
 
     pub fn read_clipboard_text(&self) -> crate::Result<ClipboardTextResponse> {
         Ok(ClipboardTextResponse::default())
+    }
+
+    pub fn share_text(&self, _title: String, _text: String) -> crate::Result<OperationResponse> {
+        Ok(OperationResponse { ok: false })
     }
 
     pub fn dismiss(&self, _id: String) -> crate::Result<OperationResponse> {
@@ -151,16 +177,22 @@ impl<R: Runtime> BluNotifications<R> {
 
 fn sanitize_vault_json(value: &str) -> crate::Result<(String, bool)> {
     if value.len() > 128 * 1024 {
-        return Err(crate::Error::Vault("The bank vault exceeds the local size limit".into()));
+        return Err(crate::Error::Vault(
+            "The bank vault exceeds the local size limit".into(),
+        ));
     }
-    let mut parsed: serde_json::Value = serde_json::from_str(value)
-        .map_err(|error| crate::Error::Vault(format!("The bank vault is not valid JSON: {error}")))?;
+    let mut parsed: serde_json::Value = serde_json::from_str(value).map_err(|error| {
+        crate::Error::Vault(format!("The bank vault is not valid JSON: {error}"))
+    })?;
     if !parsed.is_object() {
-        return Err(crate::Error::Vault("The bank vault must be a JSON object".into()));
+        return Err(crate::Error::Vault(
+            "The bank vault must be a JSON object".into(),
+        ));
     }
     let removed_sensitive_data = strip_sensitive_card_values(&mut parsed);
-    let sanitized = serde_json::to_string(&parsed)
-        .map_err(|error| crate::Error::Vault(format!("The bank vault could not be sanitized: {error}")))?;
+    let sanitized = serde_json::to_string(&parsed).map_err(|error| {
+        crate::Error::Vault(format!("The bank vault could not be sanitized: {error}"))
+    })?;
     Ok((sanitized, removed_sensitive_data))
 }
 
@@ -209,19 +241,30 @@ fn is_sensitive_card_value_key(key: &str) -> bool {
         .collect::<String>();
     matches!(
         normalized.as_str(),
-        "cvv" | "cvv2" | "cvc" | "cvc2" | "csc" | "cid" | "cav2"
-            | "cardverificationcode" | "cardverificationvalue" | "cardverificationnumber"
-            | "cardsecuritycode" | "cardsecurityvalue" | "securitycode" | "securitynumber"
+        "cvv"
+            | "cvv2"
+            | "cvc"
+            | "cvc2"
+            | "csc"
+            | "cid"
+            | "cav2"
+            | "cardverificationcode"
+            | "cardverificationvalue"
+            | "cardverificationnumber"
+            | "cardsecuritycode"
+            | "cardsecurityvalue"
+            | "securitycode"
+            | "securitynumber"
     )
 }
 
 fn secure_bank_vault_path<R: Runtime>(app: &AppHandle<R>) -> crate::Result<PathBuf> {
-    let directory = app
-        .path()
-        .app_data_dir()
-        .map_err(|error| crate::Error::Vault(format!("Could not find app data directory: {error}")))?;
-    fs::create_dir_all(&directory)
-        .map_err(|error| crate::Error::Vault(format!("Could not create app data directory: {error}")))?;
+    let directory = app.path().app_data_dir().map_err(|error| {
+        crate::Error::Vault(format!("Could not find app data directory: {error}"))
+    })?;
+    fs::create_dir_all(&directory).map_err(|error| {
+        crate::Error::Vault(format!("Could not create app data directory: {error}"))
+    })?;
     Ok(directory.join("bank-vault.dpapi"))
 }
 
@@ -236,17 +279,23 @@ mod tests {
             r#"{"accounts":{"parsian":{"iban":"IR820540102680020817909002","accountNumber":"123456"}},"cards":[{"cardNumber":"4111111111111111","expiry":"09/28","cvv2":"123","cvv۲":"321","cardVerificationValue":"987"}],"pendingImports":[{"fields":{"cvc_2":"456","cardVerificationCode":"789"}}]}"#,
         )
         .expect("vault JSON should be valid");
-        let parsed: Value = serde_json::from_str(&sanitized).expect("sanitized vault should be valid");
+        let parsed: Value =
+            serde_json::from_str(&sanitized).expect("sanitized vault should be valid");
 
         assert!(removed);
-        assert_eq!(parsed["accounts"]["parsian"]["iban"], "IR820540102680020817909002");
+        assert_eq!(
+            parsed["accounts"]["parsian"]["iban"],
+            "IR820540102680020817909002"
+        );
         assert_eq!(parsed["cards"][0]["cardNumber"], "4111111111111111");
         assert_eq!(parsed["cards"][0]["expiry"], "09/28");
         assert!(parsed["cards"][0].get("cvv2").is_none());
         assert!(parsed["cards"][0].get("cvv۲").is_none());
         assert!(parsed["cards"][0].get("cardVerificationValue").is_none());
         assert!(parsed["pendingImports"][0]["fields"].get("cvc_2").is_none());
-        assert!(parsed["pendingImports"][0]["fields"].get("cardVerificationCode").is_none());
+        assert!(parsed["pendingImports"][0]["fields"]
+            .get("cardVerificationCode")
+            .is_none());
     }
 
     #[test]
@@ -257,12 +306,7 @@ mod tests {
 
 #[cfg(windows)]
 mod platform_crypto {
-    use std::{
-        ffi::c_void,
-        io,
-        path::Path,
-        slice,
-    };
+    use std::{ffi::c_void, io, path::Path, slice};
 
     const CRYPTPROTECT_UI_FORBIDDEN: u32 = 0x1;
     const MOVEFILE_REPLACE_EXISTING: u32 = 0x1;
@@ -308,7 +352,10 @@ mod platform_crypto {
                 .map_err(|_| crate::Error::Vault("Bank vault is too large".into()))?,
             pb_data: plaintext.as_ptr() as *mut u8,
         };
-        let mut output = DataBlob { cb_data: 0, pb_data: std::ptr::null_mut() };
+        let mut output = DataBlob {
+            cb_data: 0,
+            pb_data: std::ptr::null_mut(),
+        };
         let description: Vec<u16> = "Personal Finance bank vault\0".encode_utf16().collect();
         let ok = unsafe {
             CryptProtectData(
@@ -322,13 +369,19 @@ mod platform_crypto {
             )
         };
         if ok == 0 {
-            return Err(crate::Error::Vault(format!("Windows could not encrypt the bank vault: {}", io::Error::last_os_error())));
+            return Err(crate::Error::Vault(format!(
+                "Windows could not encrypt the bank vault: {}",
+                io::Error::last_os_error()
+            )));
         }
-        let encrypted = unsafe { slice::from_raw_parts(output.pb_data, output.cb_data as usize).to_vec() };
+        let encrypted =
+            unsafe { slice::from_raw_parts(output.pb_data, output.cb_data as usize).to_vec() };
         unsafe {
             std::ptr::write_bytes(output.pb_data, 0, output.cb_data as usize);
         }
-        unsafe { LocalFree(output.pb_data.cast()); }
+        unsafe {
+            LocalFree(output.pb_data.cast());
+        }
         Ok(encrypted)
     }
 
@@ -338,7 +391,10 @@ mod platform_crypto {
                 .map_err(|_| crate::Error::Vault("Encrypted bank vault is too large".into()))?,
             pb_data: encrypted.as_ptr() as *mut u8,
         };
-        let mut output = DataBlob { cb_data: 0, pb_data: std::ptr::null_mut() };
+        let mut output = DataBlob {
+            cb_data: 0,
+            pb_data: std::ptr::null_mut(),
+        };
         let ok = unsafe {
             CryptUnprotectData(
                 &input,
@@ -351,20 +407,30 @@ mod platform_crypto {
             )
         };
         if ok == 0 {
-            return Err(crate::Error::Vault(format!("Windows could not decrypt the bank vault: {}", io::Error::last_os_error())));
+            return Err(crate::Error::Vault(format!(
+                "Windows could not decrypt the bank vault: {}",
+                io::Error::last_os_error()
+            )));
         }
-        let plaintext = unsafe { slice::from_raw_parts(output.pb_data, output.cb_data as usize).to_vec() };
+        let plaintext =
+            unsafe { slice::from_raw_parts(output.pb_data, output.cb_data as usize).to_vec() };
         unsafe {
             std::ptr::write_bytes(output.pb_data, 0, output.cb_data as usize);
         }
-        unsafe { LocalFree(output.pb_data.cast()); }
+        unsafe {
+            LocalFree(output.pb_data.cast());
+        }
         Ok(plaintext)
     }
 
     pub fn replace_file(source: &Path, destination: &Path) -> crate::Result<()> {
         use std::os::windows::ffi::OsStrExt;
         let source_wide: Vec<u16> = source.as_os_str().encode_wide().chain(Some(0)).collect();
-        let destination_wide: Vec<u16> = destination.as_os_str().encode_wide().chain(Some(0)).collect();
+        let destination_wide: Vec<u16> = destination
+            .as_os_str()
+            .encode_wide()
+            .chain(Some(0))
+            .collect();
         let ok = unsafe {
             MoveFileExW(
                 source_wide.as_ptr(),
@@ -373,7 +439,10 @@ mod platform_crypto {
             )
         };
         if ok == 0 {
-            return Err(crate::Error::Vault(format!("Could not replace the encrypted bank vault: {}", io::Error::last_os_error())));
+            return Err(crate::Error::Vault(format!(
+                "Could not replace the encrypted bank vault: {}",
+                io::Error::last_os_error()
+            )));
         }
         Ok(())
     }
@@ -384,14 +453,20 @@ mod platform_crypto {
     use std::path::Path;
 
     pub fn protect(_plaintext: &[u8]) -> crate::Result<Vec<u8>> {
-        Err(crate::Error::Vault("Secure bank vault is supported only in the Android and Windows apps".into()))
+        Err(crate::Error::Vault(
+            "Secure bank vault is supported only in the Android and Windows apps".into(),
+        ))
     }
 
     pub fn unprotect(_encrypted: &[u8]) -> crate::Result<Vec<u8>> {
-        Err(crate::Error::Vault("Secure bank vault is supported only in the Android and Windows apps".into()))
+        Err(crate::Error::Vault(
+            "Secure bank vault is supported only in the Android and Windows apps".into(),
+        ))
     }
 
     pub fn replace_file(_source: &Path, _destination: &Path) -> crate::Result<()> {
-        Err(crate::Error::Vault("Secure bank vault is supported only in the Android and Windows apps".into()))
+        Err(crate::Error::Vault(
+            "Secure bank vault is supported only in the Android and Windows apps".into(),
+        ))
     }
 }

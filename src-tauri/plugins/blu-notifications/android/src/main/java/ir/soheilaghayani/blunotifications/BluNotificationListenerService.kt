@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import org.json.JSONObject
@@ -66,15 +67,21 @@ class BluNotificationListenerService : NotificationListenerService() {
         if (!financialNotice) return
 
         val id = fingerprint(sbn.key + ":" + sbn.postTime)
-        val added = BluNotificationStore.add(this, JSONObject().apply {
-            put("id", id)
-            put("sourceId", source.id)
-            put("sourceName", source.name)
-            put("sourcePackage", sbn.packageName)
-            put("title", title.ifBlank { "اعلان مالی" })
-            put("text", if (smsSource != null) BankSmsNotificationClassifier.sanitize(text) else text)
-            put("postedAt", sbn.postTime)
-        })
+        val added = runCatching {
+            BluNotificationStore.add(this, JSONObject().apply {
+                put("id", id)
+                put("sourceId", source.id)
+                put("sourceName", source.name)
+                put("sourcePackage", sbn.packageName)
+                put("sourceType", if (smsSource != null) "sms" else "app")
+                put("title", title.ifBlank { "اعلان مالی" })
+                put("text", if (smsSource != null) BankSmsNotificationClassifier.sanitize(text) else text)
+                put("postedAt", sbn.postTime)
+            })
+        }.getOrElse { error ->
+            Log.e(TAG, "Could not securely store a financial notification", error)
+            false
+        }
         if (added && isExpenseNotification(source, content)) {
             runCatching { postExpenseReminder(id) }
         }
@@ -193,6 +200,7 @@ class BluNotificationListenerService : NotificationListenerService() {
         )
         private val CREDIT_SOURCE_IDS = setOf("digikala", "snappay")
         private const val EXPENSE_CHANNEL_ID = "expense-reminders"
+        private const val TAG = "BluNotificationListener"
         private val EXPENSE_TERMS = listOf("برداشت", "خرید", "پرداخت", "withdrawal", "purchase", "payment", "debit")
         private val INCOME_TERMS = listOf("واریز", "دریافت", "برگشت وجه", "بازگشت وجه", "refund", "deposit", "credit")
         private val TRANSACTION_TERMS = listOf(

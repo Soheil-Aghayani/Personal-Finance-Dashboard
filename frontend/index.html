@@ -411,6 +411,12 @@
     .bank-cards-empty { margin: 0; color: var(--muted); font-size: 9px; }
     .bank-card-record { display: grid; gap: 8px; padding: 9px; border: 1px solid rgba(190, 211, 235, .13); border-radius: 11px; background: rgba(15, 33, 54, .58); }
     .bank-card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bank-card-code { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(190, 211, 235, .1); }
+    .bank-card-code-status { color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .bank-card-code-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .bank-card-code-row input { width: 82px; min-height: 36px; padding: 6px 8px; border: 1px solid rgba(190, 211, 235, .2); border-radius: 9px; background: #091829; color: var(--text); font: inherit; font-size: 12px; text-align: center; letter-spacing: .12em; }
+    .bank-card-code-row input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(112, 169, 255, .14); }
+    .bank-card-code-row .button { min-height: 36px; padding: 6px 9px; font-size: 9px; }
     .bank-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .bank-card-field { position: relative; }
     .bank-card-field[data-field="label"], .bank-card-field[data-field="holder"], .bank-card-field[data-field="cardNumber"] { grid-column: 1 / -1; }
@@ -1490,6 +1496,7 @@
       var bluNotificationsUnsupported = false;
       var bluNotificationAccessEnabled = false;
       var bankSmsNotificationsEnabled = false;
+      var defaultSmsNotificationPackage = "";
       var screenReaderEnabled = false;
       var screenDetailCaptureSupported = false;
       var captureVisibleBankDetails = false;
@@ -1503,6 +1510,9 @@
       var installments = [];
       var bankDetails = Object.create(null);
       var bankCards = [];
+      var savedCardCodeIds = new Set();
+      var cardCodeStatusReady = false;
+      var cardCodeBiometricAvailable = false;
       var bankVaultReady = false;
       var bankVaultSaveTimer = null;
       var bankVaultWritePromise = Promise.resolve();
@@ -1783,6 +1793,13 @@
           .replace(/[^a-z0-9\u0600-\u06ff]/g, "");
       }
 
+      function isSmsNotification(item) {
+        var sourcePackage = cleanText(item && item.sourcePackage, 120);
+        return Boolean(item && (item.sourceType === "sms"
+          || sourcePackage === defaultSmsNotificationPackage
+          || supportedSmsNotificationPackages.indexOf(sourcePackage) !== -1));
+      }
+
       function normalizeSmsSenderMappings(value) {
         var seen = new Set();
         return Array.isArray(value) ? value.map(function (item) {
@@ -1791,7 +1808,7 @@
           var senderKey = normalizeSmsSenderKey(senderLabel);
           var profileId = cleanText(item && item.profileId, 100);
           var mappingKey = sourcePackage + ":" + senderKey;
-          if (supportedSmsNotificationPackages.indexOf(sourcePackage) === -1
+          if (!sourcePackage
             || !senderKey
             || bankProfileIds.indexOf(profileId) === -1
             || seen.has(mappingKey)) return null;
@@ -1809,7 +1826,7 @@
       }
 
       function smsSenderMappingFor(item) {
-        if (!item || item.sourceId !== "unassigned" || supportedSmsNotificationPackages.indexOf(item.sourcePackage) === -1) return null;
+        if (!item || item.sourceId !== "unassigned" || !isSmsNotification(item)) return null;
         var senderKey = normalizeSmsSenderKey(smsSenderLabelFor(item));
         return smsSenderMappings.find(function (mapping) {
           return mapping.sourcePackage === item.sourcePackage && mapping.senderKey === senderKey;
@@ -2059,6 +2076,30 @@
         return Array.isArray(value) ? value.map(normalizeBankCard).filter(Boolean) : [];
       }
 
+      function syncCardCodeStatus() {
+        if (!nativeInvoke || !bankVaultReady) {
+          savedCardCodeIds = new Set();
+          cardCodeBiometricAvailable = false;
+          cardCodeStatusReady = true;
+          return Promise.resolve();
+        }
+        return invokeBlu("get_card_code_status", { cardIds: bankCards.slice(0, 200).map(function (card) { return card.id; }) }).then(function (result) {
+          savedCardCodeIds = new Set(Array.isArray(result && result.savedCardIds) ? result.savedCardIds : []);
+          cardCodeBiometricAvailable = Boolean(result && result.available);
+          cardCodeStatusReady = true;
+        }).catch(function () {
+          savedCardCodeIds = new Set();
+          cardCodeBiometricAvailable = false;
+          cardCodeStatusReady = true;
+        });
+      }
+
+      function refreshBankCardLists() {
+        document.querySelectorAll(".bank-card-list").forEach(function (list) {
+          renderBankCards(list.dataset.bankProfile, list);
+        });
+      }
+
       function normalizeBankDetailsImport(value) {
         var source = value && typeof value === "object" ? value : {};
         var sourceId = bankProfileIds.indexOf(source.sourceId) !== -1 ? source.sourceId : "";
@@ -2196,6 +2237,8 @@
           return migration.then(function () {
             return scrubLegacyBankDetails(savedStateToClean);
           }).then(function () {
+            return syncCardCodeStatus();
+          }).then(function () {
             setBankVaultStatus("اطلاعات حساب و کارت در صندوق رمزگذاری‌شده‌ی همین دستگاه نگهداری می‌شود.", false);
             renderBankDetails();
           });
@@ -2221,9 +2264,11 @@
           bankCards = normalizeBankCards(parsed.cards);
           pendingBankDetailsImports = normalizeBankDetailsImports(parsed.pendingImports);
           captureVisibleBankDetails = parsed.captureVisibleDetails === true;
-          renderBankDetails();
-          renderBankDetailImports();
-          renderBankDetailCaptureOption();
+          return syncCardCodeStatus().then(function () {
+            renderBankDetails();
+            renderBankDetailImports();
+            renderBankDetailCaptureOption();
+          });
         }).catch(function () {});
       }
 
@@ -2581,11 +2626,61 @@
           ].forEach(function (definition) {
             grid.appendChild(createBankCardField(card, definition[0], definition[1], definition[2], definition[3]));
           });
+          var codeSection = document.createElement("div");
+          codeSection.className = "bank-card-code";
+          var codeStatus = document.createElement("span");
+          codeStatus.className = "bank-card-code-status";
+          codeStatus.textContent = !cardCodeStatusReady
+            ? "در حال بررسی قفل اثرانگشت…"
+            : !cardCodeBiometricAvailable
+            ? "برای CVV2 اثرانگشت قوی دستگاه لازم است."
+            : savedCardCodeIds.has(card.id)
+            ? "CVV2 این کارت جداگانه و رمزگذاری‌شده نگهداری می‌شود."
+            : "CVV2 ثبت نشده است.";
+          var codeRow = document.createElement("div");
+          codeRow.className = "bank-card-code-row";
+          var codeInput = document.createElement("input");
+          codeInput.type = "password";
+          codeInput.inputMode = "numeric";
+          codeInput.maxLength = 4;
+          codeInput.autocomplete = "new-password";
+          codeInput.spellcheck = false;
+          codeInput.dir = "ltr";
+          codeInput.placeholder = "CVV2";
+          codeInput.setAttribute("aria-label", "کد CVV2 کارت");
+          codeInput.dataset.cardCodeInput = card.id;
+          codeInput.disabled = !bankVaultReady || !cardCodeStatusReady || !cardCodeBiometricAvailable;
+          var saveCode = document.createElement("button");
+          saveCode.type = "button";
+          saveCode.className = "button subtle";
+          saveCode.dataset.cardAction = "save-cvv2";
+          saveCode.dataset.cardId = card.id;
+          saveCode.textContent = savedCardCodeIds.has(card.id) ? "تغییر CVV2" : "ذخیره‌ی CVV2";
+          saveCode.disabled = codeInput.disabled;
+          codeRow.append(codeInput, saveCode);
+          if (savedCardCodeIds.has(card.id)) {
+            var copyCode = document.createElement("button");
+            copyCode.type = "button";
+            copyCode.className = "button subtle";
+            copyCode.dataset.cardAction = "copy-cvv2";
+            copyCode.dataset.cardId = card.id;
+            copyCode.textContent = "کپی CVV2";
+            copyCode.disabled = !cardCodeStatusReady || !cardCodeBiometricAvailable;
+            var deleteCode = document.createElement("button");
+            deleteCode.type = "button";
+            deleteCode.className = "button subtle";
+            deleteCode.dataset.cardAction = "delete-cvv2";
+            deleteCode.dataset.cardId = card.id;
+            deleteCode.textContent = "حذف CVV2";
+            deleteCode.disabled = !bankVaultReady;
+            codeRow.append(copyCode, deleteCode);
+          }
+          codeSection.append(codeStatus, codeRow);
           var feedback = document.createElement("span");
           feedback.className = "bank-details-feedback";
           feedback.dataset.cardFeedback = card.id;
           feedback.setAttribute("role", "status");
-          item.append(heading, grid, feedback);
+          item.append(heading, grid, codeSection, feedback);
           list.appendChild(item);
         });
       }
@@ -2641,7 +2736,7 @@
             );
             var note = document.createElement("p");
             note.className = "bank-details-note";
-            note.textContent = "شماره شبا و حساب کامل کپی و اشتراک‌گذاری می‌شوند. شماره کارت و تاریخ انقضا در صندوق رمزگذاری‌شده‌ی همین دستگاه می‌مانند و وارد نسخه‌ی پشتیبان نمی‌شوند. CVV2 ذخیره نمی‌شود.";
+            note.textContent = "شماره شبا و حساب کامل کپی و اشتراک‌گذاری می‌شوند. شماره کارت و تاریخ انقضا در صندوق رمزگذاری‌شده‌ی همین دستگاه می‌مانند و وارد نسخه‌ی پشتیبان نمی‌شوند. CVV2 را جداگانه وارد می‌کنی؛ فقط با اثرانگشت ذخیره و کپی می‌شود و هرگز همراه کارت، نسخه‌ی پشتیبان یا اطلاعات اشتراکی نمی‌رود.";
             var feedback = document.createElement("span");
             feedback.className = "bank-details-feedback";
             feedback.setAttribute("role", "status");
@@ -3015,6 +3110,36 @@
         return copied ? Promise.resolve() : Promise.reject(new Error("Clipboard unavailable"));
       }
 
+      function shareBankDetailsText(title, text, feedback) {
+        function copyAsFallback() {
+          return copyTextToClipboard(text).then(function () {
+            feedback.textContent = "اشتراک‌گذاری در دسترس نبود؛ متن کامل کپی شد.";
+          }).catch(function () {
+            feedback.textContent = "اشتراک‌گذاری یا کپی در دسترس نیست.";
+          });
+        }
+
+        if (nativeInvoke && /Android/i.test(navigator.userAgent)) {
+          return invokeBlu("share_text", { title: title, text: text }).then(function (result) {
+            if (result && result.ok) {
+              feedback.textContent = "برگه‌ی اشتراک‌گذاری باز شد؛ مقصد را خودت انتخاب کن.";
+              return;
+            }
+            return copyAsFallback();
+          }).catch(copyAsFallback);
+        }
+
+        if (typeof navigator.share === "function") {
+          return navigator.share({ title: title, text: text }).then(function () {
+            feedback.textContent = "اطلاعات کامل حساب به اشتراک گذاشته شد.";
+          }).catch(function (error) {
+            if (error && error.name === "AbortError") return;
+            return copyAsFallback();
+          });
+        }
+        return copyAsFallback();
+      }
+
       function handleBankDetailsAction(event) {
         var button = event.target.closest("[data-bank-action]");
         if (!button) return;
@@ -3070,21 +3195,12 @@
           feedback.textContent = "ابتدا شماره حساب یا شبا را وارد کن.";
           return;
         }
-        if (button.dataset.bankAction === "share" && typeof navigator.share === "function") {
-          navigator.share({ title: accountNames[shareProfileId] || "اطلاعات حساب", text: shareText }).then(function () {
-            feedback.textContent = "پنجره‌ی اشتراک‌گذاری باز شد.";
-          }).catch(function (error) {
-            if (error && error.name === "AbortError") return;
-            copyTextToClipboard(shareText).then(function () {
-              feedback.textContent = "اشتراک‌گذاری در دسترس نبود؛ متن کپی شد.";
-            }).catch(function () {
-              feedback.textContent = "کپی خودکار در دسترس نیست.";
-            });
-          });
+        if (button.dataset.bankAction === "share") {
+          shareBankDetailsText(accountNames[shareProfileId] || "اطلاعات حساب", shareText, feedback);
           return;
         }
         copyTextToClipboard(shareText).then(function () {
-          feedback.textContent = button.dataset.bankAction === "share" ? "امکان اشتراک مستقیم نبود؛ متن کپی شد." : "اطلاعات کامل حساب کپی شد.";
+          feedback.textContent = "اطلاعات کامل حساب کپی شد.";
         }).catch(function () {
           feedback.textContent = "کپی خودکار در دسترس نیست.";
         });
@@ -3112,6 +3228,8 @@
         if (!button) return;
         var card = bankCards.find(function (item) { return item.id === button.dataset.cardId; });
         if (!card) return;
+        var cardRecord = button.closest(".bank-card-record");
+        var cardFeedback = cardRecord && cardRecord.querySelector("[data-card-feedback]");
         if (button.dataset.cardAction === "toggle-reveal") {
           var field = button.parentElement.querySelector("input[data-card-id]");
           if (!field) return;
@@ -3119,12 +3237,93 @@
           button.textContent = field.type === "password" ? "نمایش" : "پنهان";
           return;
         }
+        if (button.dataset.cardAction === "save-cvv2") {
+          var codeInput = cardRecord && cardRecord.querySelector("[data-card-code-input]");
+          var code = latinDigits(codeInput && codeInput.value || "").trim();
+          if (codeInput) codeInput.value = "";
+          if (!/^[0-9]{3,4}$/.test(code)) {
+            if (cardFeedback) cardFeedback.textContent = "CVV2 باید سه یا چهار رقم باشد.";
+            return;
+          }
+          button.disabled = true;
+          if (cardFeedback) cardFeedback.textContent = "برای ذخیره، اثرانگشت را تأیید کن.";
+          invokeBlu("save_card_cvv2", { cardId: card.id, code: code }).then(function (result) {
+            code = "";
+            if (!result || !result.ok) {
+              button.disabled = false;
+              if (cardFeedback) cardFeedback.textContent = result && result.cancelled
+                ? "ذخیره‌ی CVV2 لغو شد."
+                : result && result.reason === "biometric_unavailable"
+                ? "اثر انگشت قوی در دسترس نیست؛ CVV2 ذخیره نشد."
+                : "ذخیره‌ی CVV2 انجام نشد.";
+              return;
+            }
+            return syncCardCodeStatus().then(function () {
+              refreshBankCardLists();
+              var updatedFeedback = document.querySelector('[data-card-feedback="' + card.id + '"]');
+              if (updatedFeedback) updatedFeedback.textContent = "CVV2 جداگانه و رمزگذاری‌شده ذخیره شد.";
+            });
+          }).catch(function () {
+            code = "";
+            button.disabled = false;
+            if (cardFeedback) cardFeedback.textContent = "ذخیره‌ی CVV2 انجام نشد.";
+          });
+          code = "";
+          return;
+        }
+        if (button.dataset.cardAction === "copy-cvv2") {
+          button.disabled = true;
+          if (cardFeedback) cardFeedback.textContent = "برای کپی، اثرانگشت را تأیید کن.";
+          invokeBlu("copy_card_cvv2", { cardId: card.id }).then(function (result) {
+            if (result && result.ok) {
+              if (cardFeedback) cardFeedback.textContent = "CVV2 کپی شد؛ کلیپ‌بورد پس از ۳۰ ثانیه پاک می‌شود.";
+            } else if (cardFeedback) {
+              cardFeedback.textContent = result && result.cancelled ? "کپی CVV2 لغو شد." : "کپی CVV2 انجام نشد.";
+            }
+            button.disabled = false;
+          }).catch(function () {
+            button.disabled = false;
+            if (cardFeedback) cardFeedback.textContent = "کپی CVV2 انجام نشد.";
+          });
+          return;
+        }
+        if (button.dataset.cardAction === "delete-cvv2") {
+          if (!window.confirm("CVV2 ذخیره‌شده‌ی این کارت حذف شود؟")) return;
+          button.disabled = true;
+          invokeBlu("delete_card_cvv2", { cardId: card.id }).then(function (result) {
+            if (!result || result.ok !== true) {
+              button.disabled = false;
+              if (cardFeedback) cardFeedback.textContent = "حذف CVV2 انجام نشد.";
+              return;
+            }
+            savedCardCodeIds.delete(card.id);
+            refreshBankCardLists();
+            var updatedFeedback = document.querySelector('[data-card-feedback="' + card.id + '"]');
+            if (updatedFeedback) updatedFeedback.textContent = "CVV2 حذف شد.";
+          }).catch(function () {
+            button.disabled = false;
+            if (cardFeedback) cardFeedback.textContent = "حذف CVV2 انجام نشد.";
+          });
+          return;
+        }
         if (button.dataset.cardAction === "remove-card") {
           if (!window.confirm("این کارت از صندوق رمزگذاری‌شده حذف شود؟")) return;
-          bankCards = bankCards.filter(function (item) { return item.id !== card.id; });
-          var list = button.closest(".bank-card-list");
-          renderBankCards(card.profileId, list);
-          scheduleBankVaultSave();
+          var removeCode = savedCardCodeIds.has(card.id)
+            ? invokeBlu("delete_card_cvv2", { cardId: card.id })
+            : Promise.resolve({ ok: true });
+          removeCode.then(function (result) {
+            if (!result || result.ok !== true) {
+              if (cardFeedback) cardFeedback.textContent = "CVV2 حذف نشد؛ کارت هم حذف نشد.";
+              return;
+            }
+            savedCardCodeIds.delete(card.id);
+            bankCards = bankCards.filter(function (item) { return item.id !== card.id; });
+            var list = button.closest(".bank-card-list");
+            renderBankCards(card.profileId, list);
+            scheduleBankVaultSave();
+          }).catch(function () {
+            if (cardFeedback) cardFeedback.textContent = "CVV2 حذف نشد؛ کارت هم حذف نشد.";
+          });
         }
       }
 
@@ -3776,7 +3975,7 @@
           var actions = document.createElement("div");
           actions.className = "blu-notification-actions";
           var needsSmsSenderMapping = candidateSourceId === "unassigned"
-            && supportedSmsNotificationPackages.indexOf(item.sourcePackage) !== -1;
+            && isSmsNotification(item);
           if (needsSmsSenderMapping) {
             var senderHint = document.createElement("p");
             senderHint.className = "blu-notification-sender-hint";
@@ -3933,6 +4132,7 @@
         if (!nativeInvoke || bluNotificationsUnsupported) {
           bluPendingNotifications = [];
           bankSmsNotificationsEnabled = false;
+          defaultSmsNotificationPackage = "";
           screenDetailCaptureSupported = false;
           renderBankDetailCaptureOption();
           renderBluNotifications();
@@ -3951,6 +4151,7 @@
             bluNotificationsUnsupported = true;
             bluPendingNotifications = [];
             bankSmsNotificationsEnabled = false;
+            defaultSmsNotificationPackage = "";
             screenDetailCaptureSupported = false;
             renderBankDetailCaptureOption();
             renderBluNotifications();
@@ -3966,6 +4167,9 @@
           }
           var enabled = Boolean(connection.enabled);
           bankSmsNotificationsEnabled = Boolean(connection.bankSmsNotificationsEnabled);
+          defaultSmsNotificationPackage = bankSmsNotificationsEnabled
+            ? cleanText(connection.defaultSmsNotificationPackage, 120)
+            : "";
           screenReaderEnabled = Boolean(connection.screenReaderEnabled);
           screenDetailCaptureSupported = true;
           renderBankDetailCaptureOption();
@@ -4977,7 +5181,7 @@
         var input = event.target.closest("[data-manual-account-balance]");
         if (input && input.value.trim()) input.value = money(input.value);
       });
-      accountsSection.addEventListener("click", function (event) {
+      accountsSection.addEventListener("click", async function (event) {
         var mappingAction = event.target.closest("[data-custom-bank-mapping-action]");
         if (mappingAction) {
           handleCustomBankMapping(mappingAction.dataset.customBankMappingAction, mappingAction.dataset.profileId);
@@ -5000,6 +5204,21 @@
             ? "پروفایل اعتبار «" + profile.name + "» و مانده‌ی ذخیره‌شده‌ی آن حذف شود؟"
             : "پروفایل «" + profile.name + "» و اطلاعات حساب و کارت رمزگذاری‌شده‌ی آن حذف شود؟";
           if (!window.confirm(removalPrompt)) return;
+          var profileCards = bankCards.filter(function (item) { return item.profileId === profileId; });
+          if (nativeInvoke && profileCards.some(function (card) { return savedCardCodeIds.has(card.id); })) {
+            try {
+              for (var cardIndex = 0; cardIndex < profileCards.length; cardIndex += 1) {
+                var profileCard = profileCards[cardIndex];
+                if (!savedCardCodeIds.has(profileCard.id)) continue;
+                var deletedCode = await invokeBlu("delete_card_cvv2", { cardId: profileCard.id });
+                if (!deletedCode || deletedCode.ok !== true) throw new Error("Could not remove saved card code");
+                savedCardCodeIds.delete(profileCard.id);
+              }
+            } catch (error) {
+              profileFeedback.textContent = "کدهای امنیتی کارت حذف نشدند؛ پروفایل هم حذف نشد.";
+              return;
+            }
+          }
           if (nativeInvoke) invokeBlu("remove_bank_app_mapping", { profileId: profileId }).catch(function () {});
           customBankProfiles = customBankProfiles.filter(function (item) { return item.id !== profileId; });
           manualAccounts = manualAccounts.filter(function (item) { return item.id !== linkedAccountId; });
@@ -5796,6 +6015,9 @@
         dateTime.setAttribute("aria-label", fullDateTime);
       }
       document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") {
+          document.querySelectorAll("[data-card-code-input]").forEach(function (input) { input.value = ""; });
+        }
         if (document.visibilityState === "hidden" && nativeSaveTimer) {
           window.clearTimeout(nativeSaveTimer);
           writeNativeState();

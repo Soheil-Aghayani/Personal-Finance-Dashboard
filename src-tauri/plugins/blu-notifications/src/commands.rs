@@ -130,6 +130,15 @@ pub(crate) async fn read_clipboard_text<R: Runtime>(
 }
 
 #[command]
+pub(crate) async fn share_text<R: Runtime>(
+    app: AppHandle<R>,
+    title: String,
+    text: String,
+) -> Result<OperationResponse> {
+    app.blu_notifications().share_text(title, text)
+}
+
+#[command]
 pub(crate) async fn dismiss<R: Runtime>(
     app: AppHandle<R>,
     id: String,

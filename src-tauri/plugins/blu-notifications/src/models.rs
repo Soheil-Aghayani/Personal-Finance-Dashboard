@@ -136,6 +136,13 @@ pub struct SaveSecureBankVaultRequest {
     pub value: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShareTextRequest {
+    pub title: String,
+    pub text: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecureBankVaultResponse {
     pub value: String,

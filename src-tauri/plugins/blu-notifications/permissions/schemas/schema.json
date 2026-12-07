@@ -511,10 +511,22 @@
           "markdownDescription": "Denies the set_bank_sms_notifications_enabled command without any pre-configured scope."
         },
         {
-          "description": "Allows the app to read local bank notifications and manage expense reminders.\n#### This default permission set includes:\n\n- `allow-get-status`\n- `allow-set-bank-sms-notifications-enabled`\n- `allow-open-settings`\n- `allow-manage-expense-notifications`\n- `allow-get-pending`\n- `allow-dismiss`\n- `allow-open-screen-reader-settings`\n- `allow-get-balance-snapshots`\n- `allow-dismiss-balance-snapshot`\n- `allow-get-secure-bank-vault`\n- `allow-save-secure-bank-vault`\n- `allow-read-clipboard-text`",
+          "description": "Enables the share_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-share-text",
+          "markdownDescription": "Enables the share_text command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the share_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-share-text",
+          "markdownDescription": "Denies the share_text command without any pre-configured scope."
+        },
+        {
+          "description": "Allows the app to read local bank notifications and manage expense reminders.\n#### This default permission set includes:\n\n- `allow-get-status`\n- `allow-set-bank-sms-notifications-enabled`\n- `allow-open-settings`\n- `allow-manage-expense-notifications`\n- `allow-get-pending`\n- `allow-dismiss`\n- `allow-open-screen-reader-settings`\n- `allow-get-balance-snapshots`\n- `allow-dismiss-balance-snapshot`\n- `allow-get-secure-bank-vault`\n- `allow-save-secure-bank-vault`\n- `allow-read-clipboard-text`\n- `allow-share-text`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows the app to read local bank notifications and manage expense reminders.\n#### This default permission set includes:\n\n- `allow-get-status`\n- `allow-set-bank-sms-notifications-enabled`\n- `allow-open-settings`\n- `allow-manage-expense-notifications`\n- `allow-get-pending`\n- `allow-dismiss`\n- `allow-open-screen-reader-settings`\n- `allow-get-balance-snapshots`\n- `allow-dismiss-balance-snapshot`\n- `allow-get-secure-bank-vault`\n- `allow-save-secure-bank-vault`\n- `allow-read-clipboard-text`"
+          "markdownDescription": "Allows the app to read local bank notifications and manage expense reminders.\n#### This default permission set includes:\n\n- `allow-get-status`\n- `allow-set-bank-sms-notifications-enabled`\n- `allow-open-settings`\n- `allow-manage-expense-notifications`\n- `allow-get-pending`\n- `allow-dismiss`\n- `allow-open-screen-reader-settings`\n- `allow-get-balance-snapshots`\n- `allow-dismiss-balance-snapshot`\n- `allow-get-secure-bank-vault`\n- `allow-save-secure-bank-vault`\n- `allow-read-clipboard-text`\n- `allow-share-text`"
         }
       ]
     }

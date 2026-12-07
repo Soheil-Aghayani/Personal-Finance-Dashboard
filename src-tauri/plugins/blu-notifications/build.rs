@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "get_secure_bank_vault",
     "save_secure_bank_vault",
     "read_clipboard_text",
+    "share_text",
 ];
 
 fn main() {

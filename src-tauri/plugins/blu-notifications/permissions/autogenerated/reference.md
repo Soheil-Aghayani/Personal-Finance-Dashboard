@@ -16,6 +16,7 @@ Allows the app to read local bank notifications and manage expense reminders.
 - `allow-get-secure-bank-vault`
 - `allow-save-secure-bank-vault`
 - `allow-read-clipboard-text`
+- `allow-share-text`
 
 ## Permission Table
 
@@ -490,6 +491,32 @@ Enables the set_bank_sms_notifications_enabled command without any pre-configure
 <td>
 
 Denies the set_bank_sms_notifications_enabled command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:allow-share-text`
+
+</td>
+<td>
+
+Enables the share_text command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`blu-notifications:deny-share-text`
+
+</td>
+<td>
+
+Denies the share_text command without any pre-configured scope.
 
 </td>
 </tr>

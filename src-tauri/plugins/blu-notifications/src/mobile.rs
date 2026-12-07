@@ -78,7 +78,10 @@ impl<R: Runtime> BluNotifications<R> {
 
     pub fn dismiss_balance_snapshot(&self, source_id: String) -> crate::Result<OperationResponse> {
         self.0
-            .run_mobile_plugin("dismissBalanceSnapshot", DismissBalanceSnapshotRequest { source_id })
+            .run_mobile_plugin(
+                "dismissBalanceSnapshot",
+                DismissBalanceSnapshotRequest { source_id },
+            )
             .map_err(Into::into)
     }
 
@@ -168,6 +171,12 @@ impl<R: Runtime> BluNotifications<R> {
     pub fn read_clipboard_text(&self) -> crate::Result<ClipboardTextResponse> {
         self.0
             .run_mobile_plugin("readClipboardText", ())
+            .map_err(Into::into)
+    }
+
+    pub fn share_text(&self, title: String, text: String) -> crate::Result<OperationResponse> {
+        self.0
+            .run_mobile_plugin("shareText", ShareTextRequest { title, text })
             .map_err(Into::into)
     }
 

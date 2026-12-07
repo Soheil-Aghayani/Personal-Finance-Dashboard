@@ -1,6 +1,7 @@
 package ir.soheilaghayani.blunotifications
 
 import android.accessibilityservice.AccessibilityService
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import org.json.JSONObject
@@ -35,7 +36,10 @@ class BankBalanceAccessibilityService : AccessibilityService() {
         try {
             if (root.packageName?.toString() != packageName) return
 
-            findBalance(root, source)?.let { ScreenBalanceStore.put(this, it) }
+            findBalance(root, source)?.let { snapshot ->
+                runCatching { ScreenBalanceStore.put(this, snapshot) }
+                    .onFailure { Log.e(TAG, "Could not securely store a screen balance", it) }
+            }
         } finally {
             root.recycle()
         }
@@ -238,6 +242,7 @@ class BankBalanceAccessibilityService : AccessibilityService() {
 
         private const val MAX_NODES = 800
         private const val VISIBLE_DETAILS_SCAN_INTERVAL_MS = 1500L
+        private const val TAG = "BankBalanceAccessibility"
         private val VISIBLE_DETAILS_EVENT_TYPES = setOf(
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
